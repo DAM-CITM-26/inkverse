@@ -1,0 +1,37 @@
+
+/* Contenedor del estado de carga */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+
+  width: 100%;
+  padding: var(--espacio-5);
+
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+/* Animación de rotación del icono */
+.loading-state__icon {
+  color: var(--color-primario);
+  animation: loading-spin 1s linear infinite;
+}
+
+/* Estilo del mensaje de carga */
+.loading-state__message {
+  font-size: 0.9rem;
+}
+
+/* Giro continuo del indicador */
+@keyframes loading-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

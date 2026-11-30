@@ -5,8 +5,11 @@ import './UniversePage.css'
 
 import UNIVERSOS from '../data/universos.json'
 import OBRAS from '../data/obras.json'
+
 import WorkCard from '../components/molecules/WorkCard'
 import FilterChip from '../components/atoms/FilterChip'
+import ErrorState from '../components/molecules/ErrorState'
+import EmptyState from '../components/molecules/EmptyState'
 
 // Importamos las funciones para obtener y filtrar las obras del universo.
 import {
@@ -21,34 +24,37 @@ function UniversePage() {
 
   const [format, setFormat] = useState('all')
 
-  // Buscamos el universo seleccionado.
+  // Buscamos el universo seleccionado a partir de su ID.
   const universe = UNIVERSOS.find(
     (universo) => universo.id === universeId
   )
 
-  // Si el universo no existe, mostramos un estado específico.
+  // Si el universo no existe, mostramos un error 404.
   if (!universe) {
     return (
       <main className="universe-page">
-        <p>Universe not found.</p>
+        <ErrorState
+          title="Universe not found"
+          message="This universe doesn't exist or may have been removed."
+        />
       </main>
     )
   }
 
-  // Obtenemos todas las obras de este universo.
+  // Obtenemos todas las obras que pertenecen al universo.
   const works = obtenerObrasPorUniverso(universe, OBRAS)
 
-  // Contamos los libros y las películas utilizando las funciones de utils.
+  // Contamos los libros y las películas del universo.
   const booksCount = contarObrasPorFormato(works, 'Libro')
   const moviesCount = contarObrasPorFormato(works, 'Película')
 
-  // Filtramos las obras según el formato seleccionado utilizando utils.
+  // Filtramos las obras según el formato seleccionado.
   const filteredWorks = filtrarObrasPorFormato(works, format)
 
   return (
     <main className="universe-page">
 
-      {/* Información del universo */}
+      {/* Información principal del universo */}
       <header className="universe-header">
         <h1>{universe.title}</h1>
         <p>{universe.author}</p>
@@ -56,7 +62,7 @@ function UniversePage() {
 
       <section className="universe-content">
 
-        {/* Filtros por formato */}
+        {/* Filtros para seleccionar el formato de las obras */}
         <div className="universe-filters">
 
           <FilterChip
@@ -79,20 +85,22 @@ function UniversePage() {
 
         </div>
 
-
-        {/* Lista de obras */}
+        {/* Mostramos las obras o el estado vacío si no hay resultados */}
         <div className="universe-list">
 
-          {filteredWorks.map((work, index) => (
-            <WorkCard
-              key={work.id}
-              work={work}
-              index={index}
+          {filteredWorks.length > 0 ? (
+            filteredWorks.map((work, index) => (
+              <WorkCard
+                key={work.id}
+                work={work}
+                index={index}
+              />
+            ))
+          ) : (
+            <EmptyState
+              title="No works found"
+              message="There are no works available in this format."
             />
-          ))}
-
-          {filteredWorks.length === 0 && (
-            <p>No works available in this format.</p>
           )}
 
         </div>

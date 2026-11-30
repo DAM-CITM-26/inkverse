@@ -4,6 +4,9 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
 import HomePage from './pages/HomePage'
 import UniversePage from './pages/UniversePage'
+import ComponentStatesPreview from './pages/ComponentStatesPreview'
+
+import ErrorState from './components/molecules/ErrorState'
 
 function App() {
   return (
@@ -23,7 +26,23 @@ function App() {
           {/* Pantallas de detalle */}
           <Route path="/universe/:id" element={<UniversePage />} />
           <Route path="/work/:id" element={<p>Work detail</p>} />
-          <Route path="*" element={<p>Page not found</p>} />
+
+          {/* Ruta temporal para visualizar los componentes */}
+          <Route
+            path="/component-states"
+            element={<ComponentStatesPreview />}
+          />
+
+          {/* Error 404 para cualquier ruta que no exista */}
+          <Route
+            path="*"
+            element={
+              <ErrorState
+                title="Page not found"
+                message="The page you're looking for doesn't exist or may have been moved."
+              />
+            }
+          />
 
         </Route>
       </Routes>
