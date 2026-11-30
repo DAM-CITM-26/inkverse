@@ -1,0 +1,34 @@
+[
+    {
+        "obraId": 1,
+        "status": "Paused"
+    },
+    {
+        "obraId": 2,
+        "status": "Finished"
+    },
+    {
+        "obraId": 3,
+        "status": "In progress"
+    },
+    {
+        "obraId": 4,
+        "status": "In progress"
+    },
+    {
+        "obraId": 5,
+        "status": "Want"
+    },
+    {
+        "obraId": 6,
+        "status": "Paused"
+    },
+    {
+        "obraId": 11,
+        "status": "Want"
+    },
+    {
+        "obraId": 14,
+        "status": "Finished"
+    }
+]
