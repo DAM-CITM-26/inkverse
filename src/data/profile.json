@@ -2,7 +2,7 @@
     {
         "username": "potterhead",
         "name": "Luna",
-        "avatar": "./public/images/pfp/mia-pfp.jpg",
+        "avatar": "/images/pfp/mia-pfp.jpg",
         "followers": 1200
     }
 ]

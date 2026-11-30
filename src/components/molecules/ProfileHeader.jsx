@@ -1,4 +1,4 @@
-import UserAvatar from "./UserAvatar";
+import UserAvatar from "../atoms/UserAvatar";
 
 function ProfileHeader({ name, username, avatar, followers }) {
   return (
