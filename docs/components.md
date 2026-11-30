@@ -17,13 +17,13 @@ Inkverse is organized into pages and reusable components.
 ### Main application
 
 - `App`
-  - `Home`
+  - `HomePage`
   - `UniversePage`
   - `BottomNavigation`
 
 ### Home page
 
-- `Home`
+- `HomePage`
   - `Logo`
   - `HomeHero`
   - `SectionHeading`
@@ -70,7 +70,7 @@ Inkverse is organized into pages and reusable components.
 | Component | Description | Properties / Variants |
 |---|---|---|
 | `SectionHeading` | Displays a section title and renders a list of cards according to the component type received. | Title / Data / Navigation callback. |
-| `BottomNavigation` | Main navigation bar with five destinations. | Home / Discovery / Universes / Library / Profile. |
+| `BottomNavigation` | Main navigation bar with five destinations. | HomePage / Discovery / Universes / Library / Profile. |
 
 The `BottomNavigation` uses the same navigation structure throughout the application. The selected state changes according to the current page.
 
@@ -142,31 +142,21 @@ The page retrieves the selected universe and its associated works from the local
 
 ```mermaid
 flowchart TD
-    App --> Home
+    App --> HomePage
     App --> UniversePage
     App --> BottomNavigation
 
-    Home --> Logo
-    Home --> HomeHero
-    Home --> ContinueSection
-    Home --> FeaturedSection
-    Home --> ReviewsSection
+    HomePage --> Logo
+    HomePage --> HomeHero
+    HomePage --> SectionHeading
 
-    ContinueSection --> SectionHeading
-    ContinueSection --> StatusCard
+    SectionHeading --> StatusCard
+    SectionHeading --> FeaturedUniverse
+    SectionHeading --> UniverseCard
+    SectionHeading --> ReviewCard
 
-    FeaturedSection --> SectionHeading
-    FeaturedSection --> FeaturedUniverse
-
-    ReviewsSection --> SectionHeading
-    ReviewsSection --> ReviewCard
-
-    UniversePage --> UniverseHeader
-    UniversePage --> UniverseFilters
-    UniversePage --> UniverseWorksList
-
-    UniverseFilters --> FilterChip
-    UniverseWorksList --> WorkCard
+    UniversePage --> FilterChip
+    UniversePage --> WorkCard
 
     BottomNavigation --> NavigationIcon
 ```
