@@ -6,7 +6,7 @@ function FavouritesSection({ universos }) {
       <h2 className="favourites-section__title">Favourites</h2>
 
       {universos.length === 0 ? (
-        <p className="favourites-section__empty">Aún no tienes favoritos</p>
+        <p className="favourites-section__empty">No favourite items yet</p>
       ) : (
         <ul className="favourites-section__list">
           {universos.map((universo) => (
