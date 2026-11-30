@@ -8,7 +8,12 @@ import OBRAS from '../data/obras.json'
 import WorkCard from '../components/molecules/WorkCard'
 import FilterChip from '../components/atoms/FilterChip'
 
-import { obtenerObrasPorUniverso } from '../utils/universos'
+// Importamos las funciones para obtener y filtrar las obras del universo.
+import {
+  obtenerObrasPorUniverso,
+  contarObrasPorFormato,
+  filtrarObrasPorFormato
+} from '../utils/universos'
 
 function UniversePage() {
   const { id } = useParams()
@@ -33,25 +38,12 @@ function UniversePage() {
   // Obtenemos todas las obras de este universo.
   const works = obtenerObrasPorUniverso(universe, OBRAS)
 
-  // Contamos los libros y las películas.
-  const booksCount = works.filter(
-    (work) => work.formato === 'Libro'
-  ).length
+  // Contamos los libros y las películas utilizando las funciones de utils.
+  const booksCount = contarObrasPorFormato(works, 'Libro')
+  const moviesCount = contarObrasPorFormato(works, 'Película')
 
-  const moviesCount = works.filter(
-    (work) => work.formato === 'Película'
-  ).length
-
-  // Filtramos las obras según el formato seleccionado.
-  const filteredWorks = works.filter((work) => {
-    if (format === 'all') return true
-
-    if (format === 'book') return work.formato === 'Libro'
-
-    if (format === 'movie') return work.formato === 'Película'
-
-    return false
-  })
+  // Filtramos las obras según el formato seleccionado utilizando utils.
+  const filteredWorks = filtrarObrasPorFormato(works, format)
 
   return (
     <main className="universe-page">

@@ -1,6 +1,7 @@
 
 /**
  * Devuelve las obras que pertenecen a un universo.
+ * Comparamos el universoId de cada obra con el ID del universo.
  */
 export function obtenerObrasPorUniverso(universo, obras) {
   return obras.filter(
@@ -13,6 +14,49 @@ export function obtenerObrasPorUniverso(universo, obras) {
  */
 export function obtenerFormatos(obras) {
   return [
-    ...new Set(obras.map((obra) => obra.formato))
+    ...new Set(obras.map((obra) => obra.format))
   ]
+}
+
+/**
+ * Cuenta cuántas obras hay de un formato concreto.
+ * Por ejemplo, permite saber cuántos libros o películas
+ * pertenecen a un universo.
+ */
+export function contarObrasPorFormato(obras, formato) {
+  return obras.filter(
+    (obra) => obra.format === formato
+  ).length
+}
+
+/**
+ * Filtra las obras según el formato seleccionado.
+ * 'all' devuelve todas las obras.
+ * 'book' devuelve únicamente los libros.
+ * 'movie' devuelve únicamente las películas.
+ */
+export function filtrarObrasPorFormato(obras, formatoSeleccionado) {
+  // Si se selecciona All, no aplicamos ningún filtro.
+  if (formatoSeleccionado === 'all') {
+    return obras
+  }
+
+  // Relacionamos los valores de los filtros con los formatos del JSON.
+  const formatos = {
+    book: 'Libro',
+    movie: 'Película',
+  }
+
+  // Obtenemos el formato correspondiente al filtro seleccionado.
+  const formato = formatos[formatoSeleccionado]
+
+  // Si el filtro no existe, devolvemos una lista vacía.
+  if (!formato) {
+    return []
+  }
+
+  // Devolvemos únicamente las obras del formato seleccionado.
+  return obras.filter(
+    (obra) => obra.format === formato
+  )
 }
