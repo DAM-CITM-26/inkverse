@@ -16,3 +16,14 @@ export function obtenerObrasEnCurso(obras) {
     (obra) => obra.progreso > 0 && obra.progreso < 100
   )
 }
+
+/**
+ * Devuelve las obras de la biblioteca que están en curso o terminadas.
+ */
+const ESTADOS_RECIENTES = ["In progress", "Finished"]
+export function obtenerObrasRecientes(library, obras) {
+  return library
+    .filter((item) => ESTADOS_RECIENTES.includes(item.status))
+    .map((item) => buscarObraPorID(obras, item.obraId))
+    .filter((obra) => obra !== undefined)
+}

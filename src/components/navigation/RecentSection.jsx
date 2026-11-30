@@ -24,3 +24,4 @@ function RecentSection({obras}){
     </section>
   );
 }
+export default RecentSection;
