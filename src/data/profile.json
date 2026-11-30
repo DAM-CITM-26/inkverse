@@ -1,8 +1,6 @@
-[
-    {
-        "username": "potterhead",
-        "name": "Luna",
-        "avatar": "/images/pfp/mia-pfp.jpg",
-        "followers": 1200
-    }
-]
+{
+    "username": "potterhead",
+    "name": "Luna",
+    "avatar": "/images/pfp/mia-pfp.jpg",
+    "followers": 1200
+}
