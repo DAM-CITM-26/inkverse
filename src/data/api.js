@@ -16,6 +16,7 @@ import {
   adaptarSerieTvmaze,
   enriquecerObra,
   adaptarSagaWikidata,
+  adaptarObrasWikidata,
 } from "../utils/adaptadores.js";
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
@@ -71,6 +72,15 @@ async function pedirJSON(url, { signal, headers } = {}) {
 
   if (!res.ok) {
     if (DEV) console.error(`🌐 ❌ ${res.status}: ${decodeURIComponent(url)}`);
+    // 429: la API pide que esperemos (límite de peticiones). Retry-After dice
+    // cuántos segundos; si no viene, se sugieren 60.
+    if (res.status === 429) {
+      const segundos = Number(res.headers?.get?.("Retry-After")) || 60;
+      throw new ErrorApi(`Demasiadas peticiones; reintenta en ${segundos} s`, {
+        status: 429,
+        url,
+      });
+    }
     throw new ErrorApi(`La API respondió ${res.status}`, { status: res.status, url });
   }
 
@@ -424,4 +434,47 @@ async function añadirPortadasWikipedia(obras, { signal } = {}) {
     const portada = portadas.get(obra.externalIds?.wikipediaEn);
     return portada ? { ...obra, cover: portada } : obra;
   });
+}
+
+// ===========================================================================
+// 5. OBRAS POR ID DE WIKIDATA
+// ===========================================================================
+//
+// Los datos del usuario (biblioteca, progreso, favoritos) solo guardan el ID
+// de Wikidata de cada obra. Todo lo demás (título, año, formato, autor,
+// saga y portada) se pide aquí.
+
+// Una sola consulta para todas las obras pedidas.
+// - formato: "Película" si es una película (P31 = Q11424), "Serie" si es
+//   una serie de televisión (Q5398426) y "Libro" en cualquier otro caso.
+// - autor y saga: los del propio libro o, si es una película, los del libro
+//   en el que se basa (P144).
+const consultaObras = (ids) => `
+SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel WHERE {
+  VALUES ?obra { ${ids.map((id) => `wd:${id}`).join(" ")} }
+  BIND(IF(EXISTS { ?obra wdt:P31 wd:Q11424 }, "Película",
+       IF(EXISTS { ?obra wdt:P31 wd:Q5398426 }, "Serie", "Libro")) AS ?formato)
+  OPTIONAL { ?obra wdt:P50 ?autorDirecto . }
+  OPTIONAL { ?obra wdt:P144/wdt:P50 ?autorDelLibro . }
+  BIND(COALESCE(?autorDirecto, ?autorDelLibro) AS ?autor)
+  OPTIONAL { ?obra wdt:P179 ?sagaDirecta . }
+  OPTIONAL { ?obra wdt:P144/wdt:P179 ?sagaDelLibro . }
+  BIND(COALESCE(?sagaDirecta, ?sagaDelLibro) AS ?saga)
+  ${SPARQL_OBRA_SAGA}
+}`;
+
+// Pide varias obras por su ID de Wikidata. Los IDs que no tienen forma de ID
+// se ignoran (así un "RELLENAR_..." en el JSON no rompe la consulta).
+// Devuelve las obras con portada, ordenadas por año.
+export async function obtenerObras(ids, { signal } = {}) {
+  const validos = [...new Set(ids)].filter((id) => ID_WIKIDATA.test(id ?? ""));
+  if (validos.length === 0) return [];
+  const obras = adaptarObrasWikidata(await pedirSparql(consultaObras(validos), { signal }));
+  return añadirPortadasWikipedia(obras, { signal });
+}
+
+// Una sola obra por su ID. Devuelve null si no existe.
+export async function obtenerObra(id, opciones) {
+  const [obra] = await obtenerObras([id], opciones);
+  return obra ?? null;
 }

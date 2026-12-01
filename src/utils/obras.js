@@ -7,22 +7,11 @@ export function buscarObraPorID(obras, id) {
 }
 
 /**
- * Devuelve las obras que el usuario tiene empezadas.
- * Solo incluye obras con progreso entre 1 y 99.
+ * Devuelve las obras (o entradas de la biblioteca) que el usuario tiene
+ * empezadas: solo las que tienen un progreso entre 1 y 99.
  */
 export function obtenerObrasEnCurso(obras) {
   return obras.filter(
     (obra) => obra.progress > 0 && obra.progress < 100
   )
-}
-
-/**
- * Devuelve las obras de la biblioteca que están en curso o terminadas.
- */
-const ESTADOS_RECIENTES = ["In progress", "Finished"]
-export function obtenerObrasRecientes(library, obras) {
-  return library
-    .filter((item) => ESTADOS_RECIENTES.includes(item.status))
-    .map((item) => buscarObraPorID(obras, item.obraId))
-    .filter((obra) => obra !== undefined)
 }

@@ -1,10 +1,8 @@
 import profile from "../data/profile.json";
-import universos from "../data/universos.json";
-import obras from "../data/obras.json";
 import library from "../data/library.json";
 import resenas from "../data/resenas.json";
-import { obtenerUniversosFavoritos } from "../utils/universos";
-import { obtenerObrasRecientes } from "../utils/obras";
+import { obtenerEntradasRecientes, combinarConBiblioteca } from "../utils/library";
+import { useWorks } from "../hooks/useWorks";
 import { obtenerResenaDestacada } from "../utils/resenas";
 import ProfileHeader from "../components/molecules/ProfileHeader";
 import FavouritesSection from "../components/navigation/FavouritesSection";
@@ -13,8 +11,10 @@ import FeaturedReviewSection from "../components/navigation/FeaturedReviewSectio
 import ProfileActions from "../components/molecules/ProfileActions";
 
 function ProfilePage() {
-const favoritos = obtenerUniversosFavoritos(universos);
-const recientes = obtenerObrasRecientes(library, obras);
+// Actividad reciente: entradas de la biblioteca + sus obras desde la API.
+const entradasRecientes = obtenerEntradasRecientes(library);
+const { data: obrasRecientes } = useWorks(entradasRecientes.map((entrada) => entrada.obraId));
+const recientes = combinarConBiblioteca(entradasRecientes, obrasRecientes);
 const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
     <main className="profile-page">
@@ -25,7 +25,7 @@ const destacada = obtenerResenaDestacada(resenas, profile.username);
       avatar={profile.avatar}
       followers={profile.followers}
     />
-    <FavouritesSection universos={favoritos} />
+    <FavouritesSection ids={profile.favoriteUniverses ?? []} />
     <RecentSection obras={recientes} />
     <FeaturedReviewSection resena={destacada} />
     </main>

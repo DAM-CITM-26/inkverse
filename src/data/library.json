@@ -1,34 +1,11 @@
 [
-    {
-        "obraId": 1,
-        "status": "Paused"
-    },
-    {
-        "obraId": 2,
-        "status": "Finished"
-    },
-    {
-        "obraId": 3,
-        "status": "In progress"
-    },
-    {
-        "obraId": 4,
-        "status": "In progress"
-    },
-    {
-        "obraId": 5,
-        "status": "Want"
-    },
-    {
-        "obraId": 6,
-        "status": "Paused"
-    },
-    {
-        "obraId": 11,
-        "status": "Want"
-    },
-    {
-        "obraId": 14,
-        "status": "Finished"
-    }
+  { "obraId": "Q11678", "status": "Paused", "progress": 0, "fidelity": null },
+  { "obraId": "Q837140", "status": "Finished", "progress": 60, "fidelity": null },
+  { "obraId": "Q40354", "status": "In progress", "progress": 0, "fidelity": null },
+  { "obraId": "Q212965", "status": "In progress", "progress": 7, "fidelity": 85 },
+  { "obraId": "Q574583", "status": "Want", "progress": 0, "fidelity": 88 },
+  { "obraId": "Q4142083", "status": "Paused", "progress": 0, "fidelity": 80 },
+  { "obraId": "Q102448", "status": "In progress", "progress": 30, "fidelity": 71 },
+  { "obraId": "Q190192", "status": "Want", "progress": 15, "fidelity": null },
+  { "obraId": "Q10307713", "status": "Finished", "progress": 0, "fidelity": 82 }
 ]

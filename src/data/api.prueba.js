@@ -81,3 +81,43 @@ control.abort();
 await assert.rejects(buscarLibros("dune", { signal: control.signal }), (e) => esCancelacion(e));
 
 console.log("✅ Todas las pruebas de api.js pasan");
+
+// ---------------------------------------------------------------------------
+// Obras por ID de Wikidata (+ portadas de Wikipedia)
+// ---------------------------------------------------------------------------
+{
+  const { obtenerObras, obtenerObra } = await import("./api.js");
+  const ent = (id) => ({ value: `http://www.wikidata.org/entity/${id}` });
+  const txt = (valor) => ({ value: String(valor) });
+  const respuestas = {
+    wikidata: { results: { bindings: [
+      { obra: ent("Q212965"), obraLabel: txt("Los juegos del hambre"), formato: txt("Película"), year: txt(2012),
+        autorLabel: txt("Suzanne Collins"), saga: ent("Q11679"), sagaLabel: txt("Los juegos del hambre"),
+        articuloEn: txt("The Hunger Games (film)") },
+    ] } },
+    wikipedia: { query: { pages: [{ title: "The Hunger Games (film)", thumbnail: { source: "https://upload.wikimedia.org/poster.jpg" } }] } },
+  };
+  globalThis.fetch = async (url) => {
+    const u = new URL(url);
+    pedidas.push(u);
+    const cuerpo = u.hostname === "query.wikidata.org" ? respuestas.wikidata : respuestas.wikipedia;
+    return { ok: true, status: 200, json: async () => cuerpo };
+  };
+
+  // Los IDs que no tienen forma de ID de Wikidata no llegan a la consulta.
+  const obras = await obtenerObras(["Q212965", "RELLENAR_LIBRO", "Q212965"]);
+  const consulta = pedidas.at(-2).searchParams.get("query");
+  assert.match(consulta, /VALUES \?obra \{ wd:Q212965 \}/);
+  assert.equal(obras.length, 1);
+  assert.equal(obras[0].format, "Película");
+  assert.equal(obras[0].author, "Suzanne Collins");
+  assert.deepEqual(obras[0].saga, { id: "Q11679", title: "Los juegos del hambre" });
+  assert.equal(obras[0].cover, "https://upload.wikimedia.org/poster.jpg");
+
+  // Sin IDs válidos no se hace ninguna petición.
+  const antes = pedidas.length;
+  assert.deepEqual(await obtenerObras(["RELLENAR"]), []);
+  assert.equal(await obtenerObra("nada"), null);
+  assert.equal(pedidas.length, antes);
+}
+console.log("✅ Obras por ID de Wikidata");

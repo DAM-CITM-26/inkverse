@@ -5,8 +5,11 @@ import Loading from '../components/molecules/Loading'
 import ErrorState from '../components/molecules/ErrorState'
 import { useNavigate } from 'react-router-dom'
 
-import OBRAS from '../data/obras.json'
+import LIBRARY from '../data/library.json'
 import RESENAS from '../data/resenas.json'
+import PROFILE from '../data/profile.json'
+
+import { combinarConBiblioteca } from '../utils/library'
 
 import {
   prepararObrasEnCurso,
@@ -25,6 +28,12 @@ const UNIVERSO_DESTACADO = {
   saga: 'The Hunger Games',
 }
 
+// Mensaje del ErrorState según el error: 429 = Wikidata pide esperar.
+const mensajeDeError = (error) =>
+  error.status === 429
+    ? 'Too many requests to Wikidata. Wait a minute and try again.'
+    : 'Check your connection and try again.'
+
 function HomePage() {
   const navigate = useNavigate()
 
@@ -33,10 +42,19 @@ function HomePage() {
     navigate(`/universe/${id}`)
   }
 
-  // Continue Reading: progreso del usuario (local) + datos de la API.
-  const idsEnCurso = obtenerObrasEnCurso(OBRAS).map((obra) => obra.id)
-  const { data: obrasEnCurso } = useWorks(idsEnCurso)
-  const continueReading = prepararObrasEnCurso(obrasEnCurso)
+  // Continue Reading: las entradas de la biblioteca con progreso (datos del
+  // usuario) + los datos de cada obra desde la API (por su ID de Wikidata).
+  const entradasEnCurso = obtenerObrasEnCurso(LIBRARY)
+  const {
+    data: obrasEnCurso,
+    loading: cargandoEnCurso,
+    error: errorEnCurso,
+    retry: reintentarEnCurso
+  } = useWorks(entradasEnCurso.map((entrada) => entrada.obraId))
+
+  const continueReading = prepararObrasEnCurso(
+    combinarConBiblioteca(entradasEnCurso, obrasEnCurso)
+  )
 
   // Universo destacado: todo desde la API.
   const {
@@ -46,7 +64,9 @@ function HomePage() {
     retry: reintentarSaga
   } = useSaga(UNIVERSO_DESTACADO)
 
-  const featuredUniverses = saga ? [prepararUniversoDestacado(saga)] : []
+  const featuredUniverses = saga
+    ? [prepararUniversoDestacado(saga, PROFILE.favoriteUniverses)]
+    : []
 
   return (
     <main className="home">
@@ -63,6 +83,16 @@ function HomePage() {
         />
 
         {/* Obras que el usuario está leyendo o viendo */}
+        {cargandoEnCurso && <Loading message="Loading your works..." />}
+
+        {errorEnCurso && (
+          <ErrorState
+            title="Couldn't load your works"
+            message={mensajeDeError(errorEnCurso)}
+            onRetry={reintentarEnCurso}
+          />
+        )}
+
         <SectionHeading
           title="Continue Reading"
           data={continueReading}
@@ -74,7 +104,7 @@ function HomePage() {
         {errorSaga && (
           <ErrorState
             title="Couldn't load the featured universe"
-            message="Check your connection and try again."
+            message={mensajeDeError(errorSaga)}
             onRetry={reintentarSaga}
           />
         )}

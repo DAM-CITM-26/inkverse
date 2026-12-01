@@ -1,5 +1,5 @@
-// Caché en memoria compartida por useWork y useWorks: id de obra -> obra enriquecida.
-// Se vacía al recargar la página. Solo guarda los aciertos de la API.
-// Home necesita muchas obras a la vez y la página de detalle necesita una. 
-// Si las dos comparten caché, al entrar en el detalle de una obra que ya se cargó en Home no se repite la petición.
+// Caché en memoria compartida por useWork, useWorks y useSaga:
+// ID de Wikidata de la obra -> obra (o null si Wikidata no la tiene).
+// Se vacía al recargar la página. Así, al entrar en el detalle de una obra
+// que ya se cargó en Home o en un universo, no se repite la petición.
 export const cacheObras = new Map();

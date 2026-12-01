@@ -2,5 +2,8 @@
     "username": "potterhead",
     "name": "Luna",
     "avatar": "/images/pfp/mia-pfp.jpg",
-    "followers": 1200
+    "followers": 1200,
+    "favoriteUniverses": [
+        "Q6095696"
+    ]
 }
