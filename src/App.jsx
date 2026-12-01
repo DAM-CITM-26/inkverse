@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import UniversePage from './pages/UniversePage'
 import ProfilePage from './pages/ProfilePage'
 import ComponentStatesPreview from './pages/ComponentStatesPreview'
+import LibraryPage from "./pages/LibraryPage";
 
 import ErrorState from './components/molecules/ErrorState'
 
@@ -20,7 +21,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/discover" element={<p>Discovery</p>} />
           <Route path="/universes" element={<p>My Universes</p>} />
-          <Route path="/library" element={<p>My Library</p>} />
+          <Route path="/library" element={<LibraryPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/notifications" element={<p>Notifications</p>} />
 
