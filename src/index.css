@@ -1157,6 +1157,37 @@ main {
   cursor: pointer;
 }
 
+.page-header{
+  display: flex;
+  padding: 16px 24px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.page-header__back{
+  width: 26px;
+  height: 26px;
+  aspect-ratio: 1/1;
+}
+
+.page-header__title{
+  color: var(--warm-100, #F4E8D1);
+  font-family: var(--family-google-sans-flex, "Google Sans Flex");
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.toggle{
+  display: flex;
+  width: 48px;
+  height: 26px;
+  padding: 2px;
+  align-items: center;
+  aspect-ratio: 24/13;
+}
 
 /* =============================================================
    19. RESPONSIVE
