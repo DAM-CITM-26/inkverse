@@ -4,37 +4,62 @@ import { useParams } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import './UniversePage.css'
 
-import UNIVERSOS from '../data/universos.json'
-import OBRAS from '../data/obras.json'
-
 import WorkCard from '../components/molecules/WorkCard'
 import FilterChip from '../components/atoms/FilterChip'
 import EmptyState from '../components/molecules/EmptyState'
 import ErrorState from '../components/molecules/ErrorState'
+import Loading from '../components/molecules/Loading'
 
 import {
-  obtenerObrasPorUniverso,
   contarObrasPorFormato,
   filtrarObrasPorFormato,
   ordenarObrasPorRuta,
 } from '../utils/universos'
 
+import { useSaga } from '../hooks/useSaga'
+
 function UniversePage() {
   const { id } = useParams()
 
-  // Estados de los controles de la página
+  // Estados de los controles
   const [format, setFormat] = useState('all')
   const [route, setRoute] = useState('recommended')
   const [isRouteOpen, setIsRouteOpen] = useState(false)
   const [showFidelity, setShowFidelity] = useState(true)
 
-  // Obtener el universo a partir del ID de la URL
-  const universe = UNIVERSOS.find(
-    (item) => item.id === Number(id)
-  )
+  // Obtener los datos de la saga mediante la API
+  const {
+    data: saga,
+    loading,
+    error,
+    notFound,
+    retry,
+  } = useSaga({ id })
 
-  // Comprobar si existe el universo
-  if (!universe) {
+  // Estado de carga
+  if (loading) {
+    return (
+      <main className="universe-page">
+        <Loading message="Loading universe..." />
+      </main>
+    )
+  }
+
+  // Estado de error de conexión o de API
+  if (error) {
+    return (
+      <main className="universe-page">
+        <ErrorState
+          title="Couldn't load this universe"
+          message="Check your connection and try again."
+          onRetry={retry}
+        />
+      </main>
+    )
+  }
+
+  // Estado de universo inexistente
+  if (notFound || !saga) {
     return (
       <main className="universe-page">
         <ErrorState
@@ -45,34 +70,18 @@ function UniversePage() {
     )
   }
 
-  // Obtener las obras pertenecientes al universo
-  const universeWorks = obtenerObrasPorUniverso(
-    universe,
-    OBRAS
-  )
+  // Obtener las obras de la saga
+  const works = saga.obras || []
 
   // Contar libros y películas
-  const booksCount = contarObrasPorFormato(
-    universeWorks,
-    'Libro'
-  )
+  const booksCount = contarObrasPorFormato(works, 'Libro')
+  const moviesCount = contarObrasPorFormato(works, 'Película')
 
-  const moviesCount = contarObrasPorFormato(
-    universeWorks,
-    'Película'
-  )
+  // Filtrar obras por formato
+  const filteredWorks = filtrarObrasPorFormato(works, format)
 
-  // Filtrar obras según el formato seleccionado
-  const filteredWorks = filtrarObrasPorFormato(
-    universeWorks,
-    format
-  )
-
-  // Ordenar las obras según la ruta seleccionada
-  const sortedWorks = ordenarObrasPorRuta(
-    filteredWorks,
-    route
-  )
+  // Ordenar las obras según la Route seleccionada
+  const sortedWorks = ordenarObrasPorRuta(filteredWorks, route)
 
   // Nombres de las rutas
   const routeLabels = {
@@ -86,8 +95,8 @@ function UniversePage() {
 
       {/* Cabecera del universo */}
       <header className="universe-header">
-        <h1>{universe.title}</h1>
-        <p>{universe.author}</p>
+        <h1>{saga.title}</h1>
+        <p>{saga.author}</p>
       </header>
 
       <section className="universe-content">

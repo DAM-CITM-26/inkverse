@@ -84,3 +84,10 @@ export function obtenerUniversosFavoritos(universos) {
     (universo) => universo.isFavorite
   )
 }
+
+/**
+ * Devuelve el autor del universo al que pertenece una obra.
+ */
+export function obtenerAutorDeObra(universos, obra) {
+  return universos.find((universo) => universo.id === obra.universoId)?.author
+}
