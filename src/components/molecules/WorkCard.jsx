@@ -1,34 +1,25 @@
 
 function WorkCard({ work, index }) {
   return (
-    <article className="universe-card">
+    <article className="universe-work-card">
 
-      {/* Miniatura de la obra */}
-      <div
-        className="universe-card__thumbnail"
-        style={
-          work.cover
-            ? { backgroundImage: `url(${work.cover})` }
-            : undefined
-        }
-      />
+      {/* Número de orden */}
+      <span className="universe-work-card__number">
+        {index + 1}
+      </span>
 
-      {/* Información de la obra */}
-      <div className="universe-card__content">
+      {/* Fidelidad de la adaptación */}
+      {work.fidelity !== null && (
+        <span className="universe-work-card__fidelity">
+          {work.fidelity}%
+        </span>
+      )}
 
-        {/* Mostramos el título de la obra */}
-        <h3 className="universe-card__title">
-          {work.title}
-        </h3>
+      {/* Título de la obra */}
+      <h3 className="universe-work-card__title">
+        {work.title}
+      </h3>
 
-        {/* Mostramos el número de orden y el año */}
-        <div className="universe-card__metadata">
-          <span>{index + 1}</span>
-          <span>·</span>
-          <span>{work.year}</span>
-        </div>
-
-      </div>
     </article>
   )
 }
