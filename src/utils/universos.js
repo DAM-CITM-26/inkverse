@@ -64,3 +64,10 @@ export function filtrarObrasPorFormato(obras, formatoSeleccionado) {
 export function obtenerUniversosFavoritos(universos){
   return universos.filter((universo) => universo.isFavorite)
 }
+
+/**
+ * Devuelve el autor del universo al que pertenece una obra.
+ */
+export function obtenerAutorDeObra(universos, obra) {
+  return universos.find((universo) => universo.id === obra.universoId)?.author
+}

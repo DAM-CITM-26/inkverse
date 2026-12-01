@@ -8,5 +8,3 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
-
-if (import.meta.env.DEV) import("./dev/probarApi.js");

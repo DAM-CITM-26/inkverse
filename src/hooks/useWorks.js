@@ -14,8 +14,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import obrasLocales from "../data/obras.json";
+import universosLocales from "../data/universos.json";
 import { obtenerDetalleObra } from "../data/api.js";
 import { buscarObraPorID } from "../utils/obras.js";
+import { obtenerAutorDeObra } from "../utils/universos.js";
 import { cacheObras } from "./cacheObras.js";
 
 export function useWorks(ids) {
@@ -43,8 +45,15 @@ export function useWorks(ids) {
 
     async function cargar() {
       // allSettled espera a todas aunque alguna falle.
+      // A cada obra se le pasa el autor de su universo, para que api.js
+      // pueda buscarla bien cuando no tiene ID externo.
       const respuestas = await Promise.allSettled(
-        pendientes.map((obra) => obtenerDetalleObra(obra, { signal: control.signal }))
+        pendientes.map((obra) =>
+          obtenerDetalleObra(obra, {
+            signal: control.signal,
+            autor: obtenerAutorDeObra(universosLocales, obra),
+          })
+        )
       );
       // Si se canceló mientras tanto, no se toca el estado.
       if (control.signal.aborted) return;

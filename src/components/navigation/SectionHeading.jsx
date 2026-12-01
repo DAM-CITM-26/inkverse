@@ -4,6 +4,8 @@ import UniverseCard from '../molecules/UniverseCard'
 import ReviewCard from '../molecules/ReviewCard'
 import FeaturedUniverse from '../molecules/FeaturedUniverse'
 
+import { useEffect } from 'react'
+
 // Relacionamos cada tipo de JSON con su componente.
 const REGISTRY = {
   continueReading: {
@@ -32,6 +34,15 @@ export default function SectionHeading({
   data = [],
   onNavigate,
 }) {
+
+  // Solo en desarrollo: muestra en consola las props que recibe cada tarjeta.
+  // Verás dos tablas: primero los datos locales y luego los de la API.
+  useEffect(() => {
+    if (!import.meta.env.DEV || data.length === 0) return
+    console.groupCollapsed(`🧩 ${title}: props de los componentes`)
+    console.table(data.map(({ id, type, props }) => ({ id, type, ...props })))
+    console.groupEnd()
+  }, [title, data])
 
   // Si no hay datos, no mostramos la sección.
   if (data.length === 0) return null

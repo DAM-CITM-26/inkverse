@@ -1,4 +1,3 @@
-
 import Logo from '../components/atoms/Logo'
 import HomeHero from '../components/molecules/HomeHero'
 import SectionHeading from '../components/navigation/SectionHeading'
@@ -23,16 +22,26 @@ function HomePage() {
     navigate(`/universe/${id}`)
   }
 
-  // Preparamos los datos que necesita la página.
+  // Obras que necesita la Home:
+  // - las que el usuario tiene en curso (sección Continue Reading),
+  // - las de los universos destacados (portada y número de formatos).
+  // new Set quita los ids repetidos, así cada obra se pide una sola vez.
+  const destacados = UNIVERSOS.filter((universo) => universo.featured)
+  const idsHome = [
+    ...new Set([
+      ...obtenerObrasEnCurso(OBRAS).map((obra) => obra.id),
+      ...destacados.flatMap((universo) => universo.obras),
+    ]),
+  ]
 
-  // Pedimos a la API solo las obras en curso (las que se muestran).
-  // Mientras cargan, o si la API falla, useWorks devuelve las locales,
-  // así que la sección se ve desde el principio y las portadas aparecen después.
-  const idsEnCurso = obtenerObrasEnCurso(OBRAS).map((obra) => obra.id)
-  const { data: obrasEnCurso } = useWorks(idsEnCurso)
+  // Una sola llamada al hook para toda la página.
+  // Mientras cargan, o si la API falla, useWorks devuelve las obras locales,
+  // así que las secciones se ven desde el principio y las portadas llegan después.
+  const { data: obrasHome } = useWorks(idsHome)
 
-  const continueReading = prepararObrasEnCurso(obrasEnCurso)
-  const featuredUniverses = prepararUniversosDestacados(UNIVERSOS, OBRAS)
+  // Preparamos los datos que necesita cada sección con las obras enriquecidas.
+  const continueReading = prepararObrasEnCurso(obrasHome)
+  const featuredUniverses = prepararUniversosDestacados(UNIVERSOS, obrasHome)
 
   return (
     <main className="home">
@@ -60,6 +69,7 @@ function HomePage() {
           data={featuredUniverses}
           onNavigate={handleNavigate}
         />
+
         {/* Reseñas de la comunidad */}
         <SectionHeading
           title="Reviews"

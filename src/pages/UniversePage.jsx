@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import './UniversePage.css'
 
@@ -18,6 +19,8 @@ import {
   filtrarObrasPorFormato
 } from '../utils/universos'
 
+import { useWorks } from '../hooks/useWorks'
+
 function UniversePage() {
   const { id } = useParams()
   const universeId = Number(id)
@@ -28,6 +31,20 @@ function UniversePage() {
   const universe = UNIVERSOS.find(
     (universo) => universo.id === universeId
   )
+
+  // Los hooks van antes de cualquier return (regla de React).
+  // Si el universo no existe, pedimos una lista vacía.
+  const idsUniverso = universe
+    ? obtenerObrasPorUniverso(universe, OBRAS).map((obra) => obra.id)
+    : []
+  const { data: works } = useWorks(idsUniverso)
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    console.groupCollapsed(`🧩 Universo ${id}: obras que reciben las WorkCard`)
+    console.table(works)
+    console.groupEnd()
+  }, [id, works])
 
   // Si el universo no existe, mostramos un error 404.
   if (!universe) {
@@ -40,9 +57,6 @@ function UniversePage() {
       </main>
     )
   }
-
-  // Obtenemos todas las obras que pertenecen al universo.
-  const works = obtenerObrasPorUniverso(universe, OBRAS)
 
   // Contamos los libros y las películas del universo.
   const booksCount = contarObrasPorFormato(works, 'Libro')
