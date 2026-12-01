@@ -3,7 +3,7 @@ import ItemCover from "../molecules/ItemCover";
 function RecentSection({obras}){
     return (
     <section className="recent-section">
-      <h2 className="recent-section__title">Recent activity</h2>
+      <h2 className="home-section__title">Recent activity</h2>
 
       {obras.length === 0 ? (
         <p className="recent-section__empty">No recent activity yet</p>

@@ -2,11 +2,11 @@ import ItemCover from "../molecules/ItemCover";
 
 function FavouritesSection({ universos }) {
   return (
-    <section className="favourites-section">
-      <h2 className="favourites-section__title">Favourites</h2>
+    <section className="home-section">
+      <h2 className="home-section__title">Favourites</h2>
 
       {universos.length === 0 ? (
-        <p className="favourites-section__empty">No favourite items yet</p>
+        <p className="vacio">No favourite items yet</p>
       ) : (
         <ul className="favourites-section__list">
           {universos.map((universo) => (

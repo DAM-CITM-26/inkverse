@@ -1256,6 +1256,81 @@ main {
   cursor: pointer;
 }
 
+/* =============================================================
+   19. PROFILE
+============================================================= */
+
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  width: 100%;
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  gap: var(--espacio-4);
+
+  width: 100%;
+}
+
+.profile-header .user-avatar {
+  flex: none;
+
+  width: 72px;
+  height: 72px;
+
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.profile-name {
+  color: var(--color-texto);
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.profile-username {
+  color: var(--color-texto-suave);
+  font-size: 14px;
+}
+
+.profile-followers {
+  color: var(--color-texto-suave);
+  font-size: 12px;
+}
+
+.favourites-section__list,
+.recent-section__list {
+  display: flex;
+  gap: var(--espacio-3);
+
+  margin: 0;
+  padding: 0 0 var(--espacio-2);
+
+  overflow-x: auto;
+  list-style: none;
+
+  scroll-snap-type: x mandatory;
+}
+
+.favourites-section__list > li,
+.recent-section__list > li {
+  flex: 0 0 110px;
+  scroll-snap-align: start;
+}
 
 /* =============================================================
    19. RESPONSIVE

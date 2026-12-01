@@ -16,7 +16,7 @@ const favoritos = obtenerUniversosFavoritos(universos);
 const recientes = obtenerObrasRecientes(library, obras);
 const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
-    <>
+    <main className="profile-page">
     <ProfileHeader
       name={profile.name}
       username={profile.username}
@@ -26,7 +26,7 @@ const destacada = obtenerResenaDestacada(resenas, profile.username);
     <FavouritesSection universos={favoritos} />
     <RecentSection obras={recientes} />
     <FeaturedReviewSection resena={destacada} />
-    </>
+    </main>
   );
 }
 
