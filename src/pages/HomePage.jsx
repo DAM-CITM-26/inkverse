@@ -74,7 +74,11 @@ function HomePage() {
         {errorSaga && (
           <ErrorState
             title="Couldn't load the featured universe"
-            message="Check your connection and try again."
+            message={
+              errorSaga.status === 429
+                ? 'Too many requests to Wikidata. Wait a minute and try again.'
+                : 'Check your connection and try again.'
+            }
             onRetry={reintentarSaga}
           />
         )}

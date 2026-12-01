@@ -220,65 +220,49 @@ export function enriquecerObra(obra, remoto) {
 }
 
 // ===========================================================================
-// WIKIDATA (sagas / universos)
+// WIKIDATA (obras y sagas por ID)
 // ===========================================================================
 
-// Adapta la respuesta de la consulta de una saga (ver obtenerSaga en api.js).
-//
-// Cada fila trae: la saga, su autor, una obra (libro o película), su formato,
-// un año, un género y el título de su artículo en la Wikipedia en inglés.
-// Como en las películas, una obra aparece en varias filas (una por fecha y
-// por género), así que se agrupan por ID y se queda el año más antiguo.
-//
-// Devuelve:
-//   {
-//     id:     "Q...",   // ID de la saga en Wikidata (se usa en la URL)
-//     title:  string | null,
-//     author: string | null,
-//     genres: string[],
-//     obras:  [{ id, title, year, format, cover, externalIds }]  (por año)
-//   }
-// o null si la consulta no encontró nada.
-export function adaptarSagaWikidata(respuesta) {
-  const filas = respuesta?.results?.bindings ?? [];
-  const idDe = (campo) => campo?.value?.split("/").pop() ?? null;
-  const textoValido = (campo) =>
-    campo?.value && !ID_WIKIDATA.test(campo.value) ? campo.value : null;
+// ID de Wikidata a partir de su URL: ".../entity/Q212965" -> "Q212965".
+const idWikidata = (campo) => campo?.value?.split("/").pop() ?? null;
 
-  // Si el nombre buscado encaja con más de una saga, nos quedamos con la
-  // que tiene más filas (la que tiene más obras).
-  const filasPorSaga = new Map();
-  for (const fila of filas) {
-    const id = idDe(fila.saga);
-    if (id) filasPorSaga.set(id, (filasPorSaga.get(id) ?? 0) + 1);
-  }
-  const sagaId = [...filasPorSaga.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (!sagaId) return null;
-  const filasSaga = filas.filter((fila) => idDe(fila.saga) === sagaId);
+// Texto de una etiqueta, o null si Wikidata puso el ID porque no hay nombre.
+const textoWikidata = (campo) =>
+  campo?.value && !ID_WIKIDATA.test(campo.value) ? campo.value : null;
 
+// Orden por año; las obras sin año, al final.
+const porAño = (a, b) => {
+  if (a.year === b.year) return 0;
+  if (a.year === null) return 1;
+  if (b.year === null) return -1;
+  return a.year - b.year;
+};
+
+// Agrupa las filas de Wikidata por obra. Una misma obra aparece en varias
+// filas (una por fecha de publicación, por género...): se queda una sola,
+// con el año más antiguo. Devuelve las obras ordenadas por año:
+//   [{ id, title, year, format, cover, author, saga, externalIds }]
+// cover queda en null: la añade api.js desde Wikipedia.
+function agruparObrasWikidata(filas) {
   const obras = new Map();
-  const generos = new Set();
-  const autores = new Map(); // nombre -> nº de filas (por si hay coautores)
 
-  for (const fila of filasSaga) {
-    const genero = textoValido(fila.generoLabel);
-    if (genero) generos.add(genero);
-    const autor = textoValido(fila.autorLabel);
-    if (autor) autores.set(autor, (autores.get(autor) ?? 0) + 1);
-
-    const id = idDe(fila.obra);
+  for (const fila of filas) {
+    const id = idWikidata(fila.obra);
     if (!id) continue;
     const year = aNumero(fila.year?.value);
     const previa = obras.get(id);
 
     if (!previa) {
       const articulo = fila.articuloEn?.value;
+      const sagaId = idWikidata(fila.saga);
       obras.set(id, {
         id,
-        title: textoValido(fila.obraLabel),
+        title: textoWikidata(fila.obraLabel),
         year,
         format: fila.formato?.value ?? null,
-        cover: null, // la añade api.js desde Wikipedia
+        cover: null,
+        author: textoWikidata(fila.autorLabel),
+        saga: sagaId ? { id: sagaId, title: textoWikidata(fila.sagaLabel) } : null,
         externalIds: articulo ? { wikidata: id, wikipediaEn: articulo } : { wikidata: id },
       });
     } else if (year !== null && (previa.year === null || year < previa.year)) {
@@ -286,19 +270,54 @@ export function adaptarSagaWikidata(respuesta) {
     }
   }
 
-  // Obras ordenadas por año; las que no tienen año, al final.
-  const ordenadas = [...obras.values()].sort((a, b) => {
-    if (a.year === b.year) return 0;
-    if (a.year === null) return 1;
-    if (b.year === null) return -1;
-    return a.year - b.year;
-  });
+  return [...obras.values()].sort(porAño);
+}
+
+// Adapta la respuesta de la consulta de obras por ID (ver obtenerObras en
+// api.js). Devuelve la lista de obras, ordenada por año.
+export function adaptarObrasWikidata(respuesta) {
+  return agruparObrasWikidata(respuesta?.results?.bindings ?? []);
+}
+
+// Adapta la respuesta de las consultas de una saga (ver obtenerSaga en api.js).
+//
+// Devuelve:
+//   {
+//     id:     "Q...",   // ID de la saga en Wikidata (se usa en la URL)
+//     title:  string | null,
+//     author: string | null,
+//     genres: string[],
+//     obras:  [{ id, title, year, format, cover, author, saga, externalIds }]
+//   }
+// o null si la consulta no encontró nada.
+export function adaptarSagaWikidata(respuesta) {
+  const filas = respuesta?.results?.bindings ?? [];
+
+  // Si hay filas de más de una saga, nos quedamos con la que tiene más
+  // (la que tiene más obras).
+  const filasPorSaga = new Map();
+  for (const fila of filas) {
+    const id = idWikidata(fila.saga);
+    if (id) filasPorSaga.set(id, (filasPorSaga.get(id) ?? 0) + 1);
+  }
+  const sagaId = [...filasPorSaga.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!sagaId) return null;
+  const filasSaga = filas.filter((fila) => idWikidata(fila.saga) === sagaId);
+
+  const generos = new Set();
+  const autores = new Map(); // nombre -> nº de filas (por si hay coautores)
+  for (const fila of filasSaga) {
+    const genero = textoWikidata(fila.generoLabel);
+    if (genero) generos.add(genero);
+    const autor = textoWikidata(fila.autorLabel);
+    if (autor) autores.set(autor, (autores.get(autor) ?? 0) + 1);
+  }
 
   return {
     id: sagaId,
-    title: textoValido(filasSaga[0].sagaLabel),
+    title: textoWikidata(filasSaga[0].sagaLabel),
     author: [...autores.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     genres: [...generos],
-    obras: ordenadas,
+    obras: agruparObrasWikidata(filasSaga),
   };
 }
