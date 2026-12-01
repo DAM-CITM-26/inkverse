@@ -1,47 +1,52 @@
 import Logo from '../components/atoms/Logo'
 import HomeHero from '../components/molecules/HomeHero'
 import SectionHeading from '../components/navigation/SectionHeading'
+import Loading from '../components/molecules/Loading'
+import ErrorState from '../components/molecules/ErrorState'
 import { useNavigate } from 'react-router-dom'
 
-import UNIVERSOS from '../data/universos.json'
 import OBRAS from '../data/obras.json'
 import RESENAS from '../data/resenas.json'
 
 import {
   prepararObrasEnCurso,
-  prepararUniversosDestacados
+  prepararUniversoDestacado
 } from '../utils/home'
 
 import { useWorks } from '../hooks/useWorks'
+import { useSaga } from '../hooks/useSaga'
 import { obtenerObrasEnCurso } from '../utils/obras'
+
+// Universo destacado: por ahora solo se indican el autor y el nombre de la
+// saga. Todo lo demás (título, portada, géneros, obras) lo trae la API.
+// Está fuera del componente para que sea siempre el mismo objeto.
+const UNIVERSO_DESTACADO = {
+  autor: 'Suzanne Collins',
+  saga: 'The Hunger Games',
+}
 
 function HomePage() {
   const navigate = useNavigate()
 
+  // id es el ID de la saga en Wikidata (por ejemplo "Q…").
   const handleNavigate = (id) => {
     navigate(`/universe/${id}`)
   }
 
-  // Obras que necesita la Home:
-  // - las que el usuario tiene en curso (sección Continue Reading),
-  // - las de los universos destacados (portada y número de formatos).
-  // new Set quita los ids repetidos, así cada obra se pide una sola vez.
-  const destacados = UNIVERSOS.filter((universo) => universo.featured)
-  const idsHome = [
-    ...new Set([
-      ...obtenerObrasEnCurso(OBRAS).map((obra) => obra.id),
-      ...destacados.flatMap((universo) => universo.obras),
-    ]),
-  ]
+  // Continue Reading: progreso del usuario (local) + datos de la API.
+  const idsEnCurso = obtenerObrasEnCurso(OBRAS).map((obra) => obra.id)
+  const { data: obrasEnCurso } = useWorks(idsEnCurso)
+  const continueReading = prepararObrasEnCurso(obrasEnCurso)
 
-  // Una sola llamada al hook para toda la página.
-  // Mientras cargan, o si la API falla, useWorks devuelve las obras locales,
-  // así que las secciones se ven desde el principio y las portadas llegan después.
-  const { data: obrasHome } = useWorks(idsHome)
+  // Universo destacado: todo desde la API.
+  const {
+    data: saga,
+    loading: cargandoSaga,
+    error: errorSaga,
+    retry: reintentarSaga
+  } = useSaga(UNIVERSO_DESTACADO)
 
-  // Preparamos los datos que necesita cada sección con las obras enriquecidas.
-  const continueReading = prepararObrasEnCurso(obrasHome)
-  const featuredUniverses = prepararUniversosDestacados(UNIVERSOS, obrasHome)
+  const featuredUniverses = saga ? [prepararUniversoDestacado(saga)] : []
 
   return (
     <main className="home">
@@ -63,7 +68,17 @@ function HomePage() {
           data={continueReading}
         />
 
-        {/* Universos destacados */}
+        {/* Universo destacado: carga, error o tarjeta */}
+        {cargandoSaga && <Loading message="Loading featured universe..." />}
+
+        {errorSaga && (
+          <ErrorState
+            title="Couldn't load the featured universe"
+            message="Check your connection and try again."
+            onRetry={reintentarSaga}
+          />
+        )}
+
         <SectionHeading
           title="Featured Universe"
           data={featuredUniverses}

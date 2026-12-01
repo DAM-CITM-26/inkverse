@@ -1,8 +1,5 @@
 import { obtenerObrasEnCurso } from './obras'
-import {
-  obtenerObrasPorUniverso,
-  obtenerFormatos
-} from './universos'
+import { obtenerFormatos } from './universos'
 
 // Prepara las obras que el usuario tiene empezadas para mostrarlas en Home.
 // Recibe las obras ya enriquecidas por useWorks, así que pueden traer cover.
@@ -19,32 +16,25 @@ export function prepararObrasEnCurso(obras) {
   }))
 }
 
-// Prepara los universos destacados para mostrarlos en Home.
-// Recibe las obras ya enriquecidas por useWorks.
-export function prepararUniversosDestacados(universos, obras) {
-  return universos
-    .filter((universo) => universo.featured)
-    .map((universo) => {
-      const obrasUniverso = obtenerObrasPorUniverso(universo, obras)
-      const formatsCount = obtenerFormatos(obrasUniverso).length
+// Prepara el universo destacado a partir de la saga que devuelve la API
+// (useSaga). No usa ningún JSON local.
+export function prepararUniversoDestacado(saga) {
+  // Portada: la del primer libro que tenga; si ninguno, la de cualquier obra.
+  const portada =
+    saga.obras.find((obra) => obra.format === 'Libro' && obra.cover)?.cover ??
+    saga.obras.find((obra) => obra.cover)?.cover ??
+    null
 
-      // Portada del universo: la del primer libro que tenga portada de la API.
-      // Si no hay ninguna, se usa la local (cuando exista en public/images).
-      const portadaApi = obrasUniverso.find(
-        (obra) => obra.format === 'Libro' && obra.cover
-      )?.cover
-
-      return {
-        id: universo.id,
-        type: 'featuredUniverse',
-        props: {
-          title: universo.title,
-          author: universo.author,
-          formatsCount,
-          genres: universo.genres,
-          cover: portadaApi ?? universo.cover,
-          isFavorite: universo.isFavorite
-        }
-      }
-    })
+  return {
+    id: saga.id, // ID de Wikidata: se usa para navegar a /universe/:id
+    type: 'featuredUniverse',
+    props: {
+      title: saga.title,
+      author: saga.author,
+      formatsCount: obtenerFormatos(saga.obras).length,
+      genres: saga.genres.slice(0, 3), // como mucho 3 chips
+      cover: portada,
+      isFavorite: false // los favoritos son del usuario; la API no los tiene
+    }
+  }
 }

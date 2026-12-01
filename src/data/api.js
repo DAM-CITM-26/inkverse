@@ -15,6 +15,7 @@ import {
   adaptarPeliculasWikidata,
   adaptarSerieTvmaze,
   enriquecerObra,
+  adaptarSagaWikidata,
 } from "../utils/adaptadores.js";
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
@@ -109,10 +110,17 @@ const SPARQL_FECHA_Y_ETIQUETA = `
 // comillas no rompe la consulta.
 const literalSparql = (texto) => JSON.stringify(String(texto));
 
+// Wikidata puede tardar hasta 60 s antes de rendirse. Cortamos a los 30 s
+// para que la app muestre el error (con Retry) en vez de cargar sin fin.
+const LIMITE_SPARQL_MS = 30000;
+
 function pedirSparql(consulta, { signal } = {}) {
   const url = crearUrl(WIKIDATA, { query: consulta, format: "json" });
+  const limite = AbortSignal.timeout(LIMITE_SPARQL_MS);
   return pedirJSON(url, {
-    signal,
+    // AbortSignal.any se cancela con la primera de las dos señales:
+    // la del componente (al desmontar) o la del límite de tiempo.
+    signal: signal ? AbortSignal.any([signal, limite]) : limite,
     headers: { Accept: "application/sparql-results+json" },
   });
 }
@@ -275,5 +283,145 @@ SELECT ?film ?filmLabel ?year WHERE {
     if (a.year === null) return 1;
     if (b.year === null) return -1;
     return a.year - b.year;
+  });
+}
+
+// ===========================================================================
+// 4. SAGAS / UNIVERSOS (todo desde la API)
+// ===========================================================================
+//
+// Un universo es una saga de Wikidata: los libros que forman parte de la
+// serie (P179) y las películas basadas en esos libros (P144).
+// Las portadas de libros y películas se piden después a Wikipedia.
+
+const WIKIPEDIA_EN = "https://en.wikipedia.org/w/api.php";
+
+// Partes comunes de las dos consultas: año, artículo de Wikipedia y etiquetas.
+const SPARQL_OBRA_SAGA = `
+  OPTIONAL { ?obra wdt:P577 ?fecha . BIND(YEAR(?fecha) AS ?year) }
+  OPTIONAL {
+    ?articulo schema:about ?obra ;
+              schema:isPartOf <https://en.wikipedia.org/> ;
+              schema:name ?articuloEn .
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". }`;
+
+// Libros de la saga: los que son parte de la serie (P179).
+const consultaLibrosSaga = (idSaga) => `
+SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?generoLabel ?articuloEn WHERE {
+  VALUES ?saga { wd:${idSaga} }
+  ?obra wdt:P179 ?saga ;
+        wdt:P50 ?autor .
+  BIND("Libro" AS ?formato)
+  OPTIONAL { ?obra wdt:P136 ?genero . }
+  ${SPARQL_OBRA_SAGA}
+}`;
+
+// Películas de la saga: las basadas (P144) en alguno de sus libros.
+const consultaPeliculasSaga = (idSaga) => `
+SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn WHERE {
+  VALUES ?saga { wd:${idSaga} }
+  ?libro wdt:P179 ?saga ;
+         wdt:P50 ?autor .
+  ?obra wdt:P144 ?libro ;
+        wdt:P31 wd:Q11424 .
+  BIND("Película" AS ?formato)
+  ${SPARQL_OBRA_SAGA}
+}`;
+
+// Busca la saga por el nombre del autor y el de la saga, en dos pasos:
+// 1. Wikidata devuelve las sagas de los libros de ese autor (pocas filas).
+//    El autor se busca como etiqueta o alias en inglés ("J.K. Rowling"
+//    también encuentra "J. K. Rowling").
+// 2. Aquí, en JavaScript, se elige la saga cuyo nombre en inglés contiene el
+//    texto buscado ("hunger games" encuentra "The Hunger Games"). Si hay
+//    varias, la que tiene más libros. Luego se piden sus obras por ID.
+export async function obtenerSagaPorNombre(autor, saga, { signal } = {}) {
+  const consulta = `
+SELECT ?saga ?nombreSaga ?libro WHERE {
+  ?autor rdfs:label|skos:altLabel ${literalSparql(autor)}@en .
+  ?libro wdt:P50 ?autor ;
+         wdt:P179 ?saga .
+  ?saga rdfs:label ?nombreSaga .
+  FILTER(LANG(?nombreSaga) = "en")
+}`;
+  const filas = (await pedirSparql(consulta, { signal }))?.results?.bindings ?? [];
+
+  const buscado = String(saga).toLowerCase();
+  const librosPorSaga = new Map(); // ID de la saga -> nº de libros
+  for (const fila of filas) {
+    if (!fila.nombreSaga?.value?.toLowerCase().includes(buscado)) continue;
+    const id = fila.saga?.value?.split("/").pop();
+    if (id) librosPorSaga.set(id, (librosPorSaga.get(id) ?? 0) + 1);
+  }
+  const idSaga = [...librosPorSaga.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!idSaga) return null; // ese autor no tiene ninguna saga con ese nombre
+
+  return obtenerSaga(idSaga, { signal });
+}
+
+// Pide la saga por su ID de Wikidata (el que va en la URL /universe/:id).
+// Libros y películas van en dos consultas sencillas, en paralelo; juntas
+// tienen la misma forma que espera adaptarSagaWikidata.
+export async function obtenerSaga(idSaga, { signal } = {}) {
+  if (!ID_WIKIDATA.test(idSaga ?? "")) {
+    throw new ErrorApi(`ID de saga no válido: ${idSaga}`);
+  }
+  const [libros, peliculas] = await Promise.all([
+    pedirSparql(consultaLibrosSaga(idSaga), { signal }),
+    pedirSparql(consultaPeliculasSaga(idSaga), { signal }),
+  ]);
+  const filas = [
+    ...(libros?.results?.bindings ?? []),
+    ...(peliculas?.results?.bindings ?? []),
+  ];
+
+  const datos = adaptarSagaWikidata({ results: { bindings: filas } });
+  if (!datos) return null; // no encontrada
+  return { ...datos, obras: await añadirPortadasWikipedia(datos.obras, { signal }) };
+}
+
+// Portadas desde la Wikipedia en inglés: una sola petición para todas las
+// obras (hasta 50 títulos), con la imagen principal de cada artículo.
+// - pilicense=any: incluye imágenes no libres, como las portadas y pósters
+//   (Wikidata casi nunca las tiene porque tienen derechos de autor).
+// - origin=*: hace falta para que Wikipedia acepte la petición desde el navegador.
+// La portada es opcional: si Wikipedia falla, se devuelven las obras sin ella.
+async function añadirPortadasWikipedia(obras, { signal } = {}) {
+  const titulos = [
+    ...new Set(obras.map((obra) => obra.externalIds?.wikipediaEn).filter(Boolean)),
+  ].slice(0, 50);
+  if (titulos.length === 0) return obras;
+
+  const url = crearUrl(WIKIPEDIA_EN, {
+    action: "query",
+    prop: "pageimages",
+    piprop: "thumbnail",
+    pithumbsize: 300,
+    pilicense: "any",
+    titles: titulos.join("|"),
+    format: "json",
+    formatversion: 2,
+    origin: "*",
+  });
+
+  let respuesta;
+  try {
+    respuesta = await pedirJSON(url, { signal });
+  } catch (error) {
+    if (esCancelacion(error)) throw error;
+    return obras;
+  }
+
+  // Título del artículo -> URL de la imagen.
+  const portadas = new Map(
+    (respuesta?.query?.pages ?? [])
+      .filter((pagina) => pagina.thumbnail?.source)
+      .map((pagina) => [pagina.title, pagina.thumbnail.source])
+  );
+
+  return obras.map((obra) => {
+    const portada = portadas.get(obra.externalIds?.wikipediaEn);
+    return portada ? { ...obra, cover: portada } : obra;
   });
 }
