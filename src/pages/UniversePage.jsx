@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 import './UniversePage.css'
 
 import UNIVERSOS from '../data/universos.json'
@@ -14,46 +15,88 @@ import EmptyState from '../components/molecules/EmptyState'
 import {
   obtenerObrasPorUniverso,
   contarObrasPorFormato,
-  filtrarObrasPorFormato
+  filtrarObrasPorFormato,
 } from '../utils/universos'
 
 function UniversePage() {
   const { id } = useParams()
-  const universeId = Number(id)
 
   const [format, setFormat] = useState('all')
+  const [route, setRoute] = useState('recommended')
+  const [isRouteOpen, setIsRouteOpen] = useState(false)
+  const [showFidelity, setShowFidelity] = useState(true)
 
-  // Buscamos el universo seleccionado.
   const universe = UNIVERSOS.find(
-    (universo) => universo.id === universeId
+    (item) => item.id === Number(id)
   )
 
-  // Comprobamos que el universo existe.
   if (!universe) {
     return (
       <main className="universe-page">
         <ErrorState
           title="Universe not found"
-          message="This universe doesn't exist or may have been removed."
+          message="The universe you are looking for does not exist."
         />
       </main>
     )
   }
 
-  // Obtenemos las obras relacionadas con el universo.
-  const works = obtenerObrasPorUniverso(universe, OBRAS)
+  // Obtener las obras del universo
+  const universeWorks = obtenerObrasPorUniverso(universe, OBRAS)
 
-  // Contamos los libros y las películas.
-  const booksCount = contarObrasPorFormato(works, 'Libro')
-  const moviesCount = contarObrasPorFormato(works, 'Película')
+  // Contar libros y películas
+  const booksCount = contarObrasPorFormato(universeWorks, 'Libro')
+  const moviesCount = contarObrasPorFormato(universeWorks, 'Película')
 
-  // Aplicamos el filtro seleccionado.
-  const filteredWorks = filtrarObrasPorFormato(works, format)
+  // Aplicar filtro de formato
+  const filteredWorks = filtrarObrasPorFormato(
+    universeWorks,
+    format
+  )
+
+// Ordenar las obras según la ruta seleccionada
+const sortedWorks = [...filteredWorks]
+
+if (route === 'recommended') {
+  sortedWorks.sort(
+    (a, b) => a.recommendedOrder - b.recommendedOrder
+  )
+}
+
+if (route === 'published') {
+  sortedWorks.sort(
+    (a, b) => a.year - b.year
+  )
+}
+
+if (route === 'chronological') {
+  sortedWorks.sort((a, b) => {
+    // Primero, orden cronológico de la historia
+    const orderDifference =
+      a.chronologyOrder - b.chronologyOrder
+
+    if (orderDifference !== 0) {
+      return orderDifference
+    }
+
+    // Si representan los mismos acontecimientos,
+    // mostrar primero el libro y después la película
+    if (a.format !== b.format) {
+      return a.format === 'Libro' ? -1 : 1
+    }
+
+    return a.year - b.year
+  })
+}
+
+  const routeLabels = {
+    recommended: 'Recommended',
+    published: 'Published',
+    chronological: 'Chronological',
+  }
 
   return (
     <main className="universe-page">
-
-      {/* Información del universo */}
       <header className="universe-header">
         <h1>{universe.title}</h1>
         <p>{universe.author}</p>
@@ -61,7 +104,7 @@ function UniversePage() {
 
       <section className="universe-content">
 
-        {/* Filtros */}
+        {/* Filtros por formato */}
         <div className="universe-filters">
           <FilterChip
             label="All"
@@ -82,23 +125,92 @@ function UniversePage() {
           />
         </div>
 
-        {/* Obras del universo */}
-        {filteredWorks.length > 0 ? (
-          <div className="universe-grid">
-            {filteredWorks.map((work, index) => (
+        {/* Opciones de visualización */}
+        <div className="universe-options">
+
+          {/* Selector de ruta */}
+          <div className="universe-route">
+            <span className="universe-route__label">
+              Route
+            </span>
+
+            <div className="universe-route__dropdown">
+              <button
+                type="button"
+                className={`universe-route__trigger universe-route__trigger--${route}`}
+                onClick={() => setIsRouteOpen(!isRouteOpen)}
+                aria-expanded={isRouteOpen}
+                aria-haspopup="true"
+              >
+                <span>{routeLabels[route]}</span>
+
+                <ChevronDown
+                  size={16}
+                  className={`universe-route__chevron ${
+                    isRouteOpen ? 'is-open' : ''
+                  }`}
+                />
+              </button>
+
+              {isRouteOpen && (
+                <div className="universe-route__menu">
+                  {Object.entries(routeLabels).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`universe-route__option universe-route__option--${value} ${
+                        route === value ? 'is-selected' : ''
+                      }`}
+                      onClick={() => {
+                        setRoute(value)
+                        setIsRouteOpen(false)
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Interruptor de fidelidad */}
+          <label className="universe-fidelity">
+            <span className="universe-fidelity__label">
+              Fidelity
+            </span>
+
+            <input
+              type="checkbox"
+              className="universe-fidelity__input"
+              checked={showFidelity}
+              onChange={(event) =>
+                setShowFidelity(event.target.checked)
+              }
+            />
+
+            <span className="universe-fidelity__switch" />
+          </label>
+        </div>
+
+        {/* Tarjetas de obras */}
+        <div className="universe-grid">
+          {sortedWorks.length > 0 ? (
+            sortedWorks.map((work, index) => (
               <WorkCard
                 key={work.id}
                 work={work}
                 index={index}
+                showFidelity={showFidelity}
               />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="No works found"
-            message="There are no works available in this format."
-          />
-        )}
+            ))
+          ) : (
+            <EmptyState
+              title="No works found"
+              message="There are no works available in this format."
+            />
+          )}
+        </div>
 
       </section>
     </main>
