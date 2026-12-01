@@ -13,6 +13,9 @@ import {
   prepararUniversosDestacados
 } from '../utils/home'
 
+import { useWorks } from '../hooks/useWorks'
+import { obtenerObrasEnCurso } from '../utils/obras'
+
 function HomePage() {
   const navigate = useNavigate()
 
@@ -21,7 +24,14 @@ function HomePage() {
   }
 
   // Preparamos los datos que necesita la página.
-  const continueReading = prepararObrasEnCurso(OBRAS)
+
+  // Pedimos a la API solo las obras en curso (las que se muestran).
+  // Mientras cargan, o si la API falla, useWorks devuelve las locales,
+  // así que la sección se ve desde el principio y las portadas aparecen después.
+  const idsEnCurso = obtenerObrasEnCurso(OBRAS).map((obra) => obra.id)
+  const { data: obrasEnCurso } = useWorks(idsEnCurso)
+
+  const continueReading = prepararObrasEnCurso(obrasEnCurso)
   const featuredUniverses = prepararUniversosDestacados(UNIVERSOS, OBRAS)
 
   return (
