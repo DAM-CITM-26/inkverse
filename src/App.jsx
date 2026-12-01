@@ -22,7 +22,7 @@ function App() {
           <Route path="/discover" element={<p>Discovery</p>} />
           <Route path="/universes" element={<p>My Universes</p>} />
           <Route path="/library" element={<p>My Library</p>} />
-          <Route path="/profile/notifications" element={<NotificationsPage/>} />
+          <Route path="/notifications" element={<NotificationsPage/>} />
           <Route path="/profile" element={<ProfilePage />} />
 
           {/* Pantallas de detalle */}
