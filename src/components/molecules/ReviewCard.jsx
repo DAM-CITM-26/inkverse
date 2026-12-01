@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-
+import alertTriangleIcon from '../../assets/icons/alert-triangle.svg'
 /**
  * ReviewCard
  * Tarjeta reutilizable para mostrar una reseña.
@@ -14,9 +14,8 @@ import { useState } from 'react'
  *  - spoilerText: contenido oculto de la reseña.
  *
  * Recursos predeterminados:
- *  - /images/user_pfp.svg
- *  - /images/star.svg
- *  - /images/alert-triangle.svg
+ *  - /images/user-pfp.svg (avatar predeterminado)
+ *  - ../../assets/icons/alert-triangle.svg (icono de spoilers)
  */
 
 export default function ReviewCard({
@@ -79,7 +78,7 @@ export default function ReviewCard({
         <div className="spoiler-box">
           <div className="spoiler-box__heading">
             <img
-              src="/images/alert-triangle.svg"
+              src={alertTriangleIcon}
               alt=""
               className="spoiler-box__icon"
             />

@@ -7,7 +7,9 @@
     "year": 2008,
     "universoId": 1,
     "fidelity": null,
-    "progress": 0
+    "progress": 0,
+    "recommendedOrder": 1,
+    "chronologyOrder": 1
   },
   {
     "id": 2,
@@ -16,7 +18,9 @@
     "year": 2009,
     "universoId": 1,
     "fidelity": null,
-    "progress": 60
+    "progress": 60,
+    "recommendedOrder": 2,
+    "chronologyOrder": 2
   },
   {
     "id": 3,
@@ -25,7 +29,9 @@
     "year": 2010,
     "universoId": 1,
     "fidelity": null,
-    "progress": 0
+    "progress": 0,
+    "recommendedOrder": 3,
+    "chronologyOrder": 3
   },
   {
     "id": 4,
@@ -34,7 +40,9 @@
     "year": 2012,
     "universoId": 1,
     "fidelity": 85,
-    "progress": 7
+    "progress": 7,
+    "recommendedOrder": 4,
+    "chronologyOrder": 1
   },
   {
     "id": 5,
@@ -43,7 +51,9 @@
     "year": 2013,
     "universoId": 1,
     "fidelity": 88,
-    "progress": 0
+    "progress": 0,
+    "recommendedOrder": 5,
+    "chronologyOrder": 2
   },
   {
     "id": 6,
@@ -52,7 +62,9 @@
     "year": 2014,
     "universoId": 1,
     "fidelity": 80,
-    "progress": 0
+    "progress": 0,
+    "recommendedOrder": 6,
+    "chronologyOrder": 3
   },
   {
     "id": 14,
@@ -61,7 +73,9 @@
     "year": 2015,
     "universoId": 1,
     "fidelity": 82,
-    "progress": 0
+    "progress": 0,
+    "recommendedOrder": 7,
+    "chronologyOrder": 3
   },
   {
     "id": 9,
@@ -70,7 +84,9 @@
     "year": 2004,
     "universoId": 2,
     "fidelity": 71,
-    "progress": 30
+    "progress": 30,
+    "recommendedOrder": 1,
+    "chronologyOrder": 3
   },
   {
     "id": 11,
@@ -79,6 +95,8 @@
     "year": 1965,
     "universoId": 3,
     "fidelity": null,
-    "progress": 15
+    "progress": 15,
+    "recommendedOrder": 1,
+    "chronologyOrder": 1
   }
 ]
