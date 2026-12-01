@@ -17,10 +17,7 @@ import obrasLocales from "../data/obras.json";
 import { obtenerDetalleObra, esCancelacion } from "../data/api.js";
 import { buscarObraPorID } from "../utils/obras.js";
 
-// Caché simple en memoria: id -> obra ya enriquecida.
-// Así, al volver a una obra ya visitada, no se repite la petición.
-// Solo se guardan los aciertos; los errores se vuelven a intentar.
-const cache = new Map();
+import { cacheObras as cache } from "./cacheObras.js";
 
 export function useWork(id, obras = obrasLocales) {
   // Los IDs que llegan de la URL (useParams) son texto: "4", no 4.
