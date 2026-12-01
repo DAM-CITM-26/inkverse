@@ -64,3 +64,41 @@ export function filtrarObrasPorFormato(obras, formatoSeleccionado) {
 export function obtenerUniversosFavoritos(universos){
   return universos.filter((universo) => universo.isFavorite)
 }
+
+/**
+ * Prepara las props que recibe UniverseCard para un universo.
+ */
+export function prepararPropsUniverso(universo, obras) {
+  const obrasUniverso = obtenerObrasPorUniverso(universo, obras)
+
+  return {
+    title: universo.title,
+    worksCount: obrasUniverso.length,
+    formatsCount: obtenerFormatos(obrasUniverso).length,
+    cover: universo.cover
+  }
+}
+
+/**
+ * Prepara los universos guardados (favoritos) para mostrarlos en My universes.
+ */
+export function prepararUniversosGuardados(universos, obras) {
+  return obtenerUniversosFavoritos(universos).map((universo) => ({
+    id: universo.id,
+    props: prepararPropsUniverso(universo, obras)
+  }))
+}
+/**
+ * Devuelve la dirección de la página de un universo.
+ */
+export function rutaUniverso(id) {
+  return `/universe/${id}`
+}
+
+/**
+ * Busca un universo por su ID.
+ * Devuelve el universo completo o undefined si no existe.
+ */
+export function buscarUniversoPorId(universos, id) {
+  return universos.find((universo) => universo.id === id)
+}
