@@ -1,4 +1,3 @@
-
 /**
  * Busca una obra por su ID.
  * Devuelve la obra completa o undefined si no existe.
@@ -13,6 +12,6 @@ export function buscarObraPorID(obras, id) {
  */
 export function obtenerObrasEnCurso(obras) {
   return obras.filter(
-    (obra) => obra.progreso > 0 && obra.progreso < 100
+    (obra) => obra.progress > 0 && obra.progress < 100
   )
 }

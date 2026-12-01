@@ -8,5 +8,5 @@ export function filtrarBibliotecaPorEstado(library, status)
 /* Contar el número de obras que se muestra por cada estado */
 export function contarObraPorEstado(library, status)
 {
-    return filtrarObraPorEstado(library, status).length;
+    return filtrarBibliotecaPorEstado(library, status).length;
 }

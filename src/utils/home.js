@@ -1,4 +1,3 @@
-
 import { obtenerObrasEnCurso } from './obras'
 import {
   obtenerObrasPorUniverso,
@@ -11,9 +10,10 @@ export function prepararObrasEnCurso(obras) {
     id: obra.id,
     type: 'continueReading',
     props: {
-      title: obra.titulo,
-      type: obra.formato === 'Libro' ? 'Book' : 'Movie',
-      progress: obra.progreso
+      title: obra.title,
+      type: obra.format === 'Libro' ? 'Book' : 'Movie',
+      progress: obra.progress,
+      cover: obra.cover ?? null
     }
   }))
 }
