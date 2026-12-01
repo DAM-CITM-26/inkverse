@@ -10,6 +10,7 @@ import ProfileHeader from "../components/molecules/ProfileHeader";
 import FavouritesSection from "../components/navigation/FavouritesSection";
 import RecentSection from "../components/navigation/RecentSection";
 import FeaturedReviewSection from "../components/navigation/FeaturedReviewSection";
+import ProfileActions from "../components/molecules/ProfileActions";
 
 function ProfilePage() {
 const favoritos = obtenerUniversosFavoritos(universos);
@@ -17,6 +18,7 @@ const recientes = obtenerObrasRecientes(library, obras);
 const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
     <main className="profile-page">
+      <ProfileActions />
     <ProfileHeader
       name={profile.name}
       username={profile.username}

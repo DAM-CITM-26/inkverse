@@ -1332,6 +1332,57 @@ main {
   scroll-snap-align: start;
 }
 
+.item-cover {
+  position: relative;
+}
+
+.item-cover__thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  aspect-ratio: 3 / 4;
+  padding: var(--espacio-2);
+
+  /* border: 1px solid var(--color-borde); */
+  border-radius: 12px;
+
+  background: linear-gradient(135deg, var(--color-superficie) 0%, #27122F 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.profile-actions__link {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 50%;
+
+  color: inherit;
+  font-size: 22px;
+  text-decoration: none;
+}
+
+.profile-actions__link:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .profile-actions__link:hover {
+    background: var(--color-superficie);
+  }
+}
+
 /* =============================================================
    19. RESPONSIVE
 ============================================================= */
