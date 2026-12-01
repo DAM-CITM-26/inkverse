@@ -60,3 +60,7 @@ export function filtrarObrasPorFormato(obras, formatoSeleccionado) {
     (obra) => obra.format === formato
   )
 }
+// Recibe la lista de universos y devuelve solo los marcados como favoritos
+export function obtenerUniversosFavoritos(universos){
+  return universos.filter((universo) => universo.isFavorite)
+}
