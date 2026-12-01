@@ -9,6 +9,7 @@ import ComponentStatesPreview from './pages/ComponentStatesPreview'
 import LibraryPage from "./pages/LibraryPage";
 
 import ErrorState from './components/molecules/ErrorState'
+import NotificationsPage from './pages/NotificationsPage'
 
 function App() {
   return (
@@ -21,9 +22,9 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/discover" element={<p>Discovery</p>} />
           <Route path="/universes" element={<p>My Universes</p>} />
-          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/library" element={<LibraryPage />} />>
+          <Route path="/notifications" element={<NotificationsPage/>} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/notifications" element={<p>Notifications</p>} />
 
           {/* Pantallas de detalle */}
           <Route path="/universe/:id" element={<UniversePage />} />

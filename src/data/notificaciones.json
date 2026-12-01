@@ -1,0 +1,6 @@
+[
+  { "id": 1, "title": "New adaptation alerts", "description": "When a saved universe expands", "enabled": true },
+  { "id": 2, "title": "Platform availability", "description": "When a work arrives on your services", "enabled": true },
+  { "id": 3, "title": "Route reminders", "description": "Weekly progress summary", "enabled": false },
+  { "id": 4, "title": "Editorial picks", "description": "Monthly reading list", "enabled": false }
+]
