@@ -1,21 +1,39 @@
 import ItemCover from "../molecules/ItemCover";
+import { useSaga } from "../../hooks/useSaga";
+import { obtenerPortadaDeSaga } from "../../utils/universos";
 
-function FavouritesSection({ universos }) {
+// Un universo favorito: pide su saga a la API por su ID de Wikidata.
+// Cada favorito es un componente propio porque un hook no se puede llamar
+// dentro de un .map(); así cada uno tiene su propia carga.
+function FavouriteUniverse({ id }) {
+  const { data: saga, loading } = useSaga({ id });
+
+  if (loading) return <ItemCover title="Loading..." isFavorite />;
+  // Error o ID que no existe: no se muestra.
+  if (!saga) return null;
+
+  return (
+    <ItemCover
+      cover={obtenerPortadaDeSaga(saga)}
+      title={saga.title}
+      isFavorite
+    />
+  );
+}
+
+// ids: IDs de Wikidata de los universos favoritos (profile.json).
+function FavouritesSection({ ids }) {
   return (
     <section className="home-section">
       <h2 className="home-section__title">Favourites</h2>
 
-      {universos.length === 0 ? (
+      {ids.length === 0 ? (
         <p className="vacio">No favourite items yet</p>
       ) : (
         <ul className="favourites-section__list">
-          {universos.map((universo) => (
-            <li key={universo.id}>
-              <ItemCover
-                cover={universo.cover}
-                title={universo.title}
-                isFavorite={universo.isFavorite}
-              />
+          {ids.map((id) => (
+            <li key={id}>
+              <FavouriteUniverse id={id} />
             </li>
           ))}
         </ul>

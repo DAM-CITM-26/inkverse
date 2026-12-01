@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 
 import LIBRARY from '../data/library.json'
 import RESENAS from '../data/resenas.json'
+import PROFILE from '../data/profile.json'
 
 import { combinarConBiblioteca } from '../utils/library'
 
@@ -63,7 +64,9 @@ function HomePage() {
     retry: reintentarSaga
   } = useSaga(UNIVERSO_DESTACADO)
 
-  const featuredUniverses = saga ? [prepararUniversoDestacado(saga)] : []
+  const featuredUniverses = saga
+    ? [prepararUniversoDestacado(saga, PROFILE.favoriteUniverses)]
+    : []
 
   return (
     <main className="home">

@@ -71,3 +71,15 @@ export function obtenerUniversosFavoritos(universos){
 export function obtenerAutorDeObra(universos, obra) {
   return universos.find((universo) => universo.id === obra.universoId)?.author
 }
+
+/**
+ * Portada de una saga de la API: la del primer libro que tenga portada;
+ * si ninguno tiene, la de cualquier obra. null si no hay ninguna.
+ */
+export function obtenerPortadaDeSaga(saga) {
+  return (
+    saga.obras.find((obra) => obra.format === 'Libro' && obra.cover)?.cover ??
+    saga.obras.find((obra) => obra.cover)?.cover ??
+    null
+  )
+}
