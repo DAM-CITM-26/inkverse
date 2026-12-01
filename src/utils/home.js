@@ -1,6 +1,9 @@
 import { obtenerObrasEnCurso } from './obras'
 import { obtenerFormatos } from './universos'
 
+// Formato de la API -> texto que muestra la tarjeta.
+const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
+
 // Prepara las obras que el usuario tiene empezadas para mostrarlas en Home.
 // Recibe las obras ya enriquecidas por useWorks, así que pueden traer cover.
 export function prepararObrasEnCurso(obras) {
@@ -9,7 +12,7 @@ export function prepararObrasEnCurso(obras) {
     type: 'continueReading',
     props: {
       title: obra.title,
-      type: obra.format === 'Libro' ? 'Book' : 'Movie',
+            type: TIPOS[obra.format] ?? 'Book',
       progress: obra.progress,
       cover: obra.cover ?? null
     }

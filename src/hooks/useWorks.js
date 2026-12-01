@@ -1,87 +1,76 @@
 // src/hooks/useWorks.js
 //
-// Como useWork, pero para una LISTA de obras (Home, página de universo...).
-// Recibe los ids y devuelve las obras enriquecidas con la API.
+// Obtiene una LISTA de obras desde la API a partir de sus IDs de Wikidata
+// (Home, perfil...). No usa ningún JSON local: los datos del usuario
+// (progreso, estado...) se combinan después con combinarConBiblioteca.
 //
-// - data: siempre tiene las obras. Mientras carga, o si la API falla con
-//   alguna, esa obra sale con sus datos locales (respaldo de los JSON).
-// - loading: true mientras hay obras pendientes de la API.
-// - error: el primer error si alguna obra falló (las demás se muestran igual).
-// - retry(): vuelve a pedir solo las que fallaron.
+// - data: las obras que ya han llegado, en el mismo orden que los ids.
+//   Los IDs que no son válidos o que Wikidata no tiene no aparecen.
+// - loading: true mientras falta alguna obra por llegar.
+// - error: el error de la última petición, si falló.
+// - retry(): vuelve a pedir las que faltan.
 //
 // Uso:
-//   const { data, loading, error, retry } = useWorks([1, 2, 4]);
+//   const { data, loading, error, retry } = useWorks(["Q212965", "Q102448"]);
 
 import { useCallback, useEffect, useState } from "react";
-import obrasLocales from "../data/obras.json";
-import universosLocales from "../data/universos.json";
-import { obtenerDetalleObra } from "../data/api.js";
-import { buscarObraPorID } from "../utils/obras.js";
-import { obtenerAutorDeObra } from "../utils/universos.js";
+import { obtenerObras, esCancelacion } from "../data/api.js";
 import { cacheObras } from "./cacheObras.js";
 
+const ID_WIKIDATA = /^Q\d+$/;
+
 export function useWorks(ids) {
-  // Los arrays son nuevos en cada render ([1,2] !== [1,2]), así que el
-  // efecto depende de un texto con los ids ("1,2"), que sí se puede comparar.
-  const clave = ids.join(",");
+  // Solo los IDs con forma de ID de Wikidata (un "RELLENAR_..." se ignora).
+  const validos = ids.filter((id) => ID_WIKIDATA.test(id ?? ""));
+
+  // Los arrays son nuevos en cada render (["Q1"] !== ["Q1"]), así que el
+  // efecto depende de un texto con los ids ("Q1,Q2"), que sí se puede comparar.
+  const clave = validos.join(",");
 
   const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState({ clave: null, error: null });
   const claveIntento = `${clave}:${intento}`;
 
   useEffect(() => {
-    // Obras que aún no están en caché (y que existen en obras.json).
-    const pendientes = clave
-      .split(",")
-      .filter(Boolean)
-      .map(Number)
-      .filter((id) => !cacheObras.has(id))
-      .map((id) => buscarObraPorID(obrasLocales, id))
-      .filter(Boolean);
-
+    // Obras que aún no están en caché.
+    const pendientes = clave.split(",").filter((id) => id && !cacheObras.has(id));
     if (pendientes.length === 0) return;
 
     const control = new AbortController();
 
+    // Función async creada dentro del efecto: una sola petición para todas.
     async function cargar() {
-      // allSettled espera a todas aunque alguna falle.
-      // A cada obra se le pasa el autor de su universo, para que api.js
-      // pueda buscarla bien cuando no tiene ID externo.
-      const respuestas = await Promise.allSettled(
-        pendientes.map((obra) =>
-          obtenerDetalleObra(obra, {
-            signal: control.signal,
-            autor: obtenerAutorDeObra(universosLocales, obra),
-          })
-        )
-      );
-      // Si se canceló mientras tanto, no se toca el estado.
-      if (control.signal.aborted) return;
-
-      respuestas.forEach((r, i) => {
-        if (r.status === "fulfilled") cacheObras.set(pendientes[i].id, r.value);
-      });
-      const fallo = respuestas.find((r) => r.status === "rejected");
-      setResultado({ clave: claveIntento, error: fallo ? fallo.reason : null });
+      try {
+        const obras = await obtenerObras(pendientes, { signal: control.signal });
+        for (const obra of obras) cacheObras.set(obra.id, obra);
+        // Los IDs que Wikidata no devolvió se guardan como null para no
+        // volver a pedirlos (no existen).
+        for (const id of pendientes) {
+          if (!cacheObras.has(id)) cacheObras.set(id, null);
+        }
+        setResultado({ clave: claveIntento, error: null });
+      } catch (error) {
+        if (esCancelacion(error)) return;
+        setResultado({ clave: claveIntento, error });
+      }
     }
 
     cargar();
+
+    // Limpieza: cancela la petición al desmontar o si cambian los ids.
     return () => control.abort();
   }, [clave, claveIntento]);
 
   const retry = useCallback(() => setIntento((n) => n + 1), []);
 
-  // Para cada id: la versión de la API si ya está; si no, la local.
-  const data = ids
-    .map((id) => cacheObras.get(id) ?? buscarObraPorID(obrasLocales, id))
-    .filter(Boolean);
-  const faltan = ids.some((id) => !cacheObras.has(id) && buscarObraPorID(obrasLocales, id));
+  const data = validos.map((id) => cacheObras.get(id)).filter(Boolean);
+  const faltan = validos.some((id) => !cacheObras.has(id));
   const terminado = resultado.clave === claveIntento;
 
   return {
     data,
     loading: faltan && !terminado,
-    error: terminado ? resultado.error : null,
+    error: faltan && terminado ? resultado.error : null,
     retry,
   };
 }
