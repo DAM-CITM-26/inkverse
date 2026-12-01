@@ -1,3 +1,13 @@
+/**
+ * Convierte las entradas de la biblioteca en las obras completas.
+ * Las entradas cuya obra no existe se descartan.
+ */
+export function obtenerObrasDeEntradas(entradas, obras) {
+  return entradas
+    .map((entrada) => buscarObraPorID(obras, entrada.obraId))
+    .filter((obra) => obra !== undefined)
+}
+
 /* Filtra la biblioteca según el estado (Want, In progress, Paused, Finished, Dropped, All) */
 export function filtrarBibliotecaPorEstado(library, status)
 {
