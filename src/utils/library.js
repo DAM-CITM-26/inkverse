@@ -52,6 +52,8 @@ export function combinarConBiblioteca(entradas, obras)
             };
         })
         .filter(Boolean);
+}
+
 /**
  * Devuelve las obras originales o con fidelidad igual o superior al mínimo.
  */

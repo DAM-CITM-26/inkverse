@@ -121,6 +121,9 @@ export function rutaUniverso(id) {
  */
 export function buscarUniversoPorId(universos, id) {
   return universos.find((universo) => universo.id === id)
+}
+
+/**
  * Devuelve el autor del universo al que pertenece una obra.
  */
 export function obtenerAutorDeObra(universos, obra) {
