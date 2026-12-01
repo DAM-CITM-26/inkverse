@@ -1,36 +1,57 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import './UniversePage.css'
-
-import UNIVERSOS from '../data/universos.json'
-import OBRAS from '../data/obras.json'
 
 import WorkCard from '../components/molecules/WorkCard'
 import FilterChip from '../components/atoms/FilterChip'
 import ErrorState from '../components/molecules/ErrorState'
 import EmptyState from '../components/molecules/EmptyState'
+import Loading from '../components/molecules/Loading'
 
-// Importamos las funciones para obtener y filtrar las obras del universo.
 import {
-  obtenerObrasPorUniverso,
   contarObrasPorFormato,
   filtrarObrasPorFormato
 } from '../utils/universos'
 
+import { useSaga } from '../hooks/useSaga'
+
 function UniversePage() {
+  // id es el ID de la saga en Wikidata (por ejemplo "Q…").
   const { id } = useParams()
-  const universeId = Number(id)
 
+  // Los hooks van antes de cualquier return (regla de React).
   const [format, setFormat] = useState('all')
+  const { data: saga, loading, error, notFound, retry } = useSaga({ id })
 
-  // Buscamos el universo seleccionado a partir de su ID.
-  const universe = UNIVERSOS.find(
-    (universo) => universo.id === universeId
-  )
+  // Solo en desarrollo: las obras que reciben las WorkCard.
+  useEffect(() => {
+    if (!import.meta.env.DEV || !saga) return
+    console.groupCollapsed(`🧩 Universo ${saga.title} (${saga.id}): obras que reciben las WorkCard`)
+    console.table(saga.obras)
+    console.groupEnd()
+  }, [saga])
 
-  // Si el universo no existe, mostramos un error 404.
-  if (!universe) {
+  if (loading) {
+    return (
+      <main className="universe-page">
+        <Loading message="Loading universe..." />
+      </main>
+    )
+  }
+
+  if (error) {
+    return (
+      <main className="universe-page">
+        <ErrorState
+          title="Couldn't load this universe"
+          message="Check your connection and try again."
+          onRetry={retry}
+        />
+      </main>
+    )
+  }
+
+  if (notFound) {
     return (
       <main className="universe-page">
         <ErrorState
@@ -41,14 +62,11 @@ function UniversePage() {
     )
   }
 
-  // Obtenemos todas las obras que pertenecen al universo.
-  const works = obtenerObrasPorUniverso(universe, OBRAS)
+  // Todas las obras de la saga, ya ordenadas por año.
+  const works = saga.obras
 
-  // Contamos los libros y las películas del universo.
   const booksCount = contarObrasPorFormato(works, 'Libro')
   const moviesCount = contarObrasPorFormato(works, 'Película')
-
-  // Filtramos las obras según el formato seleccionado.
   const filteredWorks = filtrarObrasPorFormato(works, format)
 
   return (
@@ -56,8 +74,8 @@ function UniversePage() {
 
       {/* Información principal del universo */}
       <header className="universe-header">
-        <h1>{universe.title}</h1>
-        <p>{universe.author}</p>
+        <h1>{saga.title}</h1>
+        <p>{saga.author}</p>
       </header>
 
       <section className="universe-content">

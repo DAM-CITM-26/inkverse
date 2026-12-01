@@ -16,6 +16,8 @@ import { useCallback, useEffect, useState } from "react";
 import obrasLocales from "../data/obras.json";
 import { obtenerDetalleObra, esCancelacion } from "../data/api.js";
 import { buscarObraPorID } from "../utils/obras.js";
+import universosLocales from "../data/universos.json";
+import { obtenerAutorDeObra } from "../utils/universos.js";
 
 import { cacheObras as cache } from "./cacheObras.js";
 
@@ -44,7 +46,10 @@ export function useWork(id, obras = obrasLocales) {
     // ser async, porque tiene que devolver la función de limpieza).
     async function cargar() {
       try {
-        const obra = await obtenerDetalleObra(obraLocal, { signal: control.signal });
+        const obra = await obtenerDetalleObra(obraLocal, {
+          signal: control.signal,
+          autor: obtenerAutorDeObra(universosLocales, obraLocal),
+        });
         cache.set(idNumero, obra);
         setResultado({ clave, data: obra, error: null });
       } catch (error) {
