@@ -2,15 +2,19 @@ import profile from "../data/profile.json";
 import universos from "../data/universos.json";
 import obras from "../data/obras.json";
 import library from "../data/library.json";
+import resenas from "../data/resenas.json";
 import { obtenerUniversosFavoritos } from "../utils/universos";
 import { obtenerObrasRecientes } from "../utils/obras";
+import { obtenerResenaDestacada } from "../utils/resenas";
 import ProfileHeader from "../components/molecules/ProfileHeader";
 import FavouritesSection from "../components/navigation/FavouritesSection";
 import RecentSection from "../components/navigation/RecentSection";
+import FeaturedReviewSection from "../components/navigation/FeaturedReviewSection";
 
 function ProfilePage() {
 const favoritos = obtenerUniversosFavoritos(universos);
 const recientes = obtenerObrasRecientes(library, obras);
+const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
     <>
     <ProfileHeader
@@ -21,6 +25,7 @@ const recientes = obtenerObrasRecientes(library, obras);
     />
     <FavouritesSection universos={favoritos} />
     <RecentSection obras={recientes} />
+    <FeaturedReviewSection resena={destacada} />
     </>
   );
 }
