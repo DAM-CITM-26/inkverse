@@ -17,9 +17,12 @@ Inkverse is organized into pages and reusable components.
 ### Main application
 
 - `App`
-  - `HomePage`
-  - `UniversePage`
-  - `BottomNavigation`
+  - `MainLayout`
+    - `HomePage`
+    - `UniversePage`
+    - `ComponentStatesPreview` (temporary testing page)
+    - `ErrorState` (404 fallback)
+    - `BottomNavigation`
 
 ### Home page
 
@@ -36,11 +39,20 @@ Inkverse is organized into pages and reusable components.
 ### Universe page
 
 - `UniversePage`
-  - `UniverseHeader` (not yet extracted)
-  - `UniverseFilters` (not yet extracted)
+  - `ErrorState` (when the requested universe does not exist)
+  - Universe header (not yet extracted)
+  - Universe filters (not yet extracted)
     - `FilterChip`
-  - `UniverseWorksList` (not yet extracted)
+  - Universe works list (not yet extracted)
     - `WorkCard`
+  - `EmptyState` (when the selected filter returns no works)
+
+### Component states preview
+
+- `ComponentStatesPreview`
+  - `Loading`
+  - `ErrorState`
+  - `EmptyState`
 
 ---
 
@@ -64,6 +76,9 @@ Inkverse is organized into pages and reusable components.
 | `FeaturedUniverse` | Displays a featured universe banner with its cover, title, author, genres and available formats. Includes a favourite button and navigation interaction. | Favourite / Not favourite. |
 | `ReviewCard` | Displays a community review. | Review data. |
 | `WorkCard` | Displays an individual work within a universe, including its title, year and thumbnail. | Work information. |
+| `Loading` | Displays an animated loading indicator while data is being retrieved. | Message. |
+| `ErrorState` | Displays an error with a configurable title and description. Includes an optional retry button when an action is provided. | Title / Message / onRetry. |
+| `EmptyState` | Displays a message when no content is available. | Title / Message. |
 
 ### 3.3. Navigation and layout components
 
@@ -76,6 +91,18 @@ The `BottomNavigation` uses the same navigation structure throughout the applica
 
 `SectionHeading` uses a component registry to determine which card component should be rendered for each data type.
 
+### 3.4. State components
+
+The state components are reusable across pages that depend on external data or need to communicate different content situations to the user.
+
+| Component | Description | Properties |
+|---|---|---|
+| `Loading` | Indicates that content is being loaded through an animated icon and an informative message. | Message (optional). |
+| `ErrorState` | Communicates that an error has occurred. Displays a title, description and an optional Retry button. | Title / Message / onRetry (optional). |
+| `EmptyState` | Communicates that no content is available in a particular section. | Title / Message. |
+
+The `onRetry` property in `ErrorState` is optional. When provided, it is executed when the user clicks the Retry button. This allows the component to be used both for errors that can be retried and for errors such as 404 pages that do not require a retry action.
+
 ---
 
 ## 4. Page component structure
@@ -84,7 +111,7 @@ The `BottomNavigation` uses the same navigation structure throughout the applica
 
 The Home page is composed of the following elements:
 
-- `Home`
+- `HomePage`
   - `Logo`
   - `HomeHero`
   - Continue Reading section
@@ -115,6 +142,8 @@ The Universe page displays the information and works belonging to a selected fic
 Its current structure is:
 
 - `UniversePage`
+  - Universe validation
+    - `ErrorState` (if the universe does not exist)
   - Universe header
     - Universe title
     - Author
@@ -124,17 +153,41 @@ Its current structure is:
     - `FilterChip` — Movies
   - Works list
     - `WorkCard`
-  - Empty state message (currently implemented directly in the page)
+    - `EmptyState` (if the selected filter returns no results)
 
 The page retrieves the selected universe and its associated works from the local JSON data.
 
 #### Universe page functionality
 
+- Retrieves the selected universe using its ID from the URL.
+- Displays an `ErrorState` if the requested universe does not exist.
 - Displays the selected universe's title and author.
 - Counts the available books and movies.
 - Filters works by format.
 - Displays the corresponding works.
-- Shows a message when no works are available for the selected format.
+- Shows an `EmptyState` when no works are available for the selected format.
+
+The `EmptyState` and `ErrorState` components distinguish between two different situations: an existing universe without matching works and a universe that cannot be found.
+
+### 4.3. Component states preview
+
+`ComponentStatesPreview` is a temporary page used to visualize and test the three reusable state components independently.
+
+Its current structure is:
+
+- `ComponentStatesPreview`
+  - Loading
+  - Error
+    - Title
+    - Description
+    - Retry button
+  - Empty
+    - Title
+    - Description
+
+The page allows developers to switch between the three states and verify their visual appearance and behaviour.
+
+It is intended for development and testing purposes, not as a permanent application page.
 
 ---
 
@@ -142,9 +195,13 @@ The page retrieves the selected universe and its associated works from the local
 
 ```mermaid
 flowchart TD
-    App --> HomePage
-    App --> UniversePage
-    App --> BottomNavigation
+    App --> MainLayout
+
+    MainLayout --> HomePage
+    MainLayout --> UniversePage
+    MainLayout --> ComponentStatesPreview
+    MainLayout --> ErrorState
+    MainLayout --> BottomNavigation
 
     HomePage --> Logo
     HomePage --> HomeHero
@@ -157,11 +214,19 @@ flowchart TD
 
     UniversePage --> FilterChip
     UniversePage --> WorkCard
+    UniversePage --> ErrorState
+    UniversePage --> EmptyState
+
+    ComponentStatesPreview --> Loading
+    ComponentStatesPreview --> ErrorState
+    ComponentStatesPreview --> EmptyState
 
     BottomNavigation --> NavigationIcon
 ```
 
 Note: `UniverseHeader`, `UniverseFilters` and `UniverseWorksList` are logical sections currently implemented directly inside `UniversePage`, not independent React components yet.
+
+`ComponentStatesPreview` is a temporary development route used to test the reusable state components.
 
 ---
 
@@ -176,7 +241,6 @@ The following components are planned for future refactoring:
 | `UniverseHeader` | Groups the universe title, author, description and cover. | Currently inside `UniversePage`. |
 | `UniverseFilters` | Groups the format filters and their counters. | Currently inside `UniversePage`, using `FilterChip`. |
 | `UniverseWorksList` | Manages the list of works and renders `WorkCard` components. | Currently inside `UniversePage`. |
-| `EmptyState` | Reusable component for displaying empty lists or unavailable content. | Currently implemented directly inside `UniversePage`. |
 | `ProgressBar` | Reusable visual representation of reading or watching progress. | Currently part of `StatusCard`. |
 | `ReviewMetadata` | Groups review-related metadata, such as author, rating and date, if required by the final review design. | Not yet extracted. |
 
@@ -192,7 +256,13 @@ These components will be implemented progressively as part of the ongoing compon
 - `SectionHeading` uses a registry to connect data types with their corresponding card components.
 - `FilterChip` is reusable and receives its label, active state and click handler through props.
 - `WorkCard` receives a work object and its position in the list through props.
+- `Loading` displays a loading indicator and accepts an optional configurable message.
+- `ErrorState` accepts a configurable title and message, with an optional `onRetry` callback.
+- `EmptyState` accepts a configurable title and message.
+- `onRetry` should only be provided when an actual retry action is available.
+- Error states and empty states represent different situations and should not be used interchangeably.
 - Local JSON files provide the data used by Home and UniversePage.
+- Loading and retry behaviour will be integrated into pages when asynchronous data retrieval is implemented.
 - Component names and responsibilities may evolve as additional functionality is implemented.
 
-**Implementation status:** The current component structure is still evolving. Some sections of the pages have not yet been extracted into independent components, as described in Section 6.
+**Implementation status:** The current component structure is still evolving. The reusable Loading, ErrorState and EmptyState components have been implemented. Some sections of the pages have not yet been extracted into independent components, as described in Section 6.

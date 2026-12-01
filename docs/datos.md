@@ -9,6 +9,7 @@ La aplicación trabaja con datos de ejemplo (dummy) escritos en `src/data/`, sin
 | `OBRAS` | `src/data/obras.json` | Libros, películas y series |
 | `CONTINUAR` | `src/data/continuar.json` | Obras empezadas y su progreso |
 | `RESENAS` | `src/data/resenas.json` | Opiniones de usuarios sobre las obras |
+| `LIBRARY` | `src/data/library.json` | Estado de cada obra en la biblioteca de la persona |
 
 Los conjuntos que alimentan directamente los componentes pueden utilizar una estructura común con `id`, `type` y `props`. Esto permite identificar qué componente se debe mostrar y qué propiedades necesita.
 
@@ -17,11 +18,12 @@ Los conjuntos que alimentan directamente los componentes pueden utilizar una est
 ```text
 UNIVERSOS ──(obras / universoId)── OBRAS
                                       ├──(obraId)── CONTINUAR
-                                      └──(obraId)── RESENAS
+                                      ├──(obraId)── RESENAS
+                                      └──(obraId)── LIBRARY
 ```
 
 - Un universo tiene varias obras. La relación está en los dos sentidos: `UNIVERSOS.obras` lista los `id` de sus obras y cada obra guarda su `universoId`. Los dos tienen que coincidir.
-- `CONTINUAR.obraId` y `RESENAS.obraId` apuntan a `OBRAS.id`.
+- `CONTINUAR.obraId`, `RESENAS.obraId` y `LIBRARY.obraId` apuntan a `OBRAS.id`.
 - `id` identifica cada elemento dentro de su conjunto de datos.
 - `type` indica qué componente debe renderizarse.
 - `props` agrupa las propiedades que recibe ese componente.
@@ -171,3 +173,51 @@ Cada reseña utiliza la estructura `id`, `type`, `obraId` y `props`.
 Si `spoiler` es false, `spoilerText` simplemente estará vacío
 
 **Lo usan:** SectionHeading y ReviewCard.
+
+## LIBRARY
+
+**Fichero:** `src/data/library.json` · **Qué representa:** la biblioteca de la persona: qué obras ha añadido y en qué estado está cada una (quiere verla, en curso, terminada…).
+ 
+**Procedencia:** local. La API no ofrece este dato porque pertenece al usuario, no a la obra.
+ 
+Es una lista de objetos planos, con una entrada por obra. No usa la estructura `id`, `type` y `props`.
+ 
+| Propiedad | Tipo | Ejemplo | Qué es |
+|-----------|------|---------|--------|
+| `obraId` | número | `2` | Obra a la que se refiere la entrada (`OBRAS.id`). No se repite en el fichero |
+| `status` | texto | `"In progress"` | Estado de la obra en la biblioteca. Uno de: `"Want"`, `"In progress"`, `"Finished"`, `"Paused"`, `"Dropped"` |
+ 
+**Valores de `status`**
+ 
+| Valor | Significado |
+|-------|-------------|
+| `Want` | La persona quiere verla o leerla, pero no la ha empezado |
+| `In progress` | La está viendo o leyendo |
+| `Finished` | La ha terminado |
+| `Paused` | La ha dejado a medias, con intención de retomarla |
+| `Dropped` | La ha abandonado |
+ 
+`All` no es un estado. No se guarda en ninguna entrada: es solo el valor del filtro de `StatusTabs` que significa «todas las obras de la biblioteca».
+ 
+**Ejemplo:**
+ 
+```json
+{
+  "obraId": 2,
+  "status": "Finished"
+}
+```
+ 
+**Cómo se interpreta**
+ 
+- Una obra que no aparece en `library.json` no está en la biblioteca. No se guarda una entrada con `status` vacío ni `null`.
+- Un estado sin ninguna entrada (por ejemplo, ninguna obra en `Dropped`) es válido. El filtro devuelve una lista vacía y el contador, `0`.
+- Los valores de `status` se escriben igual en los datos, en `StatusTabs` y en las funciones de `src/utils/`. Si no coinciden, el filtro no encuentra nada y no da error.
+
+**Funciones de `src/utils/` que la usan**
+ 
+- `filtrarBibliotecaPorEstado(library, status)`: devuelve las entradas con ese estado, o todas con `"All"`.
+- `contarObrasPorEstado(library, status)`: devuelve cuántas entradas hay con ese estado, o el total con `"All"`.
+ 
+**Lo usan:** `StatusTabs` (filtro y contadores), `StatusChip` (estado de cada obra) y la página de la biblioteca, que guarda el estado del filtro.
+ 
