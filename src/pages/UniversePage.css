@@ -575,3 +575,38 @@
     padding: 2px 7px;
   }
 }
+
+
+/* =========================================
+   LOADING, ERROR AND EMPTY STATES
+========================================= */
+
+.universe-state {
+  width: 100%;
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-family: var(--fuente);
+}
+
+.universe-state h2 {
+  margin-bottom: 8px;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.universe-state p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.universe-state--error h2 {
+  color: var(--color-peligro);
+}
+
+.universe-state--empty {
+  grid-column: 1 / -1;
+}
