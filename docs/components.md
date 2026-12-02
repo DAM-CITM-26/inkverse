@@ -22,6 +22,10 @@ Inkverse is organized into pages and reusable components.
     - `UniversePage`
     - `ComponentStatesPreview` (temporary testing page)
     - `ErrorState` (404 fallback)
+    - `MyUniversesPage`
+    - `LibraryPage`
+    - `ProfilePage`
+      - `NotificationsPage`
     - `BottomNavigation`
 
 ### Home page
@@ -53,6 +57,34 @@ Inkverse is organized into pages and reusable components.
   - `Loading`
   - `ErrorState`
   - `EmptyState`
+
+### My Universes page
+
+- `MyUniversesPage`
+  - `DiscoverBanner`
+  - `UniverseCard`
+
+### Library page
+
+- `LibraryPage`
+  - `FidelityToggle`
+  - `StatusTabs`
+  - `WorksGrid`
+
+### Profile page
+
+- `ProfilePage`
+  - `ProfileActions`
+  - `ProfileHeader`
+  - `FavouritesSection`
+  - `RecentSection`
+  - `FeaturedReviewSection`
+
+### Notifications page
+
+- `NotificationsPage`
+  - `PageHeader`
+  - `ToggleOption`
 
 ---
 
