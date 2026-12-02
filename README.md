@@ -61,10 +61,13 @@ inkverse/
 ├── docs/
 ├── src/
 │   ├── assets/
-│   ├── components/
 │   ├── data/
 │   ├── pages/
-│   └── utils/
+│   ├── utils/
+│   └── components/
+│       ├── atoms
+│       ├── components
+│       └── navigation
 ├── index.html
 ├── package.json
 └── README.md

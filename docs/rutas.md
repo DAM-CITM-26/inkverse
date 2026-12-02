@@ -17,7 +17,7 @@ La navegación se implementará utilizando React Router.
 | My Library | `/library` | Biblioteca personal de obras, con filtros por estado. |
 | Detalle de obra | `/work/:id` | Información de la obra, reviews y secciones Details, Cast y Similar. |
 | Profile | `/profile` | Información y opciones del perfil del usuario. |
-| Notifications | `/profile/notifications` | Pantalla de notificaciones del usuario. |
+| Notifications | `/notifications` | Pantalla de notificaciones del usuario. |
 | NotFound | `*` | Página mostrada cuando se accede a una ruta inexistente. |
 
 ## 3. Parámetros de las rutas
