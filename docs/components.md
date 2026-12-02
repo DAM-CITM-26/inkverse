@@ -97,6 +97,8 @@ Inkverse is organized into pages and reusable components.
 | `Logo` | Displays the Inkverse logo. | Fixed logo. |
 | `FilterChip` | Reusable filter button with active and inactive states. | Label / Active / Inactive. |
 | `NavigationIcon` | Displays an icon representing a navigation destination. | Selected / Unselected. |
+| `ToggleSwitch` | Reusable toggle switch | Acitve / Disabled |
+| `UserAvatar` | User profile picture | |
 
 ### 3.2. Molecules
 
@@ -108,9 +110,17 @@ Inkverse is organized into pages and reusable components.
 | `FeaturedUniverse` | Displays a featured universe banner with its cover, title, author, genres and available formats. Includes a favourite button and navigation interaction. | Favourite / Not favourite. |
 | `ReviewCard` | Displays a community review. | Review data. |
 | `WorkCard` | Displays an individual work within a universe, including its title, year and thumbnail. | Work information. |
+| `WorksGrid` | Displays a Grid of thumbnails | |
 | `Loading` | Displays an animated loading indicator while data is being retrieved. | Message. |
 | `ErrorState` | Displays an error with a configurable title and description. Includes an optional retry button when an action is provided. | Title / Message / onRetry. |
 | `EmptyState` | Displays a message when no content is available. | Title / Message. |
+| `DiscoverBanner` | Link to DiscoverPage | Title and description |
+| `Fidelity Toggle` | Filter works by their fidelity >75% | Contains a ToggleSwitch |
+| `ItemCover` | Item thumbnail | Can display works or universes, contains title, and fidelity Tag |
+| `PageHeader` | Header with back button and page title | |
+| `ProfileActions` | Profile page header | Displays notifications and settings button |
+| `ProfileHeader` | Profile user info section| Displays username, name, number of followers and profile picture |
+| `ToggleOption` | Option for the notifications section | Title, description and ToggleSwitch|
 
 ### 3.3. Navigation and layout components
 
@@ -118,6 +128,10 @@ Inkverse is organized into pages and reusable components.
 |---|---|---|
 | `SectionHeading` | Displays a section title and renders a list of cards according to the component type received. | Title / Data / Navigation callback. |
 | `BottomNavigation` | Main navigation bar with five destinations. | HomePage / Discovery / Universes / Library / Profile. |
+| `FavouritesSection` | Displays all universes marked as favourites | ProfilePage |
+| `FeaturedReview` | Displays the ReviewCard with highest rating | ProfilePage |
+| `RecentSection` | Similar to FavouritesSection | |
+
 
 The `BottomNavigation` uses the same navigation structure throughout the application. The selected state changes according to the current page.
 
