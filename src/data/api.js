@@ -343,33 +343,80 @@ SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn 
 // Secuencia de obras de una saga mediante P155 y P156.
 // Recuperamos las relaciones entre obras que pertenecen al mismo universo.
 const consultaSecuenciaSaga = (idSaga) => `
-SELECT DISTINCT ?obra ?relacionada WHERE {
+SELECT DISTINCT ?anterior ?siguiente WHERE {
+  ?miembro wdt:P179 wd:${idSaga} .
+
   {
-    ?obra wdt:P179 wd:${idSaga} ;
-          wdt:P156 ?relacionada .
+    ?miembro wdt:P156 ?siguiente .
+    BIND(?miembro AS ?anterior)
   }
   UNION
   {
-    ?relacionada wdt:P179 wd:${idSaga} ;
-                  wdt:P155 ?obra .
+    ?siguiente wdt:P155 ?miembro .
+    BIND(?miembro AS ?anterior)
   }
 }`;
 
 
 // TEMPORAL: permite comprobar qué relaciones devuelve Wikidata.
 
-export async function probarSecuenciaSaga(idSaga, { signal } = {}) {
+
+// Obtiene las obras y relaciones secuenciales de una saga.
+// Devuelve las obras completas y las conexiones anterior -> siguiente.
+export async function obtenerDatosSecuenciaSaga(idSaga, { signal } = {}) {
   if (!ID_WIKIDATA.test(idSaga ?? "")) {
     throw new ErrorApi(`ID de saga no válido: ${idSaga}`);
   }
 
+  // 1. Consultar las relaciones de Wikidata.
   const respuesta = await pedirSparql(
     consultaSecuenciaSaga(idSaga),
     { signal }
   );
 
-  return respuesta?.results?.bindings ?? [];
+  const filas = respuesta?.results?.bindings ?? [];
+
+  // Extrae el identificador Q de una URI de Wikidata.
+  const extraerId = (uri) => uri?.split("/").pop();
+
+  // 2. Convertir las filas en relaciones anterior -> siguiente.
+  const relacionesUnicas = new Map();
+
+  for (const fila of filas) {
+    const anterior = extraerId(fila.anterior?.value);
+    const siguiente = extraerId(fila.siguiente?.value);
+
+    if (
+      !ID_WIKIDATA.test(anterior ?? "") ||
+      !ID_WIKIDATA.test(siguiente ?? "") ||
+      anterior === siguiente
+    ) {
+      continue;
+    }
+
+    const clave = `${anterior}-${siguiente}`;
+
+    relacionesUnicas.set(clave, { anterior, siguiente });
+  }
+
+  const relaciones = [...relacionesUnicas.values()];
+
+  // 3. Obtener los IDs únicos de todas las obras relacionadas.
+  const ids = [
+    ...new Set(
+      relaciones.flatMap(({ anterior, siguiente }) => [
+        anterior,
+        siguiente,
+      ])
+    ),
+  ];
+
+  // 4. Recuperar sus datos completos.
+  const obras = await obtenerObras(ids, { signal });
+
+  return { obras, relaciones };
 }
+
 
 
 // Busca la saga por el nombre del autor y el de la saga, en dos pasos:
