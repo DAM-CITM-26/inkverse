@@ -8,6 +8,7 @@ import ProfilePage from './pages/ProfilePage'
 import ComponentStatesPreview from './pages/ComponentStatesPreview'
 import LibraryPage from "./pages/LibraryPage";
 import MyUniversesPage from "./pages/MyUniversesPage"
+import DiscoverPage from "./pages/DiscoverPage"
 
 import ErrorState from './components/molecules/ErrorState'
 import NotificationsPage from './pages/NotificationsPage'
@@ -21,7 +22,7 @@ function App() {
 
           {/* Pantallas principales */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/discover" element={<p>Discovery</p>} />
+          <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/universes" element={<MyUniversesPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/notifications" element={<NotificationsPage/>} />

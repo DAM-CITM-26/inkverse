@@ -3,6 +3,7 @@ import StatusCard from '../molecules/StatusCard'
 import UniverseCard from '../molecules/UniverseCard'
 import ReviewCard from '../molecules/ReviewCard'
 import FeaturedUniverse from '../molecules/FeaturedUniverse'
+import WorkResultCard from '../molecules/WorkResultCard'
 
 import { useEffect } from 'react'
 
@@ -26,6 +27,16 @@ const REGISTRY = {
   featuredUniverse: {
     Component: FeaturedUniverse,
     listClass: 'home-section__list',
+  },
+  
+  featuredUniverse: {
+    Component: FeaturedUniverse,
+    listClass: 'home-section__list',
+  },
+
+  work: {
+    Component: WorkResultCard,
+    listClass: 'universe-list',
   },
 }
 
