@@ -1,6 +1,7 @@
 
 import { Heart } from 'lucide-react'
 import './FeaturedUniverse.css'
+import { Link } from 'react-router-dom'
 
 /**
  * Banner del universo destacado de la home.
@@ -15,6 +16,8 @@ import './FeaturedUniverse.css'
  * - isFavorite: indica si es favorito.
  * - onNavigate: función para navegar al universo.
  * - onToggleFavorite: función para cambiar el favorito.
+ * - to: si se pasa, la tarjeta es un enlace (Link) a esa ruta en lugar
+ *   de un botón que llama a onNavigate.
  */
 
 function FeaturedUniverse({
@@ -27,15 +30,20 @@ function FeaturedUniverse({
   isFavorite = false,
   onNavigate,
   onToggleFavorite,
+  to
 }) {
+  const Tarjeta = to ? Link : 'button'
+  const propsTarjeta = to
+    ? { to }
+    : { type: 'button', onClick: () => onNavigate?.(id) }
+
   return (
     <div className="featured-universe">
 
       {/* Tarjeta principal */}
-      <button
+      <Tarjeta
         className="featured-universe__card"
-        type="button"
-        onClick={() => onNavigate?.(id)}
+        {...propsTarjeta}
         aria-label={`Open ${title} universe`}
         style={
           cover
@@ -72,7 +80,7 @@ function FeaturedUniverse({
           </span>
 
         </span>
-      </button>
+      </Tarjeta>
 
       {/* Botón de favoritos */}
       <button

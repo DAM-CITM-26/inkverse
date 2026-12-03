@@ -8,8 +8,29 @@
 
   width: 100%;
   min-height: 100vh;
+  /* Sin el padding general de <main>: los márgenes los ponen la cabecera
+     y el contenido (24px, como en el Figma) */
+  padding: 0;
   /* Hueco para que la barra inferior no tape el último resultado */
   padding-bottom: calc(var(--alto-pestanas) + var(--espacio-4));
+}
+
+/* Secciones de Discovery (sin búsqueda) */
+.discover-page__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+
+  padding: 0 var(--espacio-5);
+}
+
+.discover-page__content .home-section__list {
+  gap: 10px;
+}
+
+/* Las tarjetas de Popular Universes ocupan todo el ancho */
+.discover-page__content .featured-universe {
+  width: 100%;
 }
 
 /* Cabecera fija con degradado: los resultados se funden al pasar por debajo */
@@ -154,5 +175,83 @@
 
   .card--static:hover .card__metadata {
     color: var(--color-texto-suave);
+  }
+}
+
+
+/* -------------------------------------------------------------
+   Banner editorial (Figma: Hero collection)
+------------------------------------------------------------- */
+
+.editorial-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+
+  padding: var(--espacio-4);
+
+  border: 1px solid var(--purple-950);
+  border-radius: var(--radio);
+  background: var(--color-acento);
+}
+
+.editorial-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editorial-banner__title {
+  margin: 0;
+
+  color: var(--purple-950);
+  font-family: var(--fuente);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.editorial-banner__description {
+  margin: 0;
+
+  color: var(--color-superficie);
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.editorial-banner__works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-2);
+}
+
+.editorial-banner__work {
+  display: block;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.editorial-banner__work:focus-visible {
+  outline: 2px solid var(--purple-950);
+  outline-offset: 2px;
+  border-radius: var(--radio);
+}
+
+
+/* En pantallas estrechas las portadas del banner miden ~100px:
+   título más pequeño para que no tape el chip de fidelidad */
+@media (max-width: 400px) {
+  .editorial-banner .universe-work-card__title {
+    display: -webkit-box;
+    min-height: 0;
+    overflow: hidden;
+
+    font-size: 12px;
+
+    /* Como mucho 3 líneas; si no cabe, termina en "…" */
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 }

@@ -7,21 +7,34 @@ import WorkResultCard from '../components/molecules/WorkResultCard'
 import Loading from '../components/molecules/Loading'
 import ErrorState from '../components/molecules/ErrorState'
 import EmptyState from '../components/molecules/EmptyState'
+import EditorialBanner from '../components/molecules/EditorialBanner'
+import SectionHeading from '../components/navigation/SectionHeading'
 
 import UNIVERSOS from '../data/universos.json'
 import OBRAS from '../data/obras.json'
+import DISCOVER from '../data/discover.json'
 
 import { useSearch } from '../hooks/useSearch'
 import {
   buscarUniversos,
   prepararResultadosObras,
-  textoResultados
+  textoResultados,
+  prepararBanner,
+  prepararTrending,
+  prepararUniversosPopulares
 } from '../utils/discover'
 
-// Pantalla Discover con la búsqueda (Figma: Discover Search).
-// - Universos: los de la app que coinciden con el término (al momento).
-// - Obras: libros, películas y series de las APIs (useSearch, con debounce).
-// Cada resultado es un Link a su ruta (/universe/:slug o /work/:id).
+// Secciones de Discovery sin búsqueda. Son datos locales y no cambian,
+// así que se preparan una sola vez, fuera del componente.
+const BANNER = prepararBanner(DISCOVER.banner, OBRAS)
+const TRENDING = prepararTrending(DISCOVER.trending, UNIVERSOS, OBRAS)
+const POPULARES = prepararUniversosPopulares(DISCOVER.popularUniverses, UNIVERSOS, OBRAS)
+
+// Pantalla Discovery (Figma: DISCOVERY y Discover Search).
+// - Sin término: banner editorial, Trending in Inkverse y Popular Universes.
+// - Con término: resultados de la búsqueda.
+//   · Universos: los de la app que coinciden con el término (al momento).
+//   · Obras: libros, películas y series de las APIs (useSearch, con debounce).
 function DiscoverPage() {
   // El término se guarda en la URL (/discover?q=dune). Así, al volver atrás
   // desde un universo, la búsqueda sigue escrita.
@@ -57,12 +70,13 @@ function DiscoverPage() {
         )}
       </header>
 
-      {/* Sin término todavía */}
+      {/* Sin término: secciones de Discovery */}
       {!hayTermino && (
-        <EmptyState
-          title="Find your next story"
-          message="Search books, films or series by title."
-        />
+        <div className="discover-page__content">
+          <EditorialBanner {...BANNER} />
+          <SectionHeading title="Trending in Inkverse" data={TRENDING} />
+          <SectionHeading title="Popular Universes" data={POPULARES} />
+        </div>
       )}
 
       {/* Resultados: primero los universos y después las obras */}

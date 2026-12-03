@@ -1,0 +1,12 @@
+{
+  "banner": {
+    "title": "From page to screen",
+    "description": "Three stories that made the jump from the book to the big screen.",
+    "obras": [1, 4, 9]
+  },
+  "trending": [
+    { "type": "universe", "id": 3 },
+    { "type": "work", "id": 2 }
+  ],
+  "popularUniverses": [2, 1]
+}
