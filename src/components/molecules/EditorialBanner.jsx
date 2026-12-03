@@ -4,7 +4,8 @@ import WorkCard from './WorkCard'
 // Banner editorial de Discovery (Figma: Hero collection).
 // Un título, una descripción y tres obras; cada obra enlaza a su página.
 // Las portadas reutilizan WorkCard (los mismos estilos que en Universe).
-function EditorialBanner({ title, description, works = [] }) {
+// Mientras las obras llegan de la API (loading) se ven tres huecos vacíos.
+function EditorialBanner({ title, description, works = [], loading = false }) {
   return (
     <section className="editorial-banner" aria-label={title}>
 
@@ -14,6 +15,10 @@ function EditorialBanner({ title, description, works = [] }) {
       </div>
 
       <div className="editorial-banner__works">
+        {loading && works.length === 0 && [0, 1, 2].map((hueco) => (
+          <div key={hueco} className="universe-work-card" aria-hidden="true" />
+        ))}
+
         {works.map((work, index) => (
           <Link
             key={work.id}

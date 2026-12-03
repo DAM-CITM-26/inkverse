@@ -1,5 +1,8 @@
-import { prepararPropsUniverso, buscarUniversoPorId } from './universos'
-import { buscarObraPorID } from './obras'
+import {
+  prepararPropsUniverso,
+  obtenerFormatos,
+  obtenerPortadaDeSaga
+} from './universos'
 
 // Formato de la API -> texto que se muestra en la tarjeta.
 const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
@@ -87,43 +90,60 @@ export function textoResultados(total) {
 ------------------------------------------------------------- */
 
 /**
- * Banner editorial: título, descripción y sus obras completas.
- * Los IDs que no existen en obras.json se ignoran.
+ * IDs de Wikidata de todas las obras que Discovery pide a la API (las del
+ * banner y las de Trending), para pedirlas de una vez con useWorks.
  */
-export function prepararBanner(banner, obras) {
+export function obtenerIdsObrasDiscover(discover) {
+  return [
+    ...discover.banner.obras,
+    ...discover.trending
+      .filter((item) => item.type === 'work')
+      .map((item) => item.id)
+  ]
+}
+
+/**
+ * Banner editorial: título, descripción y sus obras de la API, en el orden
+ * del JSON. La fidelidad es un dato propio de la app: sale de la biblioteca
+ * si la obra está en ella; si no, null (y WorkCard no la muestra).
+ */
+export function prepararBanner(banner, obrasApi, library) {
   return {
     title: banner.title,
     description: banner.description,
     works: banner.obras
-      .map((id) => buscarObraPorID(obras, id))
+      .map((id) => obrasApi.find((obra) => obra.id === id))
       .filter(Boolean)
+      .map((obra) => ({
+        ...obra,
+        fidelity:
+          library.find((entrada) => entrada.obraId === obra.id)?.fidelity ?? null
+      }))
   }
 }
 
 /**
- * Trending in Inkverse: mezcla universos y obras.
- * Devuelve el formato que espera SectionHeading: { id, type, props }.
+ * Trending in Inkverse: mezcla universos y obras, en el formato de
+ * SectionHeading ({ id, type, props }).
+ * - Universos: SagaUniverseCard pide sus datos a la API (useSaga).
+ * - Obras: se toman de las obras que ya llegaron de la API (useWorks);
+ *   las que aún no han llegado no se muestran todavía.
  */
-export function prepararTrending(trending, universos, obras) {
+export function prepararTrending(trending, obrasApi) {
   return trending
-    .map(({ type, id }) => {
-      if (type === 'universe') {
-        const universo = buscarUniversoPorId(universos, id)
-        if (!universo) return null
+    .map((item) => {
+      if (item.type === 'universe') {
         return {
-          id: `universe-${id}`,
-          type: 'universe',
-          props: {
-            ...prepararPropsUniverso(universo, obras),
-            to: `/universe/${universo.slug}`
-          }
+          id: `saga-${item.saga}`,
+          type: 'sagaUniverse',
+          props: { idSaga: item.idSaga, autor: item.autor, saga: item.saga }
         }
       }
 
-      const obra = buscarObraPorID(obras, id)
+      const obra = obrasApi.find((o) => o.id === item.id)
       if (!obra) return null
       return {
-        id: `work-${id}`,
+        id: `work-${obra.id}`,
         type: 'work',
         props: {
           title: obra.title,
@@ -138,27 +158,31 @@ export function prepararTrending(trending, universos, obras) {
 }
 
 /**
- * Popular Universes: tarjetas grandes (FeaturedUniverse) de los universos
- * indicados, en el formato de SectionHeading.
+ * Popular Universes: una tarjeta grande (FeaturedUniverse) por saga, en el
+ * formato de SectionHeading. SagaFeaturedUniverse pide los datos de cada
+ * saga a la API con useSaga.
  */
-export function prepararUniversosPopulares(ids, universos, obras) {
-  return ids
-    .map((id) => buscarUniversoPorId(universos, id))
-    .filter(Boolean)
-    .map((universo) => {
-      const { formatsCount, cover } = prepararPropsUniverso(universo, obras)
-      return {
-        id: universo.id,
-        type: 'featuredUniverse',
-        props: {
-          title: universo.title,
-          author: universo.author,
-          formatsCount,
-          genres: universo.genres ?? [],
-          cover,
-          isFavorite: universo.isFavorite ?? false,
-          to: `/universe/${universo.slug}`
-        }
-      }
-    })
+export function prepararUniversosPopulares(sagas) {
+  return sagas.map(({ idSaga, autor, saga }) => ({
+    id: `saga-${saga}`,
+    type: 'sagaFeatured',
+    props: { idSaga, autor, saga }
+  }))
+}
+
+/**
+ * Props de FeaturedUniverse a partir de una saga de la API (useSaga).
+ * favoritos: IDs de Wikidata de los universos favoritos del usuario.
+ * La tarjeta enlaza a /universe/<ID de Wikidata>.
+ */
+export function prepararUniversoPopular(saga, favoritos = []) {
+  return {
+    title: saga.title,
+    author: saga.author,
+    formatsCount: obtenerFormatos(saga.obras).length,
+    genres: saga.genres.slice(0, 3), // como mucho 3 chips
+    cover: obtenerPortadaDeSaga(saga),
+    isFavorite: favoritos.includes(saga.id),
+    to: `/universe/${saga.id}`
+  }
 }

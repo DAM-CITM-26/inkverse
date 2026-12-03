@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 // Degradado de la miniatura cuando no hay portada (o la imagen no carga).
 const DEGRADADO = 'linear-gradient(135deg, #52205F 0%, #27122F 100%)'
 
-// Singular y plural para las obras"
+// "1 work" / "11 works"
 const plural = (numero, palabra) => `${numero} ${palabra}${numero === 1 ? '' : 's'}`
 
 // Con "to" la tarjeta es un enlace (Link) a esa ruta; sin "to", un botón
@@ -15,9 +15,8 @@ function UniverseCard({ title, worksCount, formatsCount, cover, onClick, to }) {
   const propsContenedor = to ? { to } : { type: 'button', onClick }
 
   return (
-    <button
+    <Contenedor
       className="card"
-      onClick={onClick}
       aria-label={`Open ${title} universe`}
       {...propsContenedor}
     >
@@ -27,7 +26,6 @@ function UniverseCard({ title, worksCount, formatsCount, cover, onClick, to }) {
         className="card__thumbnail"
         style={cover ? { backgroundImage: `url("${cover}"), ${DEGRADADO}` } : undefined}
       />
-
 
       <div className="card__content">
         <h3 className="card__title">{title}</h3>
@@ -42,7 +40,7 @@ function UniverseCard({ title, worksCount, formatsCount, cover, onClick, to }) {
       </div>
 
       <ChevronRight className="card__chevron" size={16} />
-    </button>
+    </Contenedor>
   )
 }
 
