@@ -25,6 +25,7 @@ const IDS_SAGAS = {
   HarryPotter: 'Q8337',
   Dune: 'Q6095696',
 }
+
 function UniversePage() {
   // App.jsx define la ruta como /universe/:slug.
   const { slug } = useParams()
@@ -102,6 +103,10 @@ function UniversePage() {
     )
   }
 
+  // Usar los datos locales si Wikidata no devuelve título o autor.
+  const universeTitle = universoLocal?.title || saga.title || 'Unknown universe'
+  const universeAuthor = universoLocal?.author || saga.author || ''
+
   // Obtener las obras y las rutas de la saga.
   const works = saga.obras || []
 
@@ -154,8 +159,8 @@ function UniversePage() {
 
       {/* Cabecera del universo */}
       <header className="universe-header">
-        <h1>{saga.title}</h1>
-        <p>{saga.author}</p>
+        <h1>{universeTitle}</h1>
+        {universeAuthor && <p>{universeAuthor}</p>}
       </header>
 
       <section className="universe-content">
@@ -255,6 +260,7 @@ function UniversePage() {
         {route === 'sequential' && (
           <div className="universe-sequential">
 
+            {/* Secuencias confirmadas */}
             {secuenciasFiltradas.map((secuencia, index) => (
               <section
                 className="universe-sequence"
@@ -279,14 +285,17 @@ function UniversePage() {
               </section>
             ))}
 
+            {/* Obras sin posición confirmada */}
             {obrasSinPosicion.length > 0 && (
               <section className="universe-unpositioned">
-                <h2>Without confirmed order</h2>
+                <div className="universe-section-heading">
+                  <h2>Without confirmed order</h2>
 
-                <p>
-                  These works have no verified sequential
-                  relationship with the other works.
-                </p>
+                  <p>
+                    These works have no verified sequential
+                    relationship with the other works.
+                  </p>
+                </div>
 
                 <div className="universe-grid">
                   {obrasSinPosicion.map((work, index) => (
@@ -301,15 +310,18 @@ function UniversePage() {
               </section>
             )}
 
+            {/* Obras pertenecientes a ciclos */}
             {obrasEnCiclos.length > 0 && (
               <section className="universe-cycles">
-                <h2>Sequences with conflicting relationships</h2>
+                <div className="universe-section-heading">
+                  <h2>Sequences with conflicting relationships</h2>
 
-                <p>
-                  Wikidata contains conflicting sequential
-                  relationships for these works, so their order
-                  cannot be confirmed.
-                </p>
+                  <p>
+                    Wikidata contains conflicting sequential
+                    relationships for these works, so their order
+                    cannot be confirmed.
+                  </p>
+                </div>
 
                 <div className="universe-grid">
                   {obrasEnCiclos.map((work, index) => (
@@ -324,6 +336,7 @@ function UniversePage() {
               </section>
             )}
 
+            {/* Estado vacío */}
             {secuenciasFiltradas.length === 0 &&
               obrasSinPosicion.length === 0 &&
               obrasEnCiclos.length === 0 && (
