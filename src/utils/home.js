@@ -1,5 +1,6 @@
 import { obtenerObrasEnCurso } from './obras'
 import { obtenerFormatos, obtenerPortadaDeSaga } from './universos'
+import UNIVERSOS from '../data/universos.json'
 
 // Formato de la API -> texto que muestra la tarjeta.
 const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
@@ -23,16 +24,22 @@ export function prepararObrasEnCurso(obras) {
 // Prepara el universo destacado a partir de la saga que devuelve la API
 // (useSaga). favoritos: IDs de Wikidata de los universos favoritos del usuario.
 export function prepararUniversoDestacado(saga, favoritos = []) {
+  const universoLocal = UNIVERSOS.find(
+    (universo) =>
+      universo.name === saga.title ||
+      universo.title === saga.title
+  )
+
   return {
-    id: saga.id, // ID de Wikidata: se usa para navegar a /universe/:id
+    id: universoLocal?.slug ?? saga.id,
     type: 'featuredUniverse',
     props: {
       title: saga.title,
       author: saga.author,
       formatsCount: obtenerFormatos(saga.obras).length,
-      genres: saga.genres.slice(0, 3), // como mucho 3 chips
+      genres: saga.genres.slice(0, 3),
       cover: obtenerPortadaDeSaga(saga),
-      isFavorite: favoritos.includes(saga.id) // dato del usuario (profile.json)
+      isFavorite: favoritos.includes(saga.id)
     }
   }
 }

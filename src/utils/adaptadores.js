@@ -243,30 +243,59 @@ const porAño = (a, b) => {
 // con el año más antiguo. Devuelve las obras ordenadas por año:
 //   [{ id, title, year, format, cover, author, saga, externalIds }]
 // cover queda en null: la añade api.js desde Wikipedia.
+
 function agruparObrasWikidata(filas) {
   const obras = new Map();
 
   for (const fila of filas) {
     const id = idWikidata(fila.obra);
     if (!id) continue;
+
     const year = aNumero(fila.year?.value);
+    const autor = textoWikidata(fila.autorLabel);
+    const basedOnId = idWikidata(fila.libro);
     const previa = obras.get(id);
 
     if (!previa) {
       const articulo = fila.articuloEn?.value;
       const sagaId = idWikidata(fila.saga);
+
       obras.set(id, {
         id,
         title: textoWikidata(fila.obraLabel),
         year,
         format: fila.formato?.value ?? null,
+        basedOnId,
         cover: null,
-        author: textoWikidata(fila.autorLabel),
-        saga: sagaId ? { id: sagaId, title: textoWikidata(fila.sagaLabel) } : null,
-        externalIds: articulo ? { wikidata: id, wikipediaEn: articulo } : { wikidata: id },
+        author: autor,
+        authors: autor ? [autor] : [],
+        saga: sagaId
+          ? {
+              id: sagaId,
+              title: textoWikidata(fila.sagaLabel),
+            }
+          : null,
+        externalIds: articulo
+          ? {
+              wikidata: id,
+              wikipediaEn: articulo,
+            }
+          : {
+              wikidata: id,
+            },
       });
-    } else if (year !== null && (previa.year === null || year < previa.year)) {
-      previa.year = year;
+    } else {
+      if (year !== null && (previa.year === null || year < previa.year)) {
+        previa.year = year;
+      }
+
+      if (autor && !previa.authors.includes(autor)) {
+        previa.authors.push(autor);
+      }
+
+      if (basedOnId) {
+        previa.basedOnId = basedOnId;
+      }
     }
   }
 

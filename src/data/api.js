@@ -320,24 +320,127 @@ const SPARQL_OBRA_SAGA = `
 const consultaLibrosSaga = (idSaga) => `
 SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?generoLabel ?articuloEn WHERE {
   VALUES ?saga { wd:${idSaga} }
-  ?obra wdt:P179 ?saga ;
-        wdt:P50 ?autor .
-  BIND("Libro" AS ?formato)
+  ?obra wdt:P179 ?saga .
+  OPTIONAL { ?obra wdt:P50 ?autor . }
+  BIND(
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q11424
+    }, "Película",
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q5398426
+    }, "Serie",
+    IF(
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7777570 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q25379 },
+      "Obra de teatro",
+      IF(
+        EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7725634 },
+        "Libro",
+        "Otra obra"
+      )
+    ))) AS ?formato
+  )
   OPTIONAL { ?obra wdt:P136 ?genero . }
   ${SPARQL_OBRA_SAGA}
 }`;
 
 // Películas de la saga: las basadas (P144) en alguno de sus libros.
+
 const consultaPeliculasSaga = (idSaga) => `
-SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn WHERE {
+SELECT DISTINCT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?libro ?formato ?year ?articuloEn WHERE {
   VALUES ?saga { wd:${idSaga} }
+
   ?libro wdt:P179 ?saga ;
          wdt:P50 ?autor .
+
   ?obra wdt:P144 ?libro ;
-        wdt:P31 wd:Q11424 .
+        wdt:P31 wd:Q11424 ;
+        wdt:P179 ?coleccion .
+
   BIND("Película" AS ?formato)
+
   ${SPARQL_OBRA_SAGA}
 }`;
+
+
+// Secuencia de obras de una saga mediante P155 y P156.
+// Recuperamos las relaciones entre obras que pertenecen al mismo universo.
+const consultaSecuenciaSaga = (idSaga) => `
+SELECT DISTINCT ?anterior ?siguiente WHERE {
+  ?miembro wdt:P179 wd:${idSaga} .
+
+  {
+    ?miembro wdt:P156 ?siguiente .
+    BIND(?miembro AS ?anterior)
+  }
+  UNION
+  {
+    ?siguiente wdt:P155 ?miembro .
+    BIND(?miembro AS ?anterior)
+  }
+}`;
+
+
+// TEMPORAL: permite comprobar qué relaciones devuelve Wikidata.
+
+
+// Obtiene las obras y relaciones secuenciales de una saga.
+// Devuelve las obras completas y las conexiones anterior -> siguiente.
+export async function obtenerDatosSecuenciaSaga(idSaga, { signal } = {}) {
+  if (!ID_WIKIDATA.test(idSaga ?? "")) {
+    throw new ErrorApi(`ID de saga no válido: ${idSaga}`);
+  }
+
+  // 1. Consultar las relaciones de Wikidata.
+  const respuesta = await pedirSparql(
+    consultaSecuenciaSaga(idSaga),
+    { signal }
+  );
+
+  const filas = respuesta?.results?.bindings ?? [];
+
+  // Extrae el identificador Q de una URI de Wikidata.
+  const extraerId = (uri) => uri?.split("/").pop();
+
+  // 2. Convertir las filas en relaciones anterior -> siguiente.
+  const relacionesUnicas = new Map();
+
+  for (const fila of filas) {
+    const anterior = extraerId(fila.anterior?.value);
+    const siguiente = extraerId(fila.siguiente?.value);
+
+    if (
+      !ID_WIKIDATA.test(anterior ?? "") ||
+      !ID_WIKIDATA.test(siguiente ?? "") ||
+      anterior === siguiente
+    ) {
+      continue;
+    }
+
+    const clave = `${anterior}-${siguiente}`;
+
+    relacionesUnicas.set(clave, { anterior, siguiente });
+  }
+
+  const relaciones = [...relacionesUnicas.values()];
+
+  // 3. Obtener los IDs únicos de todas las obras relacionadas.
+  const ids = [
+    ...new Set(
+      relaciones.flatMap(({ anterior, siguiente }) => [
+        anterior,
+        siguiente,
+      ])
+    ),
+  ];
+
+  // 4. Recuperar sus datos completos.
+  const obras = await obtenerObras(ids, { signal });
+
+  return { obras, relaciones };
+}
+
+
 
 // Busca la saga por el nombre del autor y el de la saga, en dos pasos:
 // 1. Wikidata devuelve las sagas de los libros de ese autor (pocas filas).
@@ -452,14 +555,24 @@ async function añadirPortadasWikipedia(obras, { signal } = {}) {
 const consultaObras = (ids) => `
 SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel WHERE {
   VALUES ?obra { ${ids.map((id) => `wd:${id}`).join(" ")} }
-  BIND(IF(EXISTS { ?obra wdt:P31 wd:Q11424 }, "Película",
-       IF(EXISTS { ?obra wdt:P31 wd:Q5398426 }, "Serie", "Libro")) AS ?formato)
-  OPTIONAL { ?obra wdt:P50 ?autorDirecto . }
-  OPTIONAL { ?obra wdt:P144/wdt:P50 ?autorDelLibro . }
-  BIND(COALESCE(?autorDirecto, ?autorDelLibro) AS ?autor)
-  OPTIONAL { ?obra wdt:P179 ?sagaDirecta . }
-  OPTIONAL { ?obra wdt:P144/wdt:P179 ?sagaDelLibro . }
-  BIND(COALESCE(?sagaDirecta, ?sagaDelLibro) AS ?saga)
+  BIND(
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q11424
+    }, "Película",
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q5398426
+    }, "Serie",
+    IF(
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7777570 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q25379 },
+      "Obra de teatro",
+      IF(
+        EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7725634 },
+        "Libro",
+        "Otra obra"
+      )
+    ))) AS ?formato
+  )
   ${SPARQL_OBRA_SAGA}
 }`;
 
@@ -478,3 +591,4 @@ export async function obtenerObra(id, opciones) {
   const [obra] = await obtenerObras([id], opciones);
   return obra ?? null;
 }
+

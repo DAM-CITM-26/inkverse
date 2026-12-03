@@ -28,7 +28,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
 
           {/* Pantallas de detalle */}
-          <Route path="/universe/:id" element={<UniversePage />} />
+          <Route path="/universe/:slug" element={<UniversePage />} />
           <Route path="/work/:id" element={<p>Work detail</p>} />
 
           {/* Ruta temporal para visualizar los componentes */}

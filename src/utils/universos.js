@@ -67,7 +67,6 @@ export function ordenarObrasPorRuta(obras, ruta) {
         return orderA - orderB
       }
 
-      // En el mismo acontecimiento, primero el libro
       if (a.format !== b.format) {
         return a.format === 'Libro' ? -1 : 1
       }
@@ -100,7 +99,7 @@ export function prepararPropsUniverso(universo, obras) {
 }
 
 /**
- * Prepara los universos guardados (favoritos) para mostrarlos en My universes.
+ * Prepara los universos guardados para mostrarlos en My universes.
  */
 export function prepararUniversosGuardados(universos, obras) {
   return obtenerUniversosFavoritos(universos).map((universo) => ({
@@ -108,6 +107,7 @@ export function prepararUniversosGuardados(universos, obras) {
     props: prepararPropsUniverso(universo, obras)
   }))
 }
+
 /**
  * Devuelve la dirección de la página de un universo.
  */
@@ -117,7 +117,6 @@ export function rutaUniverso(id) {
 
 /**
  * Busca un universo por su ID.
- * Devuelve el universo completo o undefined si no existe.
  */
 export function buscarUniversoPorId(universos, id) {
   return universos.find((universo) => universo.id === id)
@@ -131,8 +130,7 @@ export function obtenerAutorDeObra(universos, obra) {
 }
 
 /**
- * Portada de una saga de la API: la del primer libro que tenga portada;
- * si ninguno tiene, la de cualquier obra. null si no hay ninguna.
+ * Obtiene la portada de una saga.
  */
 export function obtenerPortadaDeSaga(saga) {
   return (
@@ -140,4 +138,217 @@ export function obtenerPortadaDeSaga(saga) {
     saga.obras.find((obra) => obra.cover)?.cover ??
     null
   )
+}
+
+/**
+ * Construye las secuencias de consumo a partir de las relaciones de Wikidata.
+ *
+ * - Agrupa las obras conectadas en secuencias independientes.
+ * - Ordena cada secuencia mediante P155/P156.
+ * - Inserta las películas después de sus libros mediante P144.
+ * - Separa las obras sin posición confirmada.
+ * - Detecta componentes con ciclos.
+ */
+export function construirRutaSecuencial(obrasSaga, datosSecuencia) {
+  // 1. Unificar las obras de la saga y las obtenidas mediante relaciones.
+  const obrasPorId = new Map()
+
+  for (const obra of [...obrasSaga, ...(datosSecuencia?.obras ?? [])]) {
+    if (!obra?.id) continue
+
+    const anterior = obrasPorId.get(obra.id) ?? {}
+
+    const autores = [
+      ...(anterior.authors ?? []),
+      anterior.author,
+      ...(obra.authors ?? []),
+      obra.author,
+    ].filter(Boolean)
+
+    obrasPorId.set(obra.id, {
+      ...anterior,
+      ...obra,
+      cover: obra.cover ?? anterior.cover ?? null,
+      author: obra.author ?? anterior.author ?? null,
+      authors: [...new Set(autores)],
+      saga: obra.saga ?? anterior.saga ?? null,
+      basedOnId: obra.basedOnId ?? anterior.basedOnId ?? null,
+    })
+  }
+
+  const relaciones = datosSecuencia?.relaciones ?? []
+
+  // 2. Crear el grafo de relaciones secuenciales.
+  const siguientes = new Map()
+  const anteriores = new Map()
+
+  for (const id of obrasPorId.keys()) {
+    siguientes.set(id, new Set())
+    anteriores.set(id, new Set())
+  }
+
+  for (const relacion of relaciones) {
+    const { anterior, siguiente } = relacion
+
+    if (
+      !obrasPorId.has(anterior) ||
+      !obrasPorId.has(siguiente) ||
+      anterior === siguiente
+    ) {
+      continue
+    }
+
+    siguientes.get(anterior).add(siguiente)
+    anteriores.get(siguiente).add(anterior)
+  }
+
+  // 3. Encontrar los grupos de obras conectadas.
+  const visitadas = new Set()
+  const componentes = []
+
+  for (const id of obrasPorId.keys()) {
+    if (visitadas.has(id)) continue
+
+    const componente = []
+    const pendientes = [id]
+
+    while (pendientes.length > 0) {
+      const actual = pendientes.pop()
+
+      if (visitadas.has(actual)) continue
+
+      visitadas.add(actual)
+      componente.push(actual)
+
+      const vecinos = [
+        ...siguientes.get(actual),
+        ...anteriores.get(actual),
+      ]
+
+      pendientes.push(...vecinos)
+    }
+
+    if (componente.length > 1) {
+      componentes.push(componente)
+    }
+  }
+
+  // 4. Ordenar cada grupo mediante ordenación topológica.
+  const secuencias = []
+  const ciclos = []
+  const idsEnSecuencias = new Set()
+
+  for (const componente of componentes) {
+    const conjunto = new Set(componente)
+    const grados = new Map()
+
+    for (const id of componente) {
+      grados.set(id, anteriores.get(id).size)
+    }
+
+    const pendientes = componente
+      .filter((id) => grados.get(id) === 0)
+      .sort((a, b) => a.localeCompare(b))
+
+    const ordenadas = []
+
+    while (pendientes.length > 0) {
+      const actual = pendientes.shift()
+      ordenadas.push(actual)
+
+      for (const siguiente of siguientes.get(actual)) {
+        if (!conjunto.has(siguiente)) continue
+
+        grados.set(siguiente, grados.get(siguiente) - 1)
+
+        if (grados.get(siguiente) === 0) {
+          pendientes.push(siguiente)
+        }
+      }
+    }
+
+    const obrasComponente = componente.map(
+      (id) => obrasPorId.get(id)
+    )
+
+    const relacionesComponente = relaciones.filter(
+      ({ anterior, siguiente }) =>
+        conjunto.has(anterior) && conjunto.has(siguiente)
+    )
+
+    // Si no se pueden ordenar todas las obras, hay un ciclo.
+    if (ordenadas.length !== componente.length) {
+      ciclos.push({
+        obras: obrasComponente,
+        relaciones: relacionesComponente,
+      })
+
+      continue
+    }
+
+    const bifurcaciones = componente.filter(
+      (id) => siguientes.get(id).size > 1
+    )
+
+    const convergencias = componente.filter(
+      (id) => anteriores.get(id).size > 1
+    )
+
+    // 5. Construir la ruta mixta: libro -> película -> siguiente libro.
+    const obrasOrdenadas = []
+
+    for (const id of ordenadas) {
+      const obra = obrasPorId.get(id)
+
+      obrasOrdenadas.push(obra)
+      idsEnSecuencias.add(id)
+
+      if (obra.format !== 'Libro') continue
+
+      // Buscar películas basadas directamente en este libro.
+      const peliculas = [...obrasPorId.values()]
+        .filter(
+          (candidata) =>
+            candidata.format === 'Película' &&
+            candidata.basedOnId === id &&
+            !idsEnSecuencias.has(candidata.id)
+        )
+        .sort((a, b) => {
+          if (a.year === null) return 1
+          if (b.year === null) return -1
+          return a.year - b.year
+        })
+
+      for (const pelicula of peliculas) {
+        obrasOrdenadas.push(pelicula)
+        idsEnSecuencias.add(pelicula.id)
+      }
+    }
+
+    secuencias.push({
+      obras: obrasOrdenadas,
+      relaciones: relacionesComponente,
+      bifurcaciones,
+      convergencias,
+    })
+  }
+
+  // 6. Obras que no están en secuencias ni ciclos.
+  const idsEnCiclos = new Set(
+    ciclos.flatMap((ciclo) =>
+      ciclo.obras.map((obra) => obra.id)
+    )
+  )
+
+  const sinPosicion = [...obrasPorId.values()].filter(
+    (obra) =>
+      !idsEnSecuencias.has(obra.id) &&
+      !idsEnCiclos.has(obra.id)
+  )
+
+  return {
+    secuencias,
+    sinPosicion,
+    ciclos,
+  }
 }
