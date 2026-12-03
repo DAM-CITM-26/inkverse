@@ -320,22 +320,45 @@ const SPARQL_OBRA_SAGA = `
 const consultaLibrosSaga = (idSaga) => `
 SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?generoLabel ?articuloEn WHERE {
   VALUES ?saga { wd:${idSaga} }
-  ?obra wdt:P179 ?saga ;
-        wdt:P50 ?autor .
-  BIND("Libro" AS ?formato)
+  ?obra wdt:P179 ?saga .
+  OPTIONAL { ?obra wdt:P50 ?autor . }
+  BIND(
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q11424
+    }, "Película",
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q5398426
+    }, "Serie",
+    IF(
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7777570 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q25379 },
+      "Obra de teatro",
+      IF(
+        EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7725634 },
+        "Libro",
+        "Otra obra"
+      )
+    ))) AS ?formato
+  )
   OPTIONAL { ?obra wdt:P136 ?genero . }
   ${SPARQL_OBRA_SAGA}
 }`;
 
 // Películas de la saga: las basadas (P144) en alguno de sus libros.
+
 const consultaPeliculasSaga = (idSaga) => `
-SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn WHERE {
+SELECT DISTINCT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn WHERE {
   VALUES ?saga { wd:${idSaga} }
+
   ?libro wdt:P179 ?saga ;
          wdt:P50 ?autor .
+
   ?obra wdt:P144 ?libro ;
-        wdt:P31 wd:Q11424 .
+        wdt:P31 wd:Q11424 ;
+        wdt:P179 ?coleccion .
+
   BIND("Película" AS ?formato)
+
   ${SPARQL_OBRA_SAGA}
 }`;
 
@@ -539,16 +562,16 @@ SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel 
     IF(EXISTS {
       ?obra wdt:P31/wdt:P279* wd:Q5398426
     }, "Serie",
-    IF(EXISTS {
-      ?obra wdt:P31/wdt:P279* wd:Q25379
-    }, "Obra de teatro",
     IF(
-      EXISTS { ?obra wdt:P31 wd:Q7725634 } ||
-      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q571 } ||
-      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q8261 },
-      "Libro",
-      "Otra obra"
-    )))) AS ?formato
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7777570 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q25379 },
+      "Obra de teatro",
+      IF(
+        EXISTS { ?obra wdt:P31/wdt:P279* wd:Q7725634 },
+        "Libro",
+        "Otra obra"
+      )
+    ))) AS ?formato
   )
   ${SPARQL_OBRA_SAGA}
 }`;
@@ -568,3 +591,4 @@ export async function obtenerObra(id, opciones) {
   const [obra] = await obtenerObras([id], opciones);
   return obra ?? null;
 }
+
