@@ -15,10 +15,9 @@ const navigate = useNavigate();
   const guardados = prepararUniversosGuardados(universos, obras);
   return (
     <div className="universes-page">
-      <DiscoverBanner to="/discover" />
-
-      <h1 className="universes-page__title">My universes</h1>
+      <h1 className=".home-section__title">My universes</h1>
       <p className="universes-page__count">{guardados.length} universes</p>
+      <DiscoverBanner to="/discover" />
 
       {guardados.length === 0 ? (
         <p className="vacio">You haven't saved any universes yet</p>
@@ -27,7 +26,7 @@ const navigate = useNavigate();
           {guardados.map((universo) => (
             <li key={universo.id}>
               <UniverseCard {...universo.props} />
-              onClick={() => handleNavigate(universo.id)}
+              {/* onClick={() => handleNavigate(universo.id)} */}
             </li>
           ))}
         </ul>

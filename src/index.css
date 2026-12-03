@@ -1165,7 +1165,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 16px;
-
+  padding: var(--espacio-4);
   width: 100%;
 }
 
@@ -1279,13 +1279,14 @@ main {
 }
 
 /* =============================================================
-   19. NOTIFICATIONS
+   20. NOTIFICATIONS
 ============================================================= */
 .page-header{
   display: flex;
   padding: 16px 24px;
   align-items: center;
   gap: 8px;
+  padding: var(--espacio-4);
   align-self: stretch;
 }
 
@@ -1312,7 +1313,107 @@ main {
   align-items: center;
   aspect-ratio: 24/13;
 }
+/* =============================================================
+   21. MY UNVIVERSES
+============================================================= */
+.universes-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4);
+  width: 100%;
+}
 
+.universes-page__count {
+  /* el hueco entre elementos es 16px; con -12px quedan 4px bajo el título */
+  margin: -12px 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: 12px;
+}
+
+.universes-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.universes-page__list .card {
+  width: 100%;
+}
+
+/* ----------------------BANNER--------------------------- */
+.discover-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+
+  padding: var(--espacio-3);
+
+  background: #27122F;
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio);
+
+  color: var(--color-texto);
+  text-decoration: none;
+
+  transition: border-color 0.15s ease;
+}
+
+.discover-banner__icon {
+  flex: none;
+
+  font-size: 28px;
+  line-height: 1;
+}
+
+.discover-banner__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.discover-banner__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.discover-banner__description {
+  color: var(--color-texto-suave);
+  font-size: 12px;
+}
+
+.discover-banner__arrow {
+  flex: none;
+
+  color: var(--color-primario);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.discover-banner:active,
+.discover-banner:focus-visible {
+  border-color: var(--color-acento);
+}
+
+.discover-banner:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .discover-banner:hover {
+    border-color: var(--color-acento);
+  }
+}
 /* =============================================================
    19. RESPONSIVE
 ============================================================= */
