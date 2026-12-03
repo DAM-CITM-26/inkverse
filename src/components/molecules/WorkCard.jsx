@@ -3,6 +3,16 @@ function WorkCard({ work, index, showFidelity = true }) {
   return (
     <article className="universe-work-card">
 
+      {/* Portada de la API (Wikipedia). Si no hay, no se pinta nada. */}
+      {work.cover && (
+        <img
+          className="universe-work-card__cover"
+          src={work.cover}
+          alt={work.title}
+          loading="lazy"
+        />
+      )}
+
       <span className="universe-work-card__number">
         {index + 1}
       </span>
