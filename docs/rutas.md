@@ -17,10 +17,25 @@ La navegación se implementará utilizando React Router.
 | My Library | `/library` | Biblioteca personal de obras, con filtros por estado. |
 | Detalle de obra | `/work/:id` | Información de la obra, reviews y secciones Details, Cast y Similar. |
 | Profile | `/profile` | Información y opciones del perfil del usuario. |
-| Notifications | `/profile/notifications` | Pantalla de notificaciones del usuario. |
+| Notifications | `/notifications` | Pantalla de notificaciones del usuario. |
 | NotFound | `*` | Página mostrada cuando se accede a una ruta inexistente. |
 
-## 3. Parámetros de las rutas
+## 3. Árbol de rutas
+
+<Routes>
+└── Layout (BottomNavigation)
+    ├── /                → HomePage
+    ├── /discover        → DiscoverPage (pendiente)
+    ├── /universes       → MyUniversesPage
+    ├── /universe/:id    → UniversePage
+    ├── /library         → LibraryPage
+    ├── /work/:id        → WorkPage
+    ├── /profile         → ProfilePage
+    ├── /notifications   → NotificationsPage
+    ├── /settings        → SettingsPage (pendiente)
+    └── *                → NotFoundPage
+
+## 4. Parámetros de las rutas
 
 ### Parámetros dinámicos
 
@@ -44,7 +59,18 @@ Ejemplos:
 
 El parámetro se utilizará para recuperar y mostrar los resultados correspondientes a la búsqueda.
 
-## 4. Organización de la navegación
+### Navegación entre pantallas
+
+| Desde        | Hacia           | Método |
+|--------------|-----------------|--------|
+| BottomNav    | Home, discover, my universes, library, profile| NavLink |
+| Home (FeaturedUniverse)| /universe/:id | useNavigate |
+| MyUniverses (tarjeta)  | /universe/:id | useNavigate |
+| MyUniverses (banner)   | /discover | Link |
+| Profile (notifications) | /notifications | Link |
+| Profile (settings) | /settings | Link |
+
+## 5. Organización de la navegación
 
 Las rutas de la aplicación se organizarán mediante React Router.
 
@@ -56,8 +82,12 @@ La navegación principal estará disponible a través de la barra inferior, que 
 - My Library: `/library`
 - Profile: `/profile`
 
-La pantalla de Notifications será accesible desde Profile mediante `/profile/notifications`.
+La pantalla de Notifications será accesible desde Profile mediante `/notifications`.
 
 Las páginas que compartan estructura y navegación podrán utilizar layouts y rutas anidadas mediante `Outlet`.
 
-## 5. Gestión de errores de
+## 6. Gestión de errores
+
+- Dirección inventada (/loquesea): la ruta * enseña NotFoundPage.
+- Id que no existe (/universe/99): la propia página de detalle enseña un aviso de «no encontrado».
+- Fallo al pedir datos a la API: estado de error con el botón «Reintentar».
