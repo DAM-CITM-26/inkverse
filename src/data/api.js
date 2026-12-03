@@ -339,6 +339,39 @@ SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn 
   ${SPARQL_OBRA_SAGA}
 }`;
 
+
+// Secuencia de obras de una saga mediante P155 y P156.
+// Recuperamos las relaciones entre obras que pertenecen al mismo universo.
+const consultaSecuenciaSaga = (idSaga) => `
+SELECT DISTINCT ?obra ?relacionada WHERE {
+  {
+    ?obra wdt:P179 wd:${idSaga} ;
+          wdt:P156 ?relacionada .
+  }
+  UNION
+  {
+    ?relacionada wdt:P179 wd:${idSaga} ;
+                  wdt:P155 ?obra .
+  }
+}`;
+
+
+// TEMPORAL: permite comprobar qué relaciones devuelve Wikidata.
+
+export async function probarSecuenciaSaga(idSaga, { signal } = {}) {
+  if (!ID_WIKIDATA.test(idSaga ?? "")) {
+    throw new ErrorApi(`ID de saga no válido: ${idSaga}`);
+  }
+
+  const respuesta = await pedirSparql(
+    consultaSecuenciaSaga(idSaga),
+    { signal }
+  );
+
+  return respuesta?.results?.bindings ?? [];
+}
+
+
 // Busca la saga por el nombre del autor y el de la saga, en dos pasos:
 // 1. Wikidata devuelve las sagas de los libros de ese autor (pocas filas).
 //    El autor se busca como etiqueta o alias en inglés ("J.K. Rowling"
@@ -452,14 +485,24 @@ async function añadirPortadasWikipedia(obras, { signal } = {}) {
 const consultaObras = (ids) => `
 SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel WHERE {
   VALUES ?obra { ${ids.map((id) => `wd:${id}`).join(" ")} }
-  BIND(IF(EXISTS { ?obra wdt:P31 wd:Q11424 }, "Película",
-       IF(EXISTS { ?obra wdt:P31 wd:Q5398426 }, "Serie", "Libro")) AS ?formato)
-  OPTIONAL { ?obra wdt:P50 ?autorDirecto . }
-  OPTIONAL { ?obra wdt:P144/wdt:P50 ?autorDelLibro . }
-  BIND(COALESCE(?autorDirecto, ?autorDelLibro) AS ?autor)
-  OPTIONAL { ?obra wdt:P179 ?sagaDirecta . }
-  OPTIONAL { ?obra wdt:P144/wdt:P179 ?sagaDelLibro . }
-  BIND(COALESCE(?sagaDirecta, ?sagaDelLibro) AS ?saga)
+  BIND(
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q11424
+    }, "Película",
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q5398426
+    }, "Serie",
+    IF(EXISTS {
+      ?obra wdt:P31/wdt:P279* wd:Q25379
+    }, "Obra de teatro",
+    IF(
+      EXISTS { ?obra wdt:P31 wd:Q7725634 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q571 } ||
+      EXISTS { ?obra wdt:P31/wdt:P279* wd:Q8261 },
+      "Libro",
+      "Otra obra"
+    )))) AS ?formato
+  )
   ${SPARQL_OBRA_SAGA}
 }`;
 
