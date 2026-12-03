@@ -4,8 +4,6 @@ import {
   obtenerPortadaDeSaga
 } from './universos'
 
-import { buscarObraPorID } from './obras'
-
 // Formato de la API -> texto que se muestra en la tarjeta.
 const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
 
@@ -92,28 +90,36 @@ export function textoResultados(total) {
 ------------------------------------------------------------- */
 
 /**
- * Banner editorial: título, descripción y sus obras completas.
- * Los IDs que no existen en obras.json se ignoran.
+ * IDs de Wikidata de todas las obras que Discovery pide a la API (las del
+ * banner y las de Trending), para pedirlas de una vez con useWorks.
  */
-export function prepararBanner(banner, obras) {
+export function obtenerIdsObrasDiscover(discover) {
+  return [
+    ...discover.banner.obras,
+    ...discover.trending
+      .filter((item) => item.type === 'work')
+      .map((item) => item.id)
+  ]
+}
+
+/**
+ * Banner editorial: título, descripción y sus obras de la API, en el orden
+ * del JSON. La fidelidad es un dato propio de la app: sale de la biblioteca
+ * si la obra está en ella; si no, null (y WorkCard no la muestra).
+ */
+export function prepararBanner(banner, obrasApi, library) {
   return {
     title: banner.title,
     description: banner.description,
     works: banner.obras
-      .map((id) => buscarObraPorID(obras, id))
+      .map((id) => obrasApi.find((obra) => obra.id === id))
       .filter(Boolean)
+      .map((obra) => ({
+        ...obra,
+        fidelity:
+          library.find((entrada) => entrada.obraId === obra.id)?.fidelity ?? null
+      }))
   }
-}
-
-/**
- * IDs de Wikidata de las obras que Discovery pide a la API con useWorks.
- * Por ahora, las obras de Trending. (useWorks ignora los IDs que no tienen
- * forma de ID de Wikidata.)
- */
-export function obtenerIdsObrasDiscover(discover) {
-  return discover.trending
-    .filter((item) => item.type === 'work')
-    .map((item) => item.id)
 }
 
 /**

@@ -12,6 +12,7 @@ import SectionHeading from '../components/navigation/SectionHeading'
 
 import UNIVERSOS from '../data/universos.json'
 import OBRAS from '../data/obras.json'
+import LIBRARY from '../data/library.json'
 import DISCOVER from '../data/discover.json'
 
 import { useSearch } from '../hooks/useSearch'
@@ -26,14 +27,14 @@ import {
   prepararUniversosPopulares
 } from '../utils/discover'
 
-// Secciones de Discovery sin búsqueda. Son datos locales y no cambian,
-// así que se preparan una sola vez, fuera del componente.
-const BANNER = prepararBanner(DISCOVER.banner, OBRAS)
+// Qué se muestra en Discovery lo decide discover.json (IDs de Wikidata y
+// sagas); los datos de cada obra y universo vienen de la API.
 const IDS_OBRAS = obtenerIdsObrasDiscover(DISCOVER)
 const POPULARES = prepararUniversosPopulares(DISCOVER.popularUniverses)
 
 // Pantalla Discovery (Figma: DISCOVERY y Discover Search).
-// - Sin término: banner editorial, Trending in Inkverse y Popular Universes.
+// - Sin término: banner editorial, Trending in Inkverse y Popular Universes,
+//   con datos de la API (useWorks para las obras, useSaga para los universos).
 // - Con término: resultados de la búsqueda.
 //   · Universos: los de la app que coinciden con el término (al momento).
 //   · Obras: libros, películas y series de las APIs (useSearch, con debounce).
@@ -56,13 +57,15 @@ function DiscoverPage() {
   const hayTermino = termino.trim() !== ''
   const sinResultados = empty && universos.length === 0
 
-  // Obras de Discovery (por ahora, las de Trending): una sola petición a la API.
+  // Obras del banner y de Trending: una sola petición a la API.
   const {
     data: obrasDiscover,
+    loading: cargandoObras,
     error: errorObras,
     retry: reintentarObras
   } = useWorks(IDS_OBRAS)
 
+  const banner = prepararBanner(DISCOVER.banner, obrasDiscover, LIBRARY)
   const trending = prepararTrending(DISCOVER.trending, obrasDiscover)
 
   return (
@@ -84,7 +87,8 @@ function DiscoverPage() {
       {/* Sin término: secciones de Discovery */}
       {!hayTermino && (
         <div className="discover-page__content">
-          <EditorialBanner {...BANNER} />
+          <EditorialBanner {...banner} loading={cargandoObras} />
+
           {errorObras && (
             <ErrorState
               title="Couldn't load these works"

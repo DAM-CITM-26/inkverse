@@ -2,7 +2,7 @@
   "banner": {
     "title": "From page to screen",
     "description": "Three stories that made the jump from the book to the big screen.",
-    "obras": [1, 4, 9]
+    "obras": ["Q212965", "Q102448", "Q4142083"]
   },
   "trending": [
     { "type": "universe", "idSaga": "Q6095696", "autor": "Frank Herbert", "saga": "Dune" },
