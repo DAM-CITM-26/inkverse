@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import './DiscoverPage.css'
 
 import SearchBar from '../components/molecules/SearchBar'
@@ -21,9 +21,8 @@ import {
 // Pantalla Discover con la búsqueda (Figma: Discover Search).
 // - Universos: los de la app que coinciden con el término (al momento).
 // - Obras: libros, películas y series de las APIs (useSearch, con debounce).
+// Cada resultado es un Link a su ruta (/universe/:slug o /work/:id).
 function DiscoverPage() {
-  const navigate = useNavigate()
-
   // El término se guarda en la URL (/discover?q=dune). Así, al volver atrás
   // desde un universo, la búsqueda sigue escrita.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -71,10 +70,7 @@ function DiscoverPage() {
         <ul className="discover-page__results">
           {universos.map((universo) => (
             <li key={`universo-${universo.id}`}>
-              <UniverseCard
-                {...universo.props}
-                onClick={() => navigate(`/universe/${universo.slug}`)}
-              />
+              <UniverseCard {...universo.props} />
             </li>
           ))}
 
@@ -85,6 +81,7 @@ function DiscoverPage() {
                 format={obra.format}
                 year={obra.year}
                 cover={obra.cover}
+                to={obra.to}
               />
             </li>
           ))}

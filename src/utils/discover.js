@@ -30,8 +30,27 @@ export function buscarUniversos(universos, obras, termino) {
     .map((universo) => ({
       id: universo.id,
       slug: universo.slug,
-      props: prepararPropsUniverso(universo, obras)
+      props: {
+        ...prepararPropsUniverso(universo, obras),
+        to: `/universe/${universo.slug}`
+      }
     }))
+}
+
+/**
+ * Ruta de detalle de una obra que viene de la API: /work/<fuente>-<id>.
+ *   Open Library -> /work/ol-OL5735363W
+ *   Wikidata     -> /work/wd-Q212965
+ *   TVmaze       -> /work/tvmaze-82
+ * La página de detalle podrá pedir la obra exacta con ese ID.
+ * Devuelve null si la obra no trae ningún ID.
+ */
+export function rutaObraExterna(obra) {
+  const ids = obra.externalIds ?? {}
+  if (ids.openLibrary) return `/work/ol-${ids.openLibrary}`
+  if (ids.wikidata) return `/work/wd-${ids.wikidata}`
+  if (ids.tvmaze) return `/work/tvmaze-${ids.tvmaze}`
+  return null
 }
 
 /**
@@ -48,7 +67,8 @@ export function prepararResultadosObras(obras) {
         title: obra.title,
         format: TIPOS[obra.format] ?? obra.format,
         year: obra.year,
-        cover: obra.cover
+        cover: obra.cover,
+        to: rutaObraExterna(obra)
       }
     })
 }
