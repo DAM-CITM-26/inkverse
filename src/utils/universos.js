@@ -157,14 +157,21 @@ export function construirRutaSecuencial(obrasSaga, datosSecuencia) {
 
   for (const obra of [...obrasSaga, ...(datosSecuencia?.obras ?? [])]) {
     if (!obra?.id) continue;
-
     const anterior = obrasPorId.get(obra.id) ?? {};
+
+    const autores = [
+      ...(anterior.authors ?? []),
+      anterior.author,
+      ...(obra.authors ?? []),
+      obra.author,
+    ].filter(Boolean);
 
     obrasPorId.set(obra.id, {
       ...anterior,
       ...obra,
       cover: obra.cover ?? anterior.cover ?? null,
       author: obra.author ?? anterior.author ?? null,
+      authors: [...new Set(autores)],
       saga: obra.saga ?? anterior.saga ?? null,
     });
   }
@@ -280,9 +287,18 @@ export function construirRutaSecuencial(obrasSaga, datosSecuencia) {
       continue;
     }
 
+
+    const bifurcaciones = componente
+      .filter((id) => siguientes.get(id).size > 1);
+
+    const convergencias = componente
+      .filter((id) => anteriores.get(id).size > 1);
+
     secuencias.push({
       obras: ordenadas.map((id) => obrasPorId.get(id)),
       relaciones: relacionesComponente,
+      bifurcaciones,
+      convergencias,
     });
 
     ordenadas.forEach((id) => idsEnSecuencias.add(id));
