@@ -28,7 +28,7 @@ import {
 // así que se preparan una sola vez, fuera del componente.
 const BANNER = prepararBanner(DISCOVER.banner, OBRAS)
 const TRENDING = prepararTrending(DISCOVER.trending, UNIVERSOS, OBRAS)
-const POPULARES = prepararUniversosPopulares(DISCOVER.popularUniverses, UNIVERSOS, OBRAS)
+const POPULARES = prepararUniversosPopulares(DISCOVER.popularUniverses)
 
 // Pantalla Discovery (Figma: DISCOVERY y Discover Search).
 // - Sin término: banner editorial, Trending in Inkverse y Popular Universes.

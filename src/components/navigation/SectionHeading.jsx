@@ -4,6 +4,7 @@ import UniverseCard from '../molecules/UniverseCard'
 import ReviewCard from '../molecules/ReviewCard'
 import FeaturedUniverse from '../molecules/FeaturedUniverse'
 import WorkResultCard from '../molecules/WorkResultCard'
+import SagaFeaturedUniverse from './SagaFeaturedUniverse'
 
 import { useEffect } from 'react'
 
@@ -37,6 +38,11 @@ const REGISTRY = {
   work: {
     Component: WorkResultCard,
     listClass: 'universe-list',
+  },
+    // FeaturedUniverse que pide sus datos a la API (props: autor y saga)
+  sagaFeatured: {
+    Component: SagaFeaturedUniverse,
+    listClass: 'home-section__list',
   },
 }
 

@@ -1,4 +1,10 @@
-import { prepararPropsUniverso, buscarUniversoPorId } from './universos'
+import {
+  prepararPropsUniverso,
+  buscarUniversoPorId,
+  obtenerFormatos,
+  obtenerPortadaDeSaga
+} from './universos'
+
 import { buscarObraPorID } from './obras'
 
 // Formato de la API -> texto que se muestra en la tarjeta.
@@ -138,27 +144,31 @@ export function prepararTrending(trending, universos, obras) {
 }
 
 /**
- * Popular Universes: tarjetas grandes (FeaturedUniverse) de los universos
- * indicados, en el formato de SectionHeading.
+ * Popular Universes: una tarjeta grande (FeaturedUniverse) por saga, en el
+ * formato de SectionHeading. SagaFeaturedUniverse pide los datos de cada
+ * saga a la API con useSaga.
  */
-export function prepararUniversosPopulares(ids, universos, obras) {
-  return ids
-    .map((id) => buscarUniversoPorId(universos, id))
-    .filter(Boolean)
-    .map((universo) => {
-      const { formatsCount, cover } = prepararPropsUniverso(universo, obras)
-      return {
-        id: universo.id,
-        type: 'featuredUniverse',
-        props: {
-          title: universo.title,
-          author: universo.author,
-          formatsCount,
-          genres: universo.genres ?? [],
-          cover,
-          isFavorite: universo.isFavorite ?? false,
-          to: `/universe/${universo.slug}`
-        }
-      }
-    })
+export function prepararUniversosPopulares(sagas) {
+  return sagas.map(({ idSaga, autor, saga }) => ({
+    id: `saga-${saga}`,
+    type: 'sagaFeatured',
+    props: { idSaga, autor, saga }
+  }))
+}
+
+/**
+ * Props de FeaturedUniverse a partir de una saga de la API (useSaga).
+ * favoritos: IDs de Wikidata de los universos favoritos del usuario.
+ * La tarjeta enlaza a /universe/<ID de Wikidata>.
+ */
+export function prepararUniversoPopular(saga, favoritos = []) {
+  return {
+    title: saga.title,
+    author: saga.author,
+    formatsCount: obtenerFormatos(saga.obras).length,
+    genres: saga.genres.slice(0, 3), // como mucho 3 chips
+    cover: obtenerPortadaDeSaga(saga),
+    isFavorite: favoritos.includes(saga.id),
+    to: `/universe/${saga.id}`
+  }
 }
