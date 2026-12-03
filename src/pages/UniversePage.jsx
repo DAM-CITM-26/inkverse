@@ -17,26 +17,58 @@ import {
 } from '../utils/universos'
 
 import { useSaga } from '../hooks/useSaga'
+import universos from '../data/universos.json'
 
+// IDs de Wikidata conocidos para cada universo.
+const IDS_SAGAS = {
+  LosJuegosDelHambre: 'Q11679',
+  HarryPotter: 'Q8337',
+  Dune: 'Q6095696',
+}
 function UniversePage() {
-  const { id } = useParams()
+  // App.jsx define la ruta como /universe/:slug.
+  const { slug } = useParams()
+  const id = slug
 
-  // Estados de los controles
+  // Buscar el universo local mediante su slug.
+  const universoLocal = universos.find(
+    (universo) => universo.slug === id
+  )
+
+  // Comprobar si la URL contiene un ID de Wikidata.
+  const esIdWikidata = /^Q\d+$/.test(id ?? '')
+
+  // Buscar si el universo tiene un ID de Wikidata conocido.
+  const idWikidataLocal = IDS_SAGAS[id]
+
+  // Preparar los parámetros para obtener la saga.
+  const parametrosSaga = esIdWikidata
+    ? { id }
+    : idWikidataLocal
+      ? { id: idWikidataLocal }
+      : universoLocal
+        ? {
+            autor: universoLocal.author,
+            saga: universoLocal.title,
+          }
+        : { id }
+
+  // Estados de los controles.
   const [format, setFormat] = useState('all')
-  const [route, setRoute] = useState('recommended')
+  const [route, setRoute] = useState('sequential')
   const [isRouteOpen, setIsRouteOpen] = useState(false)
   const [showFidelity, setShowFidelity] = useState(true)
 
-  // Obtener los datos de la saga mediante la API
+  // Obtener los datos de la saga mediante la API.
   const {
     data: saga,
     loading,
     error,
     notFound,
     retry,
-  } = useSaga({ id })
+  } = useSaga(parametrosSaga)
 
-  // Estado de carga
+  // Estado de carga.
   if (loading) {
     return (
       <main className="universe-page">
@@ -45,7 +77,7 @@ function UniversePage() {
     )
   }
 
-  // Estado de error de conexión o de API
+  // Estado de error de conexión o de API.
   if (error) {
     return (
       <main className="universe-page">
@@ -58,7 +90,7 @@ function UniversePage() {
     )
   }
 
-  // Estado de universo inexistente
+  // Estado de universo inexistente.
   if (notFound || !saga) {
     return (
       <main className="universe-page">
@@ -70,25 +102,52 @@ function UniversePage() {
     )
   }
 
-  // Obtener las obras de la saga
+  // Obtener las obras y las rutas de la saga.
   const works = saga.obras || []
 
-  // Contar libros y películas
+  const rutas = saga.rutas || {
+    secuencias: [],
+    sinPosicion: [],
+    ciclos: [],
+  }
+
+  // Contar libros y películas.
   const booksCount = contarObrasPorFormato(works, 'Libro')
   const moviesCount = contarObrasPorFormato(works, 'Película')
 
-  // Filtrar obras por formato
+  // Filtrar obras por formato.
   const filteredWorks = filtrarObrasPorFormato(works, format)
 
-  // Ordenar las obras según la Route seleccionada
-  const sortedWorks = ordenarObrasPorRuta(filteredWorks, route)
-
-  // Nombres de las rutas
+  // Nombres de las rutas.
   const routeLabels = {
-    recommended: 'Recommended',
+    sequential: 'Sequential',
     published: 'Published',
-    chronological: 'Chronological',
   }
+
+  // Filtrar las obras de cada secuencia por formato.
+  const secuenciasFiltradas = rutas.secuencias
+    .map((secuencia) => ({
+      ...secuencia,
+      obras: filtrarObrasPorFormato(secuencia.obras, format),
+    }))
+    .filter((secuencia) => secuencia.obras.length > 0)
+
+  // Obras sin posición secuencial confirmada.
+  const obrasSinPosicion = filtrarObrasPorFormato(
+    rutas.sinPosicion,
+    format
+  )
+
+  // Obras que pertenecen a relaciones que forman ciclos.
+  const obrasEnCiclos = rutas.ciclos.flatMap((ciclo) =>
+    filtrarObrasPorFormato(ciclo.obras, format)
+  )
+
+  // Ruta Published: todas las obras ordenadas por fecha.
+  const sortedWorks = ordenarObrasPorRuta(
+    filteredWorks,
+    'published'
+  )
 
   return (
     <main className="universe-page">
@@ -125,7 +184,7 @@ function UniversePage() {
         {/* Opciones de visualización */}
         <div className="universe-options">
 
-          {/* Selector de Route */}
+          {/* Selector de ruta */}
           <div className="universe-route">
             <span className="universe-route__label">
               Route
@@ -192,23 +251,109 @@ function UniversePage() {
           </label>
         </div>
 
-        {/* Rejilla de obras */}
-        {sortedWorks.length > 0 ? (
-          <div className="universe-grid">
-            {sortedWorks.map((work, index) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                index={index}
-                showFidelity={showFidelity}
-              />
+        {/* Ruta secuencial */}
+        {route === 'sequential' && (
+          <div className="universe-sequential">
+
+            {secuenciasFiltradas.map((secuencia, index) => (
+              <section
+                className="universe-sequence"
+                key={`sequence-${index}`}
+              >
+                <h2>
+                  {secuenciasFiltradas.length > 1
+                    ? `Sequence ${index + 1}`
+                    : 'Sequential order'}
+                </h2>
+
+                <div className="universe-grid">
+                  {secuencia.obras.map((work, workIndex) => (
+                    <WorkCard
+                      key={work.id}
+                      work={work}
+                      index={workIndex}
+                      showFidelity={showFidelity}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
+
+            {obrasSinPosicion.length > 0 && (
+              <section className="universe-unpositioned">
+                <h2>Without confirmed order</h2>
+
+                <p>
+                  These works have no verified sequential
+                  relationship with the other works.
+                </p>
+
+                <div className="universe-grid">
+                  {obrasSinPosicion.map((work, index) => (
+                    <WorkCard
+                      key={work.id}
+                      work={work}
+                      index={index}
+                      showFidelity={showFidelity}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {obrasEnCiclos.length > 0 && (
+              <section className="universe-cycles">
+                <h2>Sequences with conflicting relationships</h2>
+
+                <p>
+                  Wikidata contains conflicting sequential
+                  relationships for these works, so their order
+                  cannot be confirmed.
+                </p>
+
+                <div className="universe-grid">
+                  {obrasEnCiclos.map((work, index) => (
+                    <WorkCard
+                      key={work.id}
+                      work={work}
+                      index={index}
+                      showFidelity={showFidelity}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {secuenciasFiltradas.length === 0 &&
+              obrasSinPosicion.length === 0 &&
+              obrasEnCiclos.length === 0 && (
+                <EmptyState
+                  title="No works found"
+                  message="There are no works available in this format."
+                />
+              )}
           </div>
-        ) : (
-          <EmptyState
-            title="No works found"
-            message="There are no works available in this format."
-          />
+        )}
+
+        {/* Ruta Published */}
+        {route === 'published' && (
+          sortedWorks.length > 0 ? (
+            <div className="universe-grid">
+              {sortedWorks.map((work, index) => (
+                <WorkCard
+                  key={work.id}
+                  work={work}
+                  index={index}
+                  showFidelity={showFidelity}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No works found"
+              message="There are no works available in this format."
+            />
+          )
         )}
 
       </section>

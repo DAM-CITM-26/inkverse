@@ -2,6 +2,7 @@
 [
   {
     "id": 1,
+    "slug": "LosJuegosDelHambre",
     "name": "Los juegos del hambre",
     "title": "The Hunger Games",
     "author": "Suzanne Collins",
@@ -15,6 +16,7 @@
   },
   {
     "id": 2,
+    "slug": "HarryPotter",
     "name": "Harry Potter",
     "title": "Harry Potter",
     "author": "J.K. Rowling",
@@ -28,6 +30,7 @@
   },
   {
     "id": 3,
+    "slug": "Dune",
     "name": "Dune",
     "title": "Dune",
     "author": "Frank Herbert",

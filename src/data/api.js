@@ -347,7 +347,7 @@ SELECT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?generoLabel
 // Películas de la saga: las basadas (P144) en alguno de sus libros.
 
 const consultaPeliculasSaga = (idSaga) => `
-SELECT DISTINCT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?formato ?year ?articuloEn WHERE {
+SELECT DISTINCT ?saga ?sagaLabel ?autorLabel ?obra ?obraLabel ?libro ?formato ?year ?articuloEn WHERE {
   VALUES ?saga { wd:${idSaga} }
 
   ?libro wdt:P179 ?saga ;

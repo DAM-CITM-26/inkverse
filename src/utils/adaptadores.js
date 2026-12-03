@@ -253,6 +253,7 @@ function agruparObrasWikidata(filas) {
 
     const year = aNumero(fila.year?.value);
     const autor = textoWikidata(fila.autorLabel);
+    const basedOnId = idWikidata(fila.libro);
     const previa = obras.get(id);
 
     if (!previa) {
@@ -264,15 +265,24 @@ function agruparObrasWikidata(filas) {
         title: textoWikidata(fila.obraLabel),
         year,
         format: fila.formato?.value ?? null,
+        basedOnId,
         cover: null,
         author: autor,
         authors: autor ? [autor] : [],
         saga: sagaId
-          ? { id: sagaId, title: textoWikidata(fila.sagaLabel) }
+          ? {
+              id: sagaId,
+              title: textoWikidata(fila.sagaLabel),
+            }
           : null,
         externalIds: articulo
-          ? { wikidata: id, wikipediaEn: articulo }
-          : { wikidata: id },
+          ? {
+              wikidata: id,
+              wikipediaEn: articulo,
+            }
+          : {
+              wikidata: id,
+            },
       });
     } else {
       if (year !== null && (previa.year === null || year < previa.year)) {
@@ -281,6 +291,10 @@ function agruparObrasWikidata(filas) {
 
       if (autor && !previa.authors.includes(autor)) {
         previa.authors.push(autor);
+      }
+
+      if (basedOnId) {
+        previa.basedOnId = basedOnId;
       }
     }
   }
