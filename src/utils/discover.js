@@ -1,6 +1,5 @@
 import {
   prepararPropsUniverso,
-  buscarUniversoPorId,
   obtenerFormatos,
   obtenerPortadaDeSaga
 } from './universos'
@@ -107,29 +106,38 @@ export function prepararBanner(banner, obras) {
 }
 
 /**
- * Trending in Inkverse: mezcla universos y obras.
- * Devuelve el formato que espera SectionHeading: { id, type, props }.
+ * IDs de Wikidata de las obras que Discovery pide a la API con useWorks.
+ * Por ahora, las obras de Trending. (useWorks ignora los IDs que no tienen
+ * forma de ID de Wikidata.)
  */
-export function prepararTrending(trending, universos, obras) {
+export function obtenerIdsObrasDiscover(discover) {
+  return discover.trending
+    .filter((item) => item.type === 'work')
+    .map((item) => item.id)
+}
+
+/**
+ * Trending in Inkverse: mezcla universos y obras, en el formato de
+ * SectionHeading ({ id, type, props }).
+ * - Universos: SagaUniverseCard pide sus datos a la API (useSaga).
+ * - Obras: se toman de las obras que ya llegaron de la API (useWorks);
+ *   las que aún no han llegado no se muestran todavía.
+ */
+export function prepararTrending(trending, obrasApi) {
   return trending
-    .map(({ type, id }) => {
-      if (type === 'universe') {
-        const universo = buscarUniversoPorId(universos, id)
-        if (!universo) return null
+    .map((item) => {
+      if (item.type === 'universe') {
         return {
-          id: `universe-${id}`,
-          type: 'universe',
-          props: {
-            ...prepararPropsUniverso(universo, obras),
-            to: `/universe/${universo.slug}`
-          }
+          id: `saga-${item.saga}`,
+          type: 'sagaUniverse',
+          props: { idSaga: item.idSaga, autor: item.autor, saga: item.saga }
         }
       }
 
-      const obra = buscarObraPorID(obras, id)
+      const obra = obrasApi.find((o) => o.id === item.id)
       if (!obra) return null
       return {
-        id: `work-${id}`,
+        id: `work-${obra.id}`,
         type: 'work',
         props: {
           title: obra.title,

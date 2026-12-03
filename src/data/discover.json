@@ -5,8 +5,8 @@
     "obras": [1, 4, 9]
   },
   "trending": [
-    { "type": "universe", "id": 3 },
-    { "type": "work", "id": 2 }
+    { "type": "universe", "idSaga": "Q6095696", "autor": "Frank Herbert", "saga": "Dune" },
+    { "type": "work", "id": "Q837140" }
   ],
   "popularUniverses": [
     { "idSaga": "Q8337", "autor": "J. K. Rowling", "saga": "Harry Potter" },
