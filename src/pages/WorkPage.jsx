@@ -2,11 +2,56 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import './WorkPage.css'
+import { useWorkDetail } from '../hooks/useWorkDetail'
 
 function WorkPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const {
+    data: obra,
+    loading,
+    error,
+    notFound,
+    retry,
+} = useWorkDetail(id)
 
+if (loading) {
+  return (
+    <main className="work-page">
+      <p>Loading work...</p>
+    </main>
+  )
+}
+
+if (error) {
+  return (
+    <main className="work-page">
+      <h1>Something went wrong</h1>
+      <p>{error.message}</p>
+
+      <button type="button" onClick={retry}>
+        Try again
+      </button>
+
+      <button type="button" onClick={() => navigate(-1)}>
+        Go back
+      </button>
+    </main>
+  )
+}
+
+if (notFound || !obra) {
+  return (
+    <main className="work-page">
+      <h1>Work not found</h1>
+      <p>We couldn't find this work.</p>
+
+      <button type="button" onClick={() => navigate(-1)}>
+        Go back
+      </button>
+    </main>
+  )
+}
   return (
     <main className="work-page" data-work-id={id}>
       {/* Botón para volver */}
@@ -20,42 +65,53 @@ function WorkPage() {
       </button>
 
       {/* Información principal de la obra */}
-      <section className="work-page__header">
-        <div className="work-page__main-info">
-          <div
-            className="work-page__cover"
-            aria-label="Work cover placeholder"
-          />
 
-          <div className="work-page__details">
+    <section className="work-page__header">
+        <div className="work-page__main-info">
+            {obra.cover ? (
+            <img
+                className="work-page__cover"
+                src={obra.cover}
+                alt={`Cover of ${obra.title}`}
+            />
+            ) : (
+            <div
+                className="work-page__cover"
+                role="img"
+                aria-label="Cover unavailable"
+            />
+            )}
+
+            <div className="work-page__details">
             <h1 className="work-page__title">
-              Work title
+                {obra.title ?? 'Untitled work'}
             </h1>
 
             <p className="work-page__creator">
-              Author or director
+                {obra.author ?? obra.authors?.join(', ') ?? ''}
             </p>
 
             <p className="work-page__metadata">
-              Format · Adaptation · Year
+                {obra.format ?? 'Unknown format'}
+                {obra.year ? ` · ${obra.year}` : ''}
             </p>
-          </div>
+            </div>
         </div>
 
         <div className="work-page__metadata-row">
-          <span className="work-page__genres">
-            Genre · Genre
-          </span>
+            <span className="work-page__genres">
+            {obra.genres?.join(' · ') ?? ''}
+            </span>
 
-          <span className="work-page__rating-placeholder">
+            <span className="work-page__rating-placeholder">
             Your rating
-          </span>
+            </span>
 
-          <span className="work-page__fidelity">
+            <span className="work-page__fidelity">
             Fidelity: —
-          </span>
+            </span>
         </div>
-      </section>
+    </section>
 
       {/* Selector de estado: se conectará en una tarea posterior */}
       <section className="work-page__status">

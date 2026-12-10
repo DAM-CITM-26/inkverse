@@ -201,6 +201,66 @@ export async function obtenerDetalleObra(obra, opciones = {}) {
   return enriquecerObra(obra, remoto);
 }
 
+
+/**
+ * Recupera una obra directamente mediante el identificador externo
+ * que aparece en la URL de WorkPage.
+ *
+ * Formatos admitidos:
+ * - wd-Q212965       -> Wikidata
+ * - ol-OL5735363W    -> Open Library
+ * - tvmaze-82        -> TVmaze
+ *
+ * Devuelve una obra adaptada a la estructura común de Inkverse
+ * o null si la API no encuentra resultados.
+ */
+export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
+  if (typeof idExterno !== "string") {
+    throw new ErrorApi("El identificador de la obra no es válido");
+  }
+
+  let obra;
+
+  if (idExterno.startsWith("wd-")) {
+    const id = idExterno.slice(3);
+
+    if (!ID_WIKIDATA.test(id)) {
+      throw new ErrorApi("El identificador de Wikidata no es válido");
+    }
+
+    obra = {
+      format: "Película",
+      externalIds: { wikidata: id },
+    };
+  } else if (idExterno.startsWith("ol-")) {
+    const id = idExterno.slice(3);
+
+    if (!ID_OPEN_LIBRARY.test(id)) {
+      throw new ErrorApi("El identificador de Open Library no es válido");
+    }
+
+    obra = {
+      format: "Libro",
+      externalIds: { openLibrary: id },
+    };
+  } else if (idExterno.startsWith("tvmaze-")) {
+    const id = idExterno.slice(7);
+
+    if (!/^\d+$/.test(id)) {
+      throw new ErrorApi("El identificador de TVmaze no es válido");
+    }
+
+    obra = {
+      format: "Serie",
+      externalIds: { tvmaze: Number(id) },
+    };
+  } else {
+    throw new ErrorApi("La fuente de datos de la obra no es compatible");
+  }
+
+  return pedirPorId(obra, opciones);
+}
+
 // Sin ID externo: se busca con la ayuda del autor.
 async function buscarSinId(obra, { signal, autor } = {}) {
   if (obra.format === "Película" && autor) {
