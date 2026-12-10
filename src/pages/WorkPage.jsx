@@ -1,4 +1,5 @@
 
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import './WorkPage.css'
@@ -7,6 +8,7 @@ import { useWorkDetail } from '../hooks/useWorkDetail'
 function WorkPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [descripcionExpandida, setDescripcionExpandida] = useState(false)
   const {
     data: obra,
     loading,
@@ -87,9 +89,13 @@ if (notFound || !obra) {
                 {obra.title ?? 'Untitled work'}
             </h1>
 
+            {(obra.author || obra.authors?.length || obra.director || obra.directors?.length) && (
             <p className="work-page__creator">
-                {obra.author ?? obra.authors?.join(', ') ?? ''}
+                {obra.format === "Película"
+                ? (obra.directors?.join(", ") || obra.director)
+                : (obra.authors?.join(", ") || obra.author)}
             </p>
+            )}
 
             <p className="work-page__metadata">
                 {obra.format ?? 'Unknown format'}
@@ -98,10 +104,27 @@ if (notFound || !obra) {
             </div>
         </div>
 
-        <div className="work-page__metadata-row">
-            <span className="work-page__genres">
-            {obra.genres?.join(' · ') ?? ''}
+        {obra.description && (
+        <button
+            type="button"
+            className={`work-page__description ${
+            descripcionExpandida ? "work-page__description--expanded" : ""
+            }`}
+            onClick={() => setDescripcionExpandida(!descripcionExpandida)}
+            aria-expanded={descripcionExpandida}
+        >
+            <span className="work-page__description-text">
+            {obra.description}
             </span>
+        </button>
+        )}
+
+        <div className="work-page__metadata-row">
+            {obra.genres?.length > 0 && (
+            <span className="work-page__genres">
+                {obra.genres.slice(0, 3).join(" · ")}
+            </span>
+            )}
 
             <span className="work-page__rating-placeholder">
             Your rating

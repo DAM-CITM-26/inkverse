@@ -24,7 +24,8 @@ const WIKIDATA = "https://query.wikidata.org/sparql";
 const TVMAZE = "https://api.tvmaze.com";
 
 // Campos que pedimos a Open Library: solo los que usa el adaptador.
-const CAMPOS_OL = "key,title,first_publish_year,cover_i";
+const CAMPOS_OL =
+  "key,title,first_publish_year,cover_i,author_name,subject";
 
 // Mismo patrón que en adaptadores.js: "Q" seguida de dígitos.
 const ID_WIKIDATA = /^Q\d+$/;
@@ -306,10 +307,12 @@ async function pedirPorId(obra, { signal } = {}) {
     // El ID se valida con la expresión regular antes de meterlo en la
     // consulta, así no se puede colar texto en el SPARQL.
     const consulta = `
-SELECT ?film ?filmLabel ?year WHERE {
-  VALUES ?film { wd:${ids.wikidata} }
-  ${SPARQL_FECHA_Y_ETIQUETA}
-}`;
+  SELECT ?film ?filmLabel ?year ?directorLabel ?genreLabel WHERE {
+    VALUES ?film { wd:${ids.wikidata} }
+    OPTIONAL { ?film wdt:P57 ?director . }
+    OPTIONAL { ?film wdt:P136 ?genre . }
+    ${SPARQL_FECHA_Y_ETIQUETA}
+  }`;
     return adaptarPeliculasWikidata(await pedirSparql(consulta, { signal }))[0] ?? null;
   }
 

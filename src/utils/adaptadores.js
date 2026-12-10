@@ -68,12 +68,12 @@ export function adaptarLibroOpenLibrary(doc) {
     title: doc.title ?? null,
     year: aNumero(doc.first_publish_year),
     format: "Libro",
-    // Open Library no da la URL de la portada, solo su número (cover_i).
-    // La URL se construye con ese número; "-M" pide el tamaño mediano.
-    // Si no hay número de portada, cover queda en null.
     cover: doc.cover_i
       ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
       : null,
+    author: doc.author_name?.[0] ?? null,
+    authors: doc.author_name ?? [],
+    genres: doc.subject?.slice(0, 5) ?? [],
     // Si conocemos el ID lo guardamos; si no, un objeto vacío.
     externalIds: olid ? { openLibrary: olid } : {},
   };
@@ -111,6 +111,7 @@ export function adaptarBusquedaOpenLibrary(respuesta) {
 // 3. SIN TÍTULO: si una película no tiene título en el idioma pedido,
 //    Wikidata pone como etiqueta su propio ID ("Q60834962"). Eso no es un
 //    título real, así que lo dejamos en null.
+
 export function adaptarPeliculasWikidata(respuesta) {
   const filas = respuesta?.results?.bindings ?? [];
 
@@ -133,6 +134,10 @@ export function adaptarPeliculasWikidata(respuesta) {
     // Solo usamos la etiqueta como título si existe y NO tiene forma de ID.
     const title = etiqueta && !ID_WIKIDATA.test(etiqueta) ? etiqueta : null;
 
+    // Director y género pueden faltar en Wikidata.
+    const director = fila.directorLabel?.value ?? null;
+    const genero = fila.genreLabel?.value ?? null;
+
     const previa = porId.get(id);
     if (!previa) {
       // Primera vez que vemos esta película: la creamos.
@@ -141,14 +146,31 @@ export function adaptarPeliculasWikidata(respuesta) {
         year,
         format: "Película",
         cover: null, // Esta consulta de Wikidata no da portadas.
+        director,
+        directors: director ? [director] : [],
+        genres: genero ? [genero] : [],
         externalIds: { wikidata: id },
       });
-    } else if (year !== null && (previa.year === null || year < previa.year)) {
+    } else {
       // Película repetida: solo cambiamos el año si el nuevo es válido y
       // además la guardada no tenía año o el nuevo es más antiguo.
       // Se modifica el objeto que está dentro del Map, que es nuestro
       // (lo creamos arriba), así que la función sigue siendo pura.
-      previa.year = year;
+      if (year !== null && (previa.year === null || year < previa.year)) {
+        previa.year = year;
+      }
+
+      // Añadimos directores y géneros sin repetirlos.
+      if (director && !previa.directors.includes(director)) {
+        previa.directors.push(director);
+      }
+
+      if (genero && !previa.genres.includes(genero)) {
+        previa.genres.push(genero);
+      }
+
+      // Si todavía no teníamos director, usamos el primero que encontremos.
+      previa.director ??= director;
     }
   }
 
@@ -156,6 +178,7 @@ export function adaptarPeliculasWikidata(respuesta) {
   // [...porId.values()] "extiende" el iterador dentro de [ ].
   return [...porId.values()];
 }
+
 
 // ===========================================================================
 // TVMAZE (series)
@@ -179,6 +202,11 @@ export function adaptarSerieTvmaze(serie) {
     format: "Serie",
     // TVmaze sí da la URL completa de la portada.
     cover: serie.image?.medium ?? null,
+    // TVmaze también proporciona los géneros y un resumen de la serie.
+    // El resumen llega con etiquetas HTML, así que las eliminamos antes
+    // de guardar el texto.
+    genres: serie.genres ?? [],
+    description: serie.summary?.replace(/<[^>]*>/g, "").trim() ?? null,
     // A diferencia de Open Library, aquí siempre se crean las dos claves,
     // aunque alguna valga null.
     externalIds: {
