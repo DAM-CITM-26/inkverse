@@ -134,7 +134,9 @@ export function adaptarPeliculasWikidata(respuesta) {
     // Solo usamos la etiqueta como título si existe y NO tiene forma de ID.
     const title = etiqueta && !ID_WIKIDATA.test(etiqueta) ? etiqueta : null;
 
-    // Director y género pueden faltar en Wikidata.
+    // Wikidata puede devolver el director y el género de la película.
+    // Se guardan en campos comunes para que WorkPage no tenga que conocer
+    // la estructura original de la respuesta SPARQL.
     const director = fila.directorLabel?.value ?? null;
     const genero = fila.genreLabel?.value ?? null;
 

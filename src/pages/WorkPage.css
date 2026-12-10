@@ -1,3 +1,6 @@
+/* Estilos propios de la pantalla de detalle.
+   Se reutilizan las variables globales para mantener la identidad visual
+   y evitar definir colores, espacios o radios específicos innecesariamente. */
 
 .work-page {
   display: flex;
@@ -41,6 +44,10 @@
   gap: var(--espacio-4);
 }
 
+/* La portada mantiene una proporción vertical y un tamaño fijo.
+   object-fit: cover recorta la imagen si sus proporciones son diferentes,
+   evitando que se deforme. Estas reglas también sirven para el placeholder. */
+
 .work-page__cover {
   flex: 0 0 84px;
   width: 84px;
@@ -61,6 +68,9 @@
   gap: 4px;
   min-width: 0;
 }
+
+/* min-width: 0 en el contenedor y overflow-wrap en el título permiten
+   que nombres largos se ajusten al espacio disponible sin desbordarse. */
 
 .work-page__title {
   font-family: var(--fuente);
@@ -238,6 +248,9 @@
   );
 }
 
+/* La descripción se presenta como un botón porque el usuario puede
+   desplegarla o contraerla al pulsarla. */
+
 .work-page__description {
   display: block;
   width: 100%;
@@ -252,6 +265,10 @@
   cursor: pointer;
 }
 
+/* La descripción ocupa inicialmente un máximo de dos líneas.
+   -webkit-line-clamp permite limitar el texto visualmente sin modificar
+   el contenido original que se ha recibido de la API. */
+
 .work-page__description-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -261,6 +278,9 @@
   opacity: 0.85;
 }
 
+/* Cuando el botón tiene la clase expanded, eliminamos el límite de líneas
+   y mostramos toda la descripción. */
+
 .work-page__description--expanded .work-page__description-text {
   display: block;
   -webkit-line-clamp: unset;
@@ -269,6 +289,8 @@
 }
 
 /* Pantallas pequeñas */
+/* Ajustes para móviles muy estrechos: reorganizamos los metadatos
+   para evitar que los elementos se amontonen en una misma línea. */
 
 @media (max-width: 380px) {
   .work-page__metadata-row {
