@@ -1,60 +1,78 @@
 
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import './WorkPage.css'
 import { useWorkDetail } from '../hooks/useWorkDetail'
 
 function WorkPage() {
+  // useParams obtiene el identificador de la obra desde la URL (/work/:id).
+  // useNavigate permite volver a la pantalla anterior sin fijar una ruta concreta.
   const { id } = useParams()
   const navigate = useNavigate()
+
+  // Controla si la descripción se muestra completa o limitada a dos líneas.
+  const [descripcionExpandida, setDescripcionExpandida] = useState(false)
+
+  // El hook se encarga de pedir los datos a la API y gestionar carga, errores
+  // y obras no encontradas. El componente solo necesita consumir ese resultado.
   const {
     data: obra,
     loading,
     error,
     notFound,
     retry,
-} = useWorkDetail(id)
+  } = useWorkDetail(id)
 
-if (loading) {
+  // Mientras llega la respuesta, mostramos un estado de carga.
+  // Evita mostrar temporalmente una pantalla de obra no encontrada.
+  if (loading) {
+    return (
+      <main className="work-page">
+        <p>Loading work...</p>
+      </main>
+    )
+  }
+
+  // Si la petición falla (por ejemplo, por falta de conexión o un error HTTP),
+  // mostramos el mensaje y permitimos volver a intentarlo.
+  if (error) {
+    return (
+      <main className="work-page">
+        <h1>Something went wrong</h1>
+        <p>{error.message}</p>
+
+        <button type="button" onClick={retry}>
+          Try again
+        </button>
+
+        <button type="button" onClick={() => navigate(-1)}>
+          Go back
+        </button>
+      </main>
+    )
+  }
+
+  // Si la API no devuelve una obra válida, mostramos un estado de no encontrada.
+  // También cubre el caso en que la URL no contiene un identificador válido.
+  if (notFound || !obra) {
+    return (
+      <main className="work-page">
+        <h1>Work not found</h1>
+        <p>We couldn't find this work.</p>
+
+        <button type="button" onClick={() => navigate(-1)}>
+          Go back
+        </button>
+      </main>
+    )
+  }
+
   return (
-    <main className="work-page">
-      <p>Loading work...</p>
-    </main>
-  )
-}
-
-if (error) {
-  return (
-    <main className="work-page">
-      <h1>Something went wrong</h1>
-      <p>{error.message}</p>
-
-      <button type="button" onClick={retry}>
-        Try again
-      </button>
-
-      <button type="button" onClick={() => navigate(-1)}>
-        Go back
-      </button>
-    </main>
-  )
-}
-
-if (notFound || !obra) {
-  return (
-    <main className="work-page">
-      <h1>Work not found</h1>
-      <p>We couldn't find this work.</p>
-
-      <button type="button" onClick={() => navigate(-1)}>
-        Go back
-      </button>
-    </main>
-  )
-}
-  return (
+    // data-work-id conserva el identificador en el HTML.
+    // Puede ser útil para depuración o para localizar esta pantalla en tests.
     <main className="work-page" data-work-id={id}>
-      {/* Botón para volver */}
+      {/* Botón para volver a la pantalla desde la que se abrió la obra. */}
       <button
         type="button"
         className="work-page__back"
@@ -64,56 +82,89 @@ if (notFound || !obra) {
         <ArrowLeft size={24} />
       </button>
 
-      {/* Información principal de la obra */}
-
-    <section className="work-page__header">
+      {/* Cabecera con los datos principales que devuelve la API. */}
+      <section className="work-page__header">
         <div className="work-page__main-info">
-            {obra.cover ? (
+          {/* Si existe una URL de portada, mostramos la imagen.
+              Si no existe, mantenemos un contenedor para no romper el diseño. */}
+          {obra.cover ? (
             <img
-                className="work-page__cover"
-                src={obra.cover}
-                alt={`Cover of ${obra.title}`}
+              className="work-page__cover"
+              src={obra.cover}
+              alt={`Cover of ${obra.title}`}
             />
-            ) : (
+          ) : (
             <div
-                className="work-page__cover"
-                role="img"
-                aria-label="Cover unavailable"
+              className="work-page__cover"
+              role="img"
+              aria-label="Cover unavailable"
             />
-            )}
+          )}
 
-            <div className="work-page__details">
+          <div className="work-page__details">
+            {/* ?? proporciona un texto alternativo cuando la API no tiene título. */}
             <h1 className="work-page__title">
-                {obra.title ?? 'Untitled work'}
+              {obra.title ?? 'Untitled work'}
             </h1>
 
-            <p className="work-page__creator">
-                {obra.author ?? obra.authors?.join(', ') ?? ''}
-            </p>
+            {/* El dato que identifica al creador depende del formato:
+                las películas muestran director y los demás formatos, autor.
+                Se comprueba antes si existe algún nombre para no pintar un párrafo vacío. */}
+            {(obra.author || obra.authors?.length || obra.director || obra.directors?.length) && (
+              <p className="work-page__creator">
+                {obra.format === "Película"
+                  ? (obra.directors?.join(", ") || obra.director)
+                  : (obra.authors?.join(", ") || obra.author)}
+              </p>
+            )}
 
+            {/* El año es opcional: solo añadimos el separador y el año si existe. */}
             <p className="work-page__metadata">
-                {obra.format ?? 'Unknown format'}
-                {obra.year ? ` · ${obra.year}` : ''}
+              {obra.format ?? 'Unknown format'}
+              {obra.year ? ` · ${obra.year}` : ''}
             </p>
-            </div>
+          </div>
         </div>
+
+        {/* La descripción solo aparece cuando la API proporciona contenido.
+            El botón permite alternar entre la vista resumida y la completa. */}
+        {obra.description && (
+          <button
+            type="button"
+            className={`work-page__description ${
+              descripcionExpandida ? "work-page__description--expanded" : ""
+            }`}
+            onClick={() => setDescripcionExpandida(!descripcionExpandida)}
+            aria-expanded={descripcionExpandida}
+          >
+            <span className="work-page__description-text">
+              {obra.description}
+            </span>
+          </button>
+        )}
 
         <div className="work-page__metadata-row">
+          {/* Mostramos como máximo tres géneros para evitar que ocupen
+              demasiado espacio en la cabecera. Si no hay géneros, no mostramos nada. */}
+          {obra.genres?.length > 0 && (
             <span className="work-page__genres">
-            {obra.genres?.join(' · ') ?? ''}
+              {obra.genres.slice(0, 3).join(" · ")}
             </span>
+          )}
 
-            <span className="work-page__rating-placeholder">
+          {/* Estos elementos son marcadores visuales: su funcionalidad
+              se implementará en tareas posteriores. */}
+          <span className="work-page__rating-placeholder">
             Your rating
-            </span>
+          </span>
 
-            <span className="work-page__fidelity">
+          <span className="work-page__fidelity">
             Fidelity: —
-            </span>
+          </span>
         </div>
-    </section>
+      </section>
 
-      {/* Selector de estado: se conectará en una tarea posterior */}
+      {/* Selector de estado todavía sin conectar con la biblioteca del usuario. */}
       <section className="work-page__status">
         <p>Set status to</p>
 
@@ -126,7 +177,8 @@ if (notFound || !obra) {
         </button>
       </section>
 
-      {/* Universo al que pertenece la obra */}
+      {/* Espacio reservado para mostrar el universo al que pertenece la obra.
+          De momento contiene datos de ejemplo, no información de la API. */}
       <section className="work-page__universe">
         <div className="work-page__universe-cover" />
 
@@ -136,7 +188,7 @@ if (notFound || !obra) {
         </div>
       </section>
 
-      {/* Espacio reservado para las reseñas */}
+      {/* Espacio reservado para las reseñas de la comunidad. */}
       <section className="work-page__section">
         <div className="work-page__section-heading">
           <h2>Reviews</h2>
@@ -148,7 +200,7 @@ if (notFound || !obra) {
         </div>
       </section>
 
-      {/* Espacio reservado para información adicional */}
+      {/* Espacio reservado para futuras pestañas de información adicional. */}
       <section className="work-page__section">
         <h2>More information</h2>
 
