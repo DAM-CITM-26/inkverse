@@ -9,6 +9,7 @@ import ComponentStatesPreview from './pages/ComponentStatesPreview'
 import LibraryPage from "./pages/LibraryPage";
 import MyUniversesPage from "./pages/MyUniversesPage"
 import DiscoverPage from "./pages/DiscoverPage"
+import WorkPage from './pages/WorkPage'
 
 import ErrorState from './components/molecules/ErrorState'
 import NotificationsPage from './pages/NotificationsPage'
@@ -30,7 +31,7 @@ function App() {
 
           {/* Pantallas de detalle */}
           <Route path="/universe/:slug" element={<UniversePage />} />
-          <Route path="/work/:id" element={<p>Work detail</p>} />
+          <Route path="/work/:id" element={<WorkPage />} />
 
           {/* Ruta temporal para visualizar los componentes */}
           <Route
