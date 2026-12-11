@@ -7,7 +7,7 @@ export function useLibraryState() {
     const [library, setLibrary] = useState(initialLibrary)
 
     /** Añade una obra o modifica su estado */
-    function cambiarEstadoObra(obraId, status) {
+    function changeWorkState(obraId, status) {
 
         if (!libraryStatuses.includes(status)) {
             return
@@ -15,15 +15,15 @@ export function useLibraryState() {
 
         setLibrary((prev) => {
 
-            const existe = prev.some(
-                (entrada) => entrada.obraId === obraId
+            const exists = prev.some(
+                (entry) => entry.obraId === obraId
             )
 
-            if (existe) {
-                return prev.map((entrada) =>
-                    entrada.obraId === obraId
-                        ? { ...entrada, status }
-                        : entrada
+            if (exists) {
+                return prev.map((entry) =>
+                    entry.obraId === obraId
+                        ? { ...entry, status }
+                        : entry
                 )
             }
 
@@ -32,29 +32,29 @@ export function useLibraryState() {
     }
 
     /** Elimina una obra de la biblioteca */
-    function eliminarObra(obraId) {
+    function deleteWork(obraId) {
 
         setLibrary((prev) =>
             prev.filter(
-                (entrada) => entrada.obraId !== obraId
+                (entry) => entry.obraId !== obraId
             )
         )
     }
 
     /** Consulta el estado de una obra */
-    function obtenerEstadoObra(obraId) {
+    function getWorkState(obraId) {
 
-        const entrada = library.find(
-            (entrada) => entrada.obraId === obraId
+        const entry = library.find(
+            (entry) => entry.obraId === obraId
         )
 
-        return entrada?.status ?? null
+        return entry?.status ?? null
     }
 
     return {
         library,
-        cambiarEstadoObra,
-        eliminarObra,
-        obtenerEstadoObra
+        changeWorkState,
+        deleteWork,
+        getWorkState
     }
 }
