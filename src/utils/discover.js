@@ -1,3 +1,4 @@
+
 import {
   prepararPropsUniverso,
   obtenerFormatos,
@@ -46,14 +47,15 @@ export function buscarUniversos(universos, obras, termino) {
  *   Open Library -> /work/ol-OL5735363W
  *   Wikidata     -> /work/wd-Q212965
  *   TVmaze       -> /work/tvmaze-82
- * La página de detalle podrá pedir la obra exacta con ese ID.
- * Devuelve null si la obra no trae ningún ID.
+ * Devuelve null si la obra no trae ningún ID externo compatible.
  */
 export function rutaObraExterna(obra) {
-  const ids = obra.externalIds ?? {}
+  const ids = obra?.externalIds ?? {}
+
   if (ids.openLibrary) return `/work/ol-${ids.openLibrary}`
   if (ids.wikidata) return `/work/wd-${ids.wikidata}`
   if (ids.tvmaze) return `/work/tvmaze-${ids.tvmaze}`
+
   return null
 }
 
@@ -66,6 +68,7 @@ export function prepararResultadosObras(obras) {
     .filter((obra) => obra?.title)
     .map((obra, indice) => {
       const idExterno = Object.values(obra.externalIds ?? {}).find(Boolean)
+
       return {
         key: `${obra.format}-${idExterno ?? 'sin-id'}-${indice}`,
         title: obra.title,
@@ -84,14 +87,13 @@ export function textoResultados(total) {
   return total === 1 ? '1 result' : `${total} results`
 }
 
-
 /* -------------------------------------------------------------
    Secciones de Discovery (datos de src/data/discover.json)
 ------------------------------------------------------------- */
 
 /**
- * IDs de Wikidata de todas las obras que Discovery pide a la API (las del
- * banner y las de Trending), para pedirlas de una vez con useWorks.
+ * IDs de Wikidata de todas las obras que Discovery pide a la API
+ * (las del banner y las de Trending), para pedirlas de una vez con useWorks.
  */
 export function obtenerIdsObrasDiscover(discover) {
   return [
@@ -104,10 +106,9 @@ export function obtenerIdsObrasDiscover(discover) {
 
 /**
  * Banner editorial: título, descripción y sus obras de la API, en el orden
- * del JSON. La fidelidad es un dato propio de la app: sale de la biblioteca
- * si la obra está en ella; si no, null (y WorkCard no la muestra).
+ * del JSON. Cada obra incluye su ruta de detalle para abrir WorkPage.
  */
-export function prepararBanner(banner, obrasApi, library) {
+export function prepararBanner(banner, obrasApi) {
   return {
     title: banner.title,
     description: banner.description,
@@ -116,8 +117,7 @@ export function prepararBanner(banner, obrasApi, library) {
       .filter(Boolean)
       .map((obra) => ({
         ...obra,
-        fidelity:
-          library.find((entrada) => entrada.obraId === obra.id)?.fidelity ?? null
+        to: rutaObraExterna(obra)
       }))
   }
 }
@@ -136,12 +136,17 @@ export function prepararTrending(trending, obrasApi) {
         return {
           id: `saga-${item.saga}`,
           type: 'sagaUniverse',
-          props: { idSaga: item.idSaga, autor: item.autor, saga: item.saga }
+          props: {
+            idSaga: item.idSaga,
+            autor: item.autor,
+            saga: item.saga
+          }
         }
       }
 
       const obra = obrasApi.find((o) => o.id === item.id)
       if (!obra) return null
+
       return {
         id: `work-${obra.id}`,
         type: 'work',
@@ -150,7 +155,7 @@ export function prepararTrending(trending, obrasApi) {
           format: TIPOS[obra.format] ?? obra.format,
           year: obra.year,
           cover: obra.cover ?? null,
-          to: `/work/${obra.id}`
+          to: rutaObraExterna(obra)
         }
       }
     })

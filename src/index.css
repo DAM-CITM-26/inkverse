@@ -1237,6 +1237,9 @@ main {
 
 .item-cover {
   position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
 .item-cover__thumbnail {

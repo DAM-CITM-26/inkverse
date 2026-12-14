@@ -1,17 +1,6 @@
 // La biblioteca (library.json) guarda solo los datos del usuario de cada
 // obra: su ID de Wikidata (obraId), estado, progreso y fidelidad.
 // Los datos de la obra (título, portada...) vienen de la API.
-import { buscarObraPorID } from "./obras"
-/**
- * Convierte las entradas de la biblioteca en las obras completas.
- * Las entradas cuya obra no existe se descartan.
- */
-export function obtenerObrasDeEntradas(entradas, obras) {
-  return entradas
-    .map((entrada) => buscarObraPorID(obras, entrada.obraId))
-    .filter((obra) => obra !== undefined)
-}
-
 /* Filtra la biblioteca según el estado (Want, In progress, Paused, Finished, Dropped, All) */
 export function filtrarBibliotecaPorEstado(library, status)
 {
@@ -42,7 +31,9 @@ export function combinarConBiblioteca(entradas, obras)
 {
     return entradas
         .map((entrada) => {
-            const obra = obras.find((o) => o.id === entrada.obraId);
+            // entrada.obra: copia guardada al añadirla (libros de Open Library
+            // y series de TVmaze, que useWorks no pide).
+            const obra = obras.find((o) => o.id === entrada.obraId) ?? entrada.obra;
             if (!obra) return null;
             return {
                 ...obra,

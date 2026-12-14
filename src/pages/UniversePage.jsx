@@ -54,11 +54,10 @@ function UniversePage() {
           }
         : { id }
 
-  // Estados de los controles.
+  // Estados de los controles de visualización.
   const [format, setFormat] = useState('all')
   const [route, setRoute] = useState('sequential')
   const [isRouteOpen, setIsRouteOpen] = useState(false)
-  const [showFidelity, setShowFidelity] = useState(true)
 
   // Obtener los datos de la saga mediante la API.
   const {
@@ -236,24 +235,6 @@ function UniversePage() {
               )}
             </div>
           </div>
-
-          {/* Toggle de Fidelity */}
-          <label className="universe-fidelity">
-            <span className="universe-fidelity__label">
-              Fidelity
-            </span>
-
-            <input
-              type="checkbox"
-              className="universe-fidelity__input"
-              checked={showFidelity}
-              onChange={(event) =>
-                setShowFidelity(event.target.checked)
-              }
-            />
-
-            <span className="universe-fidelity__switch" />
-          </label>
         </div>
 
         {/* Ruta secuencial */}
@@ -278,7 +259,6 @@ function UniversePage() {
                       key={work.id}
                       work={work}
                       index={workIndex}
-                      showFidelity={showFidelity}
                     />
                   ))}
                 </div>
@@ -303,7 +283,6 @@ function UniversePage() {
                       key={work.id}
                       work={work}
                       index={index}
-                      showFidelity={showFidelity}
                     />
                   ))}
                 </div>
@@ -329,7 +308,6 @@ function UniversePage() {
                       key={work.id}
                       work={work}
                       index={index}
-                      showFidelity={showFidelity}
                     />
                   ))}
                 </div>
@@ -357,7 +335,6 @@ function UniversePage() {
                   key={work.id}
                   work={work}
                   index={index}
-                  showFidelity={showFidelity}
                 />
               ))}
             </div>

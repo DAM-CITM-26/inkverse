@@ -7,7 +7,7 @@ export function useLibraryState() {
     const [library, setLibrary] = useState(initialLibrary)
 
     /** Añade una obra o modifica su estado */
-    function changeWorkState(obraId, status) {
+    function changeWorkState(obraId, status, obra) {
 
         if (!libraryStatuses.includes(status)) {
             return
@@ -27,7 +27,7 @@ export function useLibraryState() {
                 )
             }
 
-            return [...prev, { obraId, status }]
+            return [...prev, { obraId, status, obra: obra && { ...obra, id: obraId } }]
         })
     }
 

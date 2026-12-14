@@ -1,0 +1,39 @@
+
+.status-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.status-select__wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 2px 32px 2px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-select__icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--color-sobre-primario);
+  pointer-events: none;
+}

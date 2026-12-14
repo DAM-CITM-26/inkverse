@@ -1,14 +1,19 @@
+import { Link } from "react-router-dom";
+
 function ItemCover({
   cover,
   title,
   isFavorite = false,
   fidelity,
   showFidelity = false,
+  to,
 }) {
   const fidelityLabel = typeof fidelity === "number" ? `${fidelity}%` : "OG";
 
+  const Contenedor = to ? Link : "div";
+
   return (
-    <div className="item-cover">
+    <Contenedor className="item-cover" to={to}>
       {/* Portada, o el nombre si no hay imagen */}
       <div
         className="item-cover__thumbnail"
@@ -30,7 +35,7 @@ function ItemCover({
       {showFidelity && (
         <span className="item-cover__tag">{fidelityLabel}</span>
       )}
-    </div>
+    </Contenedor>
   );
 }
 

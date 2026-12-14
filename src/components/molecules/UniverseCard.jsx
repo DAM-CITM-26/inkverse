@@ -8,17 +8,13 @@ const DEGRADADO = 'linear-gradient(135deg, #52205F 0%, #27122F 100%)'
 // "1 work" / "11 works"
 const plural = (numero, palabra) => `${numero} ${palabra}${numero === 1 ? '' : 's'}`
 
-// Con "to" la tarjeta es un enlace (Link) a esa ruta; sin "to", un botón
-// que llama a onClick (como se usa en My universes).
-function UniverseCard({ title, worksCount, formatsCount, cover, onClick, to }) {
-  const Contenedor = to ? Link : 'button'
-  const propsContenedor = to ? { to } : { type: 'button', onClick }
-
+// La tarjeta es un enlace a la página del universo (prop "to").
+function UniverseCard({ title, worksCount, formatsCount, cover, to }) {
   return (
-    <Contenedor
+    <Link
       className="card"
       aria-label={`Open ${title} universe`}
-      {...propsContenedor}
+      to={to}
     >
       {/* La portada va encima del degradado: si la imagen no existe,
           se sigue viendo el degradado en lugar de un hueco vacío. */}
@@ -40,7 +36,7 @@ function UniverseCard({ title, worksCount, formatsCount, cover, onClick, to }) {
       </div>
 
       <ChevronRight className="card__chevron" size={16} />
-    </Contenedor>
+    </Link>
   )
 }
 

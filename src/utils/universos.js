@@ -104,7 +104,10 @@ export function prepararPropsUniverso(universo, obras) {
 export function prepararUniversosGuardados(universos, obras) {
   return obtenerUniversosFavoritos(universos).map((universo) => ({
     id: universo.id,
-    props: prepararPropsUniverso(universo, obras)
+    props: {
+      ...prepararPropsUniverso(universo, obras),
+      to: rutaUniverso(universo.slug)
+    }
   }))
 }
 

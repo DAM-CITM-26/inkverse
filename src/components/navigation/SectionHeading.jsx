@@ -1,6 +1,5 @@
 
 import StatusCard from '../molecules/StatusCard'
-import UniverseCard from '../molecules/UniverseCard'
 import ReviewCard from '../molecules/ReviewCard'
 import FeaturedUniverse from '../molecules/FeaturedUniverse'
 import WorkResultCard from '../molecules/WorkResultCard'
@@ -16,11 +15,6 @@ const REGISTRY = {
     listClass: 'home-section__list',
   },
 
-  universe: {
-    Component: UniverseCard,
-    listClass: 'universe-list',
-  },
-
   review: {
     Component: ReviewCard,
     listClass: 'reviews-list',
@@ -30,22 +24,19 @@ const REGISTRY = {
     Component: FeaturedUniverse,
     listClass: 'home-section__list',
   },
-  
-  featuredUniverse: {
-    Component: FeaturedUniverse,
-    listClass: 'home-section__list',
-  },
 
   work: {
     Component: WorkResultCard,
     listClass: 'universe-list',
   },
-    // FeaturedUniverse que pide sus datos a la API (props: autor y saga)
+
+  // FeaturedUniverse que pide sus datos a la API (props: autor y saga).
   sagaFeatured: {
     Component: SagaFeaturedUniverse,
     listClass: 'home-section__list',
   },
-    // UniverseCard que pide sus datos a la API (props: idSaga, autor y saga)
+
+  // UniverseCard que pide sus datos a la API (props: idSaga, autor y saga).
   sagaUniverse: {
     Component: SagaUniverseCard,
     listClass: 'universe-list',
@@ -59,9 +50,10 @@ export default function SectionHeading({
 }) {
 
   // Solo en desarrollo: muestra en consola las props que recibe cada tarjeta.
-  // Verás dos tablas: primero los datos locales y luego los de la API.
+  // Dos tablas: primero los datos locales y luego los de la API.
   useEffect(() => {
     if (!import.meta.env.DEV || data.length === 0) return
+
     console.groupCollapsed(`🧩 ${title}: props de los componentes`)
     console.table(data.map(({ id, type, props }) => ({ id, type, ...props })))
     console.groupEnd()

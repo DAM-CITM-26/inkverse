@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import WorkCard from './WorkCard'
 
 // Banner editorial de Discovery (Figma: Hero collection).
@@ -20,14 +19,7 @@ function EditorialBanner({ title, description, works = [], loading = false }) {
         ))}
 
         {works.map((work, index) => (
-          <Link
-            key={work.id}
-            to={`/work/${work.id}`}
-            className="editorial-banner__work"
-            aria-label={`Open ${work.title}`}
-          >
-            <WorkCard work={work} index={index} />
-          </Link>
+          <WorkCard key={work.id} work={work} index={index} />
         ))}
       </div>
 

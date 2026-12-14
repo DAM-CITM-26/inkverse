@@ -106,14 +106,6 @@
   font-size: 0.75rem;
 }
 
-.work-page__fidelity {
-  padding: 4px 8px;
-  border: 1px solid var(--color-acento);
-  border-radius: 999px;
-  color: var(--color-acento);
-  font-size: 0.75rem;
-}
-
 /* Estado de la obra */
 
 .work-page__status {
@@ -123,17 +115,6 @@
   gap: var(--espacio-2);
   padding: var(--espacio-2);
   font-size: 0.75rem;
-}
-
-.work-page__status-button {
-  padding: 4px 12px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 /* Universo */
@@ -295,9 +276,5 @@
 @media (max-width: 380px) {
   .work-page__metadata-row {
     justify-content: flex-start;
-  }
-
-  .work-page__fidelity {
-    margin-left: auto;
   }
 }

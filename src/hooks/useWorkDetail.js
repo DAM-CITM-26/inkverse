@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { obtenerObraPorIdExterno, esCancelacion } from "../data/api.js";
 
+// Formatos de URL admitidos: wd-Q..., ol-OL...W y tvmaze-123.
+const ID_VALIDO = /^(wd-Q\d+|ol-OL\d+W|tvmaze-\d+)$/;
+
 export function useWorkDetail(id) {
+  const valido = ID_VALIDO.test(id ?? "");
   // Contador que permite repetir la petición cuando el usuario pulsa "Try again".
   const [intento, setIntento] = useState(0);
 
@@ -21,7 +25,7 @@ export function useWorkDetail(id) {
   useEffect(() => {
     // Si no hay identificador, no realizamos ninguna petición.
     // El estado correspondiente se gestiona en el return.
-    if (!id) return;
+    if (!valido) return;
 
     // Permite cancelar la petición si cambia el ID o se desmonta el componente.
     const control = new AbortController();
@@ -63,7 +67,7 @@ export function useWorkDetail(id) {
     // Se ejecuta al cambiar el ID o al desmontar el componente.
     // Cancela la petición anterior para evitar trabajo innecesario.
     return () => control.abort();
-  }, [id, clave]);
+  }, [id, valido, clave]);
 
   // Incrementar el contador genera una nueva clave y provoca otra petición.
   // useCallback mantiene estable la función entre renders.
@@ -71,8 +75,8 @@ export function useWorkDetail(id) {
     setIntento((actual) => actual + 1);
   }, []);
 
-  // Sin ID no podemos consultar ninguna obra: se considera no encontrada.
-  if (!id) {
+  // Sin un ID válido no hay nada que consultar: no encontrada.
+  if (!valido) {
     return {
       data: null,
       loading: false,
