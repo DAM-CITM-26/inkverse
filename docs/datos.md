@@ -18,12 +18,13 @@ Los conjuntos que alimentan directamente los componentes pueden utilizar una est
 ```text
 UNIVERSOS ──(obras / universoId)── OBRAS
                                       ├──(obraId)── CONTINUAR
-                                      ├──(obraId)── RESENAS
-                                      └──(obraId)── LIBRARY
+                                      └──(obraId)── RESENAS
+
+OBRAS EXTERNAS ──(obraId)── LIBRARY
 ```
 
 - Un universo tiene varias obras. La relación está en los dos sentidos: `UNIVERSOS.obras` lista los `id` de sus obras y cada obra guarda su `universoId`. Los dos tienen que coincidir.
-- `CONTINUAR.obraId`, `RESENAS.obraId` y `LIBRARY.obraId` apuntan a `OBRAS.id`.
+- `CONTINUAR.obraId` y `RESENAS.obraId` apuntan a `OBRAS.id`.
 - `id` identifica cada elemento dentro de su conjunto de datos.
 - `type` indica qué componente debe renderizarse.
 - `props` agrupa las propiedades que recibe ese componente.
@@ -184,7 +185,10 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
  
 | Propiedad | Tipo | Ejemplo | Qué es |
 |-----------|------|---------|--------|
-| `obraId` | número | `2` | Obra a la que se refiere la entrada (`OBRAS.id`). No se repite en el fichero |
+| `obraId` | texto | `"Q102448"` | Identificador externo único en la biblioteca |
+| `progress` | número | `30` | Progreso inicializado a 0 al añadir una obra |
+| `fidelity` | número o null | `71` | Fidelidad de la obra si está disponible |
+| `obra` | objeto opcional | | Copia en memoria con `id` igual a `obraId` |
 | `status` | texto | `"In progress"` | Estado de la obra en la biblioteca. Uno de: `"Want"`, `"In progress"`, `"Finished"`, `"Paused"`, `"Dropped"` |
  
 **Valores de `status`**
@@ -203,21 +207,25 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
  
 ```json
 {
-  "obraId": 2,
-  "status": "Finished"
+  "obraId": "Q102448",
+  "status": "In progress",
+  "progress": 30,
+  "fidelity": 71
 }
 ```
  
 **Cómo se interpreta**
  
-- Una obra que no aparece en `library.json` no está en la biblioteca. No se guarda una entrada con `status` vacío ni `null`.
+- `library.json` inicializa el estado de `LibraryProvider`. Los cambios se mantienen al navegar y se pierden al recargar la aplicación.
+- Para Wikidata, `WorkPage` transforma `wd-Q102448` en `Q102448`. Open Library y TVmaze conservan sus prefijos, por ejemplo `ol-OL123W` y `tvmaze-123`. Los números de `obras.json` pertenecen al catálogo local.
+- El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Para un ID existente solo se actualiza el estado.
+- `combinarConBiblioteca` busca la obra entre los resultados de Wikidata y, si falta, utiliza la copia guardada. Así se muestran también los libros de Open Library y las series de TVmaze.
 - Un estado sin ninguna entrada (por ejemplo, ninguna obra en `Dropped`) es válido. El filtro devuelve una lista vacía y el contador, `0`.
 - Los valores de `status` se escriben igual en los datos, en `StatusTabs` y en las funciones de `src/utils/`. Si no coinciden, el filtro no encuentra nada y no da error.
 
 **Funciones de `src/utils/` que la usan**
  
 - `filtrarBibliotecaPorEstado(library, status)`: devuelve las entradas con ese estado, o todas con `"All"`.
-- `contarObrasPorEstado(library, status)`: devuelve cuántas entradas hay con ese estado, o el total con `"All"`.
+- `contarObraPorEstado(library, status)`: devuelve cuántas entradas hay con ese estado, o el total con `"All"`.
  
-**Lo usan:** `StatusTabs` (filtro y contadores), `StatusChip` (estado de cada obra) y la página de la biblioteca, que guarda el estado del filtro.
- 
+**Lo usan** `WorkPage` para guardar y consultar el estado, `LibraryPage` para filtrar y mostrar las obras y `ProfilePage` para la actividad reciente.
