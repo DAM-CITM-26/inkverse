@@ -1,28 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
-import { esEntradaBibliotecaValida, libraryId, LIBRARY_STORAGE_KEY } from '../utils/library'
 
+const CLAVE = 'inkverse:library'
+
+// library.json solo se usa la primera vez, o si lo guardado no se puede leer.
 function leerBiblioteca() {
     try {
-        const datos = localStorage.getItem(LIBRARY_STORAGE_KEY)
-        if (datos === null) return initialLibrary
-
-        const biblioteca = JSON.parse(datos)
-        if (!Array.isArray(biblioteca)) return initialLibrary
-        // Si el usuario eliminó todas las obras, respetamos su biblioteca vacía.
-        if (biblioteca.length === 0) return []
-
-        const validas = biblioteca.filter(
-            (entrada) => esEntradaBibliotecaValida(entrada, libraryStatuses)
-        )
-        if (validas.length === 0) return initialLibrary
-
-        return validas.filter((entrada, index) =>
-            validas.findIndex((item) => item.obraId === entrada.obraId) === index
-        )
+        const guardada = JSON.parse(localStorage.getItem(CLAVE))
+        return Array.isArray(guardada) ? guardada : initialLibrary
     } catch {
-        // El navegador puede bloquear el acceso o el JSON estar dañado.
         return initialLibrary
     }
 }
@@ -30,30 +17,19 @@ function leerBiblioteca() {
 export function useLibraryState() {
 
     const [library, setLibrary] = useState(leerBiblioteca)
-    const ultimoJSON = useRef(null)
 
     useEffect(() => {
         try {
-            const datos = JSON.stringify(library)
-
-            // El montaje solo establece la referencia, incluso en StrictMode.
-            if (ultimoJSON.current === null) {
-                ultimoJSON.current = datos
-                return
-            }
-            if (datos === ultimoJSON.current) return
-
-            localStorage.setItem(LIBRARY_STORAGE_KEY, datos)
-            ultimoJSON.current = datos
-        } catch (error) {
-            console.warn('No se pudo guardar la biblioteca en localStorage.', error)
+            localStorage.setItem(CLAVE, JSON.stringify(library))
+        } catch {
+            // Sin almacenamiento (bloqueado o lleno): solo queda en memoria.
         }
     }, [library])
 
     /** Añade una obra o modifica su estado */
-    function changeWorkState(obraId, status = 'Want', obra) {
+    function changeWorkState(obraId, status, obra) {
 
-        if (typeof obraId !== 'string' || !libraryId.test(obraId) || !libraryStatuses.includes(status)) {
+        if (!libraryStatuses.includes(status)) {
             return
         }
 
@@ -71,18 +47,7 @@ export function useLibraryState() {
                 )
             }
 
-            // Las obras nuevas necesitan una copia para mostrarse sin depender de useWorks.
-            if (!obra) return prev
-
-            const entry = {
-                obraId,
-                status,
-                progress: 0,
-                fidelity: obra.fidelity ?? null,
-                obra: { ...obra, id: obraId }
-            }
-
-            return [...prev, entry]
+            return [...prev, { obraId, status, obra: obra && { ...obra, id: obraId } }]
         })
     }
 

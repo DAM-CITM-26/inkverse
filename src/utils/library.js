@@ -1,30 +1,6 @@
-export const LIBRARY_STORAGE_KEY = 'inkverse_library'
-
-// WorkPage elimina el prefijo wd- y conserva los de Open Library y TVmaze.
-export const libraryId = /^(Q\d+|ol-OL\d+W|tvmaze-\d+)$/
-
-export function esEntradaBibliotecaValida(entrada, estadosPermitidos) {
-    if (!entrada || typeof entrada !== 'object') return false
-
-    const { obraId, status, progress, fidelity, obra } = entrada
-    if (typeof obraId !== 'string' || !libraryId.test(obraId)) return false
-    if (!estadosPermitidos.includes(status)) return false
-    if (!Number.isFinite(progress)) return false
-    if (fidelity !== null && !Number.isFinite(fidelity)) return false
-
-    // Solo Wikidata permite recuperar la obra sin una copia guardada.
-    if (obra === undefined) return obraId.startsWith('Q')
-    if (obra?.id !== obraId || typeof obra.title !== 'string' || !obra.title.trim()) return false
-
-    if (obraId.startsWith('ol-')) {
-        return obra.externalIds?.openLibrary === obraId.slice(3)
-    }
-    if (obraId.startsWith('tvmaze-')) {
-        return obra.externalIds?.tvmaze === Number(obraId.slice(7))
-    }
-    return true
-}
-
+// La biblioteca (library.json) guarda solo los datos del usuario de cada
+// obra: su ID de Wikidata (obraId), estado, progreso y fidelidad.
+// Los datos de la obra (título, portada...) vienen de la API.
 /* Filtra la biblioteca según el estado (Want, In progress, Paused, Finished, Dropped, All) */
 export function filtrarBibliotecaPorEstado(library, status)
 {
