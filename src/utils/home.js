@@ -1,4 +1,5 @@
 import { obtenerObrasEnCurso } from './obras'
+import { rutaObraExterna } from './discover'
 
 // Formato de la API -> texto que muestra la tarjeta.
 const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
@@ -14,7 +15,8 @@ export function prepararObrasEnCurso(obras) {
       title: obra.title,
       type: TIPOS[obra.format] ?? 'Book',
       progress: obra.progress,
-      cover: obra.cover ?? null
+      cover: obra.cover ?? null,
+      to: rutaObraExterna(obra)
     }
   }))
 }

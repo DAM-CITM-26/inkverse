@@ -1,10 +1,12 @@
 import { useState } from "react";
-import obras from "../data/obras.json";
-import library from "../data/library.json";
+import { useLibrary } from "../hooks/useLibrary";
+import { useWorks } from "../hooks/useWorks";
+import Loading from "../components/molecules/Loading";
+import ErrorState from "../components/molecules/ErrorState";
 import {
   filtrarBibliotecaPorEstado,
   contarObraPorEstado,
-  obtenerObrasDeEntradas,
+  combinarConBiblioteca,
   filtrarPorFidelidad,
 } from "../utils/library";
 import StatusTabs from "../components/molecules/StatusTabs";
@@ -15,8 +17,11 @@ function LibraryPage() {
   const [status, setStatus] = useState("All");
   const [soloFieles, setSoloFieles] = useState(false);
 
+  const { library } = useLibrary();
+  // Se piden todas de una vez: cambiar de pestaña no repite la petición.
+  const { data, loading, error, retry } = useWorks(library.map((e) => e.obraId));
   const entradas = filtrarBibliotecaPorEstado(library, status);
-  const obrasDelEstado = obtenerObrasDeEntradas(entradas, obras);
+  const obrasDelEstado = combinarConBiblioteca(entradas, data);
   const total = contarObraPorEstado(library, status);
    const obrasVisibles = soloFieles
     ? filtrarPorFidelidad(obrasDelEstado)
@@ -28,7 +33,17 @@ function LibraryPage() {
       <p className="library-page__count">{total} works</p>
       <FidelityToggle valor={soloFieles} onCambio={setSoloFieles} />
       <StatusTabs valor={status} onCambio={setStatus} />
-      <WorksGrid obras={obrasVisibles} />
+      {loading && <Loading message="Loading your library..." />}
+      {error && (
+        <ErrorState
+          title="Couldn't load your library"
+          message="Check your connection and try again."
+          onRetry={retry}
+        />
+      )}
+      {((!loading && !error) || obrasVisibles.length > 0) && (
+        <WorksGrid obras={obrasVisibles} />
+      )}
     </div>
   );
 }

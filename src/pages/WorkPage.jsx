@@ -4,12 +4,17 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import './WorkPage.css'
 import { useWorkDetail } from '../hooks/useWorkDetail'
+import { useLibrary } from '../hooks/useLibrary'
+import StatusSelect from '../components/molecules/StatusSelect'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
   // useNavigate permite volver a la pantalla anterior sin fijar una ruta concreta.
   const { id } = useParams()
   const navigate = useNavigate()
+  const { getWorkState, changeWorkState } = useLibrary()
+  // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
+  const obraId = id.replace(/^wd-/, '')
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
@@ -161,17 +166,12 @@ function WorkPage() {
         </div>
       </section>
 
-      {/* Selector de estado todavía sin conectar con la biblioteca del usuario. */}
+      {/* Estado de la obra en la biblioteca del usuario. */}
       <section className="work-page__status">
-        <p>Set status to</p>
-
-        <button
-          type="button"
-          className="work-page__status-button"
-          disabled
-        >
-          Want
-        </button>
+        <StatusSelect
+          value={getWorkState(obraId)}
+          onChange={(status) => changeWorkState(obraId, status, obra)}
+        />
       </section>
 
       {/* Espacio reservado para mostrar el universo al que pertenece la obra.

@@ -1,3 +1,4 @@
+import { rutaObraExterna } from "../../utils/discover";
 import ItemCover from "../molecules/ItemCover";
 
 function RecentSection({obras}){
@@ -13,7 +14,8 @@ function RecentSection({obras}){
             <li key={obra.id}>
               <ItemCover
                 cover={obra.cover}
-                title={obra.titulo}
+                title={obra.title}
+                to={rutaObraExterna(obra)}
                 fidelity={obra.fidelity}
                 showFidelity
               />

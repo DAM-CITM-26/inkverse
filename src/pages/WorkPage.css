@@ -117,17 +117,6 @@
   font-size: 0.75rem;
 }
 
-.work-page__status-button {
-  padding: 4px 12px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
 /* Universo */
 
 .work-page__universe {

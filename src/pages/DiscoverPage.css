@@ -225,14 +225,7 @@
   gap: var(--espacio-2);
 }
 
-.editorial-banner__work {
-  display: block;
-
-  color: inherit;
-  text-decoration: none;
-}
-
-.editorial-banner__work:focus-visible {
+.editorial-banner .universe-work-card:focus-visible {
   outline: 2px solid var(--purple-950);
   outline-offset: 2px;
   border-radius: var(--radio);

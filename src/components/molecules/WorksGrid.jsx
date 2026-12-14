@@ -1,3 +1,4 @@
+import { rutaObraExterna } from "../../utils/discover";
 import ItemCover from "./ItemCover";
 
 function WorksGrid({ obras }) {
@@ -11,7 +12,8 @@ function WorksGrid({ obras }) {
         <li key={obra.id}>
           <ItemCover
             cover={obra.cover}
-            title={obra.titulo}
+            title={obra.title}
+            to={rutaObraExterna(obra)}
             fidelity={obra.fidelity}
             showFidelity
           />

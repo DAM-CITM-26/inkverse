@@ -1,5 +1,7 @@
 import profile from "../data/profile.json";
-import library from "../data/library.json";
+import { useLibrary } from "../hooks/useLibrary";
+import Loading from "../components/molecules/Loading";
+import ErrorState from "../components/molecules/ErrorState";
 import resenas from "../data/resenas.json";
 import { obtenerEntradasRecientes, combinarConBiblioteca } from "../utils/library";
 import { useWorks } from "../hooks/useWorks";
@@ -11,9 +13,10 @@ import FeaturedReviewSection from "../components/navigation/FeaturedReviewSectio
 import ProfileActions from "../components/molecules/ProfileActions";
 
 function ProfilePage() {
+const { library } = useLibrary();
 // Actividad reciente: entradas de la biblioteca + sus obras desde la API.
 const entradasRecientes = obtenerEntradasRecientes(library);
-const { data: obrasRecientes } = useWorks(entradasRecientes.map((entrada) => entrada.obraId));
+const { data: obrasRecientes, loading, error, retry } = useWorks(entradasRecientes.map((entrada) => entrada.obraId));
 const recientes = combinarConBiblioteca(entradasRecientes, obrasRecientes);
 const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
@@ -26,7 +29,15 @@ const destacada = obtenerResenaDestacada(resenas, profile.username);
       followers={profile.followers}
     />
     <FavouritesSection ids={profile.favoriteUniverses ?? []} />
-    <RecentSection obras={recientes} />
+    {loading && <Loading message="Loading recent activity..." />}
+    {error && (
+      <ErrorState
+        title="Couldn't load your recent activity"
+        message="Check your connection and try again."
+        onRetry={retry}
+      />
+    )}
+    {((!loading && !error) || recientes.length > 0) && <RecentSection obras={recientes} />}
     <FeaturedReviewSection resena={destacada} />
     </main>
   );

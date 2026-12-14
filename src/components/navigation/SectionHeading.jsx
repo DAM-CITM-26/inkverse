@@ -1,6 +1,5 @@
 
 import StatusCard from '../molecules/StatusCard'
-import UniverseCard from '../molecules/UniverseCard'
 import ReviewCard from '../molecules/ReviewCard'
 import FeaturedUniverse from '../molecules/FeaturedUniverse'
 import WorkResultCard from '../molecules/WorkResultCard'
@@ -14,11 +13,6 @@ const REGISTRY = {
   continueReading: {
     Component: StatusCard,
     listClass: 'home-section__list',
-  },
-
-  universe: {
-    Component: UniverseCard,
-    listClass: 'universe-list',
   },
 
   review: {

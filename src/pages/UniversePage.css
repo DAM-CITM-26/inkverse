@@ -370,6 +370,7 @@
 
 .universe-work-card {
   position: relative;
+  text-decoration: none;
 
   display: flex;
   flex-direction: column;
