@@ -2,14 +2,17 @@ import { useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
 
+// WorkPage elimina el prefijo wd- y conserva los de Open Library y TVmaze.
+const libraryId = /^(Q\d+|ol-OL\d+W|tvmaze-\d+)$/
+
 export function useLibraryState() {
 
     const [library, setLibrary] = useState(initialLibrary)
 
     /** Añade una obra o modifica su estado */
-    function changeWorkState(obraId, status, obra) {
+    function changeWorkState(obraId, status = 'Want', obra) {
 
-        if (!libraryStatuses.includes(status)) {
+        if (typeof obraId !== 'string' || !libraryId.test(obraId) || !libraryStatuses.includes(status)) {
             return
         }
 
@@ -27,7 +30,18 @@ export function useLibraryState() {
                 )
             }
 
-            return [...prev, { obraId, status, obra: obra && { ...obra, id: obraId } }]
+            // Las obras nuevas necesitan una copia para mostrarse sin depender de useWorks.
+            if (!obra) return prev
+
+            const entry = {
+                obraId,
+                status,
+                progress: 0,
+                fidelity: obra.fidelity ?? null,
+                obra: { ...obra, id: obraId }
+            }
+
+            return [...prev, entry]
         })
     }
 
