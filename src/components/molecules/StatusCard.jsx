@@ -1,13 +1,13 @@
 
 import { ChevronRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
-function StatusCard({ title, type, progress, cover, onClick }) {
+function StatusCard({ title, type, progress, cover, to }) {
   return (
-    <button
+    <Link
       className="card"
-      type="button"
-      onClick={onClick}
-      aria-label={`Open ${title} universe`}
+      to={to}
+      aria-label={`Open ${title}`}
     >
       <div
         className="card__thumbnail"
@@ -27,7 +27,7 @@ function StatusCard({ title, type, progress, cover, onClick }) {
       </div>
 
       <ChevronRight className="card__chevron" size={16} />
-    </button>
+    </Link>
   )
 }
 
