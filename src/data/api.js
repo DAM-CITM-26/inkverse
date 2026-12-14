@@ -215,6 +215,7 @@ export async function obtenerDetalleObra(obra, opciones = {}) {
  * Devuelve una obra adaptada a la estructura común de Inkverse
  * o null si la API no encuentra resultados.
  */
+
 export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
   // La URL debe contener un identificador de texto con un prefijo conocido.
   // Sin él no podemos saber qué API debe utilizarse.
@@ -222,10 +223,8 @@ export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
     throw new ErrorApi("El identificador de la obra no es válido");
   }
 
-  let obra;
-
-  // "wd-" identifica las obras que se recuperan desde Wikidata.
-  // Quitamos el prefijo para validar y utilizar el ID original (Q...).
+  // "wd-" identifica las obras de Wikidata.
+  // El adaptador recupera su formato real, sin asumir que todas son películas.
   if (idExterno.startsWith("wd-")) {
     const id = idExterno.slice(3);
 
@@ -233,52 +232,45 @@ export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
       throw new ErrorApi("El identificador de Wikidata no es válido");
     }
 
-    // El formato permite que pedirPorId seleccione la consulta SPARQL
-    // correspondiente a las películas.
-    obra = {
-      format: "Película",
-      externalIds: { wikidata: id },
-    };
+    return obtenerObra(id, opciones);
+  }
 
   // "ol-" identifica los libros de Open Library.
-  } else if (idExterno.startsWith("ol-")) {
+  if (idExterno.startsWith("ol-")) {
     const id = idExterno.slice(3);
 
     if (!ID_OPEN_LIBRARY.test(id)) {
       throw new ErrorApi("El identificador de Open Library no es válido");
     }
 
-    // Se conserva el ID sin prefijo y se indica el formato Libro
-    // para que pedirPorId utilice la consulta de Open Library.
-    obra = {
+    const obra = {
       format: "Libro",
       externalIds: { openLibrary: id },
     };
 
+    return pedirPorId(obra, opciones);
+  }
+
   // "tvmaze-" identifica las series de TVmaze.
-  } else if (idExterno.startsWith("tvmaze-")) {
+  if (idExterno.startsWith("tvmaze-")) {
     const id = idExterno.slice(7);
 
-    // TVmaze utiliza IDs numéricos, por eso comprobamos que solo
-    // contengan dígitos antes de convertirlos a Number.
+    // TVmaze utiliza IDs numéricos.
     if (!/^\d+$/.test(id)) {
       throw new ErrorApi("El identificador de TVmaze no es válido");
     }
 
-    // TVmaze recibe el ID como número, no como texto.
-    obra = {
+    const obra = {
       format: "Serie",
       externalIds: { tvmaze: Number(id) },
     };
-  } else {
-    // Si el prefijo no pertenece a ninguna fuente compatible,
-    // evitamos realizar una petición que no sabríamos interpretar.
-    throw new ErrorApi("La fuente de datos de la obra no es compatible");
+
+    return pedirPorId(obra, opciones);
   }
 
-  // Reutilizamos pedirPorId para centralizar las peticiones y los adaptadores.
-  // También pasamos signal para permitir cancelar la petición desde el hook.
-  return pedirPorId(obra, opciones);
+  // Si el prefijo no pertenece a ninguna fuente compatible,
+  // evitamos realizar una petición que no sabríamos interpretar.
+  throw new ErrorApi("La fuente de datos de la obra no es compatible");
 }
 
 // Sin ID externo: se busca con la ayuda del autor.

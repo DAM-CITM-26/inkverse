@@ -30,22 +30,19 @@ const REGISTRY = {
     Component: FeaturedUniverse,
     listClass: 'home-section__list',
   },
-  
-  featuredUniverse: {
-    Component: FeaturedUniverse,
-    listClass: 'home-section__list',
-  },
 
   work: {
     Component: WorkResultCard,
     listClass: 'universe-list',
   },
-    // FeaturedUniverse que pide sus datos a la API (props: autor y saga)
+
+  // FeaturedUniverse que pide sus datos a la API (props: autor y saga).
   sagaFeatured: {
     Component: SagaFeaturedUniverse,
     listClass: 'home-section__list',
   },
-    // UniverseCard que pide sus datos a la API (props: idSaga, autor y saga)
+
+  // UniverseCard que pide sus datos a la API (props: idSaga, autor y saga).
   sagaUniverse: {
     Component: SagaUniverseCard,
     listClass: 'universe-list',
@@ -59,9 +56,10 @@ export default function SectionHeading({
 }) {
 
   // Solo en desarrollo: muestra en consola las props que recibe cada tarjeta.
-  // Verás dos tablas: primero los datos locales y luego los de la API.
+  // Dos tablas: primero los datos locales y luego los de la API.
   useEffect(() => {
     if (!import.meta.env.DEV || data.length === 0) return
+
     console.groupCollapsed(`🧩 ${title}: props de los componentes`)
     console.table(data.map(({ id, type, props }) => ({ id, type, ...props })))
     console.groupEnd()
