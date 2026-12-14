@@ -216,7 +216,10 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
  
 **Cómo se interpreta**
  
-- `library.json` inicializa el estado de `LibraryProvider`. Los cambios se mantienen al navegar y se pierden al recargar la aplicación.
+- Al iniciar `LibraryProvider`, `useLibraryState` lee la clave `inkverse_library` de `localStorage`. El valor esperado es un array en formato JSON. Un array vacío (`[]`) conserva la biblioteca vacía.
+- Si la clave no existe, la lectura falla, el JSON es inválido, el valor no es un array o un array no vacío no contiene entradas válidas, se utiliza `library.json`.
+- Se conserva la primera entrada válida de cada `obraId`, en orden. Open Library y TVmaze requieren una copia de la obra con título e identificador externo. Para Wikidata la copia es opcional.
+- Los cambios se mantienen al navegar. Al recargar se vuelve a leer la biblioteca, ya que la aplicación todavía no escribe en `localStorage`.
 - Para Wikidata, `WorkPage` transforma `wd-Q102448` en `Q102448`. Open Library y TVmaze conservan sus prefijos, por ejemplo `ol-OL123W` y `tvmaze-123`. Los números de `obras.json` pertenecen al catálogo local.
 - El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Para un ID existente solo se actualiza el estado.
 - `combinarConBiblioteca` busca la obra entre los resultados de Wikidata y, si falta, utiliza la copia guardada. Así se muestran también los libros de Open Library y las series de TVmaze.

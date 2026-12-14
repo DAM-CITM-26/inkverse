@@ -1,13 +1,35 @@
 import { useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
+import { esEntradaBibliotecaValida, libraryId, LIBRARY_STORAGE_KEY } from '../utils/library'
 
-// WorkPage elimina el prefijo wd- y conserva los de Open Library y TVmaze.
-const libraryId = /^(Q\d+|ol-OL\d+W|tvmaze-\d+)$/
+function leerBiblioteca() {
+    try {
+        const datos = localStorage.getItem(LIBRARY_STORAGE_KEY)
+        if (datos === null) return initialLibrary
+
+        const biblioteca = JSON.parse(datos)
+        if (!Array.isArray(biblioteca)) return initialLibrary
+        // Si el usuario eliminó todas las obras, respetamos su biblioteca vacía.
+        if (biblioteca.length === 0) return []
+
+        const validas = biblioteca.filter(
+            (entrada) => esEntradaBibliotecaValida(entrada, libraryStatuses)
+        )
+        if (validas.length === 0) return initialLibrary
+
+        return validas.filter((entrada, index) =>
+            validas.findIndex((item) => item.obraId === entrada.obraId) === index
+        )
+    } catch {
+        // El navegador puede bloquear el acceso o el JSON estar dañado.
+        return initialLibrary
+    }
+}
 
 export function useLibraryState() {
 
-    const [library, setLibrary] = useState(initialLibrary)
+    const [library, setLibrary] = useState(leerBiblioteca)
 
     /** Añade una obra o modifica su estado */
     function changeWorkState(obraId, status = 'Want', obra) {
