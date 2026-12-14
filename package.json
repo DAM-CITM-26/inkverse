@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node src/utils/adaptadores.prueba.js && node src/data/api.prueba.js"
+    "test": "node src/utils/adaptadores.prueba.js && node src/data/api.prueba.js && vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "lucide-react": "^1.74.0",
