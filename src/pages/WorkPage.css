@@ -106,14 +106,6 @@
   font-size: 0.75rem;
 }
 
-.work-page__fidelity {
-  padding: 4px 8px;
-  border: 1px solid var(--color-acento);
-  border-radius: 999px;
-  color: var(--color-acento);
-  font-size: 0.75rem;
-}
-
 /* Estado de la obra */
 
 .work-page__status {
@@ -295,9 +287,5 @@
 @media (max-width: 380px) {
   .work-page__metadata-row {
     justify-content: flex-start;
-  }
-
-  .work-page__fidelity {
-    margin-left: auto;
   }
 }

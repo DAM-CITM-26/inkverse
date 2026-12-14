@@ -96,7 +96,7 @@
 }
 
 /* =============================================================
-   OPTIONS: ROUTE + FIDELITY
+   OPTIONS: ROUTE
 ============================================================= */
 
 .universe-options {
@@ -109,8 +109,7 @@
   margin: 4px 0;
 }
 
-.universe-route,
-.universe-fidelity {
+.universe-route {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -121,8 +120,7 @@
   min-width: 0;
 }
 
-.universe-route__label,
-.universe-fidelity__label {
+.universe-route__label {
   color: var(--color-texto-suave);
   font-size: 13px;
   font-weight: 500;
@@ -235,66 +233,6 @@
 .universe-route__option.is-selected {
   outline: 2px solid var(--color-texto);
   outline-offset: -2px;
-}
-
-/* Fidelity switch */
-
-.universe-fidelity {
-  flex-shrink: 0;
-  justify-content: flex-end;
-  cursor: pointer;
-}
-
-.universe-fidelity__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.universe-fidelity__switch {
-  position: relative;
-
-  display: inline-block;
-  width: 40px;
-  height: 22px;
-
-  background: #55505B;
-  border-radius: 20px;
-
-  transition: background 0.2s ease;
-}
-
-.universe-fidelity__switch::after {
-  content: '';
-
-  position: absolute;
-  top: 3px;
-  left: 3px;
-
-  width: 16px;
-  height: 16px;
-
-  background: var(--color-texto);
-  border-radius: 50%;
-
-  transition: transform 0.2s ease;
-}
-
-.universe-fidelity__input:checked
-  + .universe-fidelity__switch {
-  background: var(--color-acento);
-}
-
-.universe-fidelity__input:checked
-  + .universe-fidelity__switch::after {
-  transform: translateX(18px);
-}
-
-.universe-fidelity__input:focus-visible
-  + .universe-fidelity__switch {
-  outline: 2px solid var(--color-texto);
-  outline-offset: 3px;
 }
 
 /* =============================================================
@@ -465,26 +403,6 @@
   font-weight: 600;
 }
 
-/* Fidelidad */
-
-.universe-work-card__fidelity {
-  position: relative;
-  z-index: 1;
-
-  display: inline-flex;
-  align-items: center;
-
-  padding: 2px 6px;
-
-  border: 1px solid var(--color-acento);
-  border-radius: 4px;
-
-  color: var(--color-acento);
-  font-family: var(--fuente);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* Título */
 
 .universe-work-card__title {
@@ -569,13 +487,11 @@
     gap: 8px;
   }
 
-  .universe-route,
-  .universe-fidelity {
+  .universe-route {
     gap: 6px;
   }
 
-  .universe-route__label,
-  .universe-fidelity__label {
+  .universe-route__label {
     font-size: 11px;
   }
 

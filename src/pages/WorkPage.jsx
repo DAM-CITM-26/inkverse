@@ -158,9 +158,6 @@ function WorkPage() {
             Your rating
           </span>
 
-          <span className="work-page__fidelity">
-            Fidelity: —
-          </span>
         </div>
       </section>
 
