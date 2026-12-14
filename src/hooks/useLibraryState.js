@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
 import { esEntradaBibliotecaValida, libraryId, LIBRARY_STORAGE_KEY } from '../utils/library'
@@ -30,6 +30,25 @@ function leerBiblioteca() {
 export function useLibraryState() {
 
     const [library, setLibrary] = useState(leerBiblioteca)
+    const ultimoJSON = useRef(null)
+
+    useEffect(() => {
+        try {
+            const datos = JSON.stringify(library)
+
+            // El montaje solo establece la referencia, incluso en StrictMode.
+            if (ultimoJSON.current === null) {
+                ultimoJSON.current = datos
+                return
+            }
+            if (datos === ultimoJSON.current) return
+
+            localStorage.setItem(LIBRARY_STORAGE_KEY, datos)
+            ultimoJSON.current = datos
+        } catch (error) {
+            console.warn('No se pudo guardar la biblioteca en localStorage.', error)
+        }
+    }, [library])
 
     /** Añade una obra o modifica su estado */
     function changeWorkState(obraId, status = 'Want', obra) {
