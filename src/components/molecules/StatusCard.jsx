@@ -1,4 +1,4 @@
-
+import { obtenerRutaImagen } from '../../utils/assets'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -11,7 +11,7 @@ function StatusCard({ title, type, progress, cover, to }) {
     >
       <div
         className="card__thumbnail"
-        style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+        style={cover ? { backgroundImage: `url(${obtenerRutaImagen(cover)})` } : undefined}
       />
 
       <div className="card__content">

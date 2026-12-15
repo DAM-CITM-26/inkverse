@@ -1,10 +1,10 @@
-const DEFAULT_AVATAR = "/images/user-pfp.svg";
+const DEFAULT_AVATAR = "images/user-pfp.svg";
 
 function UserAvatar({ src, alt }) {
   return (
     <img
       className="user-avatar"
-      src={src ?? DEFAULT_AVATAR}
+      src={import.meta.env.BASE_URL + (src ?? DEFAULT_AVATAR)}
       alt={alt}
     />
   );
