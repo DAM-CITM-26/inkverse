@@ -10,5 +10,5 @@ export default defineConfig({
         environment: 'node',
     },
       // Ruta base para GitHub Pages
-  base: '/Inkverse/',
+  base: '/inkverse/',
 })
