@@ -83,3 +83,20 @@ inkverse/
 
 El proyecto se desarrolla de forma incremental mediante tres sprints. Se utiliza GitHub para gestionar ramas, commits y Pull Requests, y Trello para organizar y realizar el seguimiento de las tareas.
 
+## Pruebas unitarias
+
+El proyecto utiliza Vitest como entorno de pruebas unitarias, integrado en la configuración de Vite mediante el archivo `vite.config.js`.
+
+Las pruebas se ejecutan en un entorno Node.js y se almacenan junto a los archivos que contienen las funciones que se quieren comprobar, utilizando la extensión `.test.js`.
+
+### Comandos disponibles
+
+- `npm run test`: ejecuta todas las pruebas del proyecto, incluyendo las pruebas existentes de Node.js y las de Vitest.
+- `npx vitest run`: ejecuta únicamente las pruebas de Vitest.
+- `npm run test:watch`: ejecuta las pruebas de Vitest automáticamente cuando se detectan cambios.
+
+### Crear nuevas pruebas
+
+Para añadir una prueba unitaria, se debe crear un archivo con la extensión `.test.js` e importar las herramientas necesarias de Vitest (`describe`, `it` y `expect`), así como la función que se quiere comprobar.
+
+La configuración es compartida por todos los miembros del equipo. No es necesario volver a configurar Vitest. Después de incorporar los cambios del repositorio, basta con ejecutar `npm ci` para instalar las dependencias correspondientes.
