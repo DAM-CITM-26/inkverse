@@ -181,15 +181,6 @@
   font-size: 0.75rem;
 }
 
-.work-page__reviews-placeholder {
-  padding: var(--espacio-4);
-  border-radius: var(--radio);
-  background: var(--purple-950);
-  color: var(--color-texto-suave);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
 /* Pestañas de información */
 
 .work-page__tabs {

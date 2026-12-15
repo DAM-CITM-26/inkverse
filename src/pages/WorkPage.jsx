@@ -11,6 +11,7 @@ import RESENAS from '../data/resenas.json'
 import OBRAS from '../data/obras.json'
 import { obtenerResenasDeObra } from '../utils/resenas'
 import ReviewCard from '../components/molecules/ReviewCard'
+import EmptyState from '../components/molecules/EmptyState'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
@@ -201,21 +202,29 @@ function WorkPage() {
           <span className="work-page__section-score">—</span>
         </div>
 
-        {/* Una ReviewCard por cada reseña de la obra.
+        {/* Si la obra no tiene reseñas, mostramos un estado vacío.
+            Si tiene, una ReviewCard por cada reseña.
             .reviews-list ya existe en index.css (columna con separación). */}
-        <div className="reviews-list">
-          {resenasObra.map((resena) => (
-            <ReviewCard
-              key={resena.id}
-              username={resena.props.username ?? 'Anonymous reader'}
-              userImage={resena.props.userImage}
-              rating={resena.props.rating}
-              text={resena.props.text}
-              spoiler={resena.props.spoiler}
-              spoilerText={resena.props.spoilerText}
-            />
-          ))}
-        </div>
+        {resenasObra.length === 0 ? (
+          <EmptyState
+            title="No reviews yet"
+            message="Nobody has reviewed this work yet."
+          />
+        ) : (
+          <div className="reviews-list">
+            {resenasObra.map((resena) => (
+              <ReviewCard
+                key={resena.id}
+                username={resena.props.username ?? 'Anonymous reader'}
+                userImage={resena.props.userImage}
+                rating={resena.props.rating}
+                text={resena.props.text}
+                spoiler={resena.props.spoiler}
+                spoilerText={resena.props.spoilerText}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Espacio reservado para futuras pestañas de información adicional. */}
