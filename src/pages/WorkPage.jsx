@@ -209,6 +209,9 @@ function WorkPage() {
             <ReviewCard
               key={resena.id}
               rating={resena.props.rating}
+              text={resena.props.text}
+              spoiler={resena.props.spoiler}
+              spoilerText={resena.props.spoilerText}
             />
           ))}
         </div>
