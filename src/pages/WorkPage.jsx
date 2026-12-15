@@ -195,7 +195,7 @@ function WorkPage() {
         </div>
       </section>
 
-      {/* Espacio reservado para las reseñas de la comunidad. */}
+      {/* Reseñas de la comunidad para esta obra (resenas.json). */}
       <section className="work-page__section">
         <div className="work-page__section-heading">
           <h2>Reviews</h2>
