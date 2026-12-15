@@ -7,6 +7,27 @@ export function filtrarResenasPorObra(resenas, obraId) {
     (resena) => resena.obraId === obraId
   )
 }
+
+/**
+ * Devuelve las reseñas de una obra a partir de su ID de Wikidata.
+ * Las reseñas guardan el id local de la obra (el "id" de obras.json),
+ * así que primero buscamos la obra local que tiene ese ID de Wikidata.
+ * Si la obra no está en obras.json, todavía no tiene reseñas: [].
+ */
+export function obtenerResenasDeObra(resenas, obras, wikidataId) {
+  
+  // find aplica esta función a cada obra y devuelve la primera cuyo Wikidata coincide.
+  // `obra.externalIds?.wikidata` accede al ID opcional sin fallar si externalIds no existe;
+  // `===` compara valores y tipos de forma estricta, y la comparación devuelve true o false.
+  const obraLocal = obras.find(
+    (obra) => obra.externalIds?.wikidata === wikidataId
+  )
+
+  if (!obraLocal) return []
+
+  return filtrarResenasPorObra(resenas, obraLocal.id)
+}
+
 /**
  * Devuelve la reseña destacada de un usuario: la de mayor valoración.
  * Si hay empate, la primera del fichero. Si no tiene reseñas, null.

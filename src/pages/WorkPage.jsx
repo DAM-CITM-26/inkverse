@@ -7,6 +7,11 @@ import { useWorkDetail } from '../hooks/useWorkDetail'
 import { useLibrary } from '../hooks/useLibrary'
 import StatusSelect from '../components/molecules/StatusSelect'
 import { idBibliotecaDesdeRuta } from '../utils/library'
+import RESENAS from '../data/resenas.json'
+import OBRAS from '../data/obras.json'
+import { obtenerResenasDeObra } from '../utils/resenas'
+import ReviewCard from '../components/molecules/ReviewCard'
+import EmptyState from '../components/molecules/EmptyState'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
@@ -16,6 +21,10 @@ function WorkPage() {
   const { getWorkState, changeWorkState } = useLibrary()
   // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
   const obraId = idBibliotecaDesdeRuta(id)
+
+  // Reseñas de la comunidad para esta obra (de resenas.json).
+  // obraId es el ID de Wikidata sin prefijo, por ejemplo "Q574583".
+  const resenasObra = obtenerResenasDeObra(RESENAS, OBRAS, obraId)
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
@@ -186,16 +195,36 @@ function WorkPage() {
         </div>
       </section>
 
-      {/* Espacio reservado para las reseñas de la comunidad. */}
+      {/* Reseñas de la comunidad para esta obra (resenas.json). */}
       <section className="work-page__section">
         <div className="work-page__section-heading">
           <h2>Reviews</h2>
           <span className="work-page__section-score">—</span>
         </div>
 
-        <div className="work-page__reviews-placeholder">
-          Reviews will appear here.
-        </div>
+        {/* Si la obra no tiene reseñas, mostramos un estado vacío.
+            Si tiene, una ReviewCard por cada reseña.
+            .reviews-list ya existe en index.css (columna con separación). */}
+        {resenasObra.length === 0 ? (
+          <EmptyState
+            title="No reviews yet"
+            message="Nobody has reviewed this work yet."
+          />
+        ) : (
+          <div className="reviews-list">
+            {resenasObra.map((resena) => (
+              <ReviewCard
+                key={resena.id}
+                username={resena.props.username ?? 'Anonymous reader'}
+                userImage={resena.props.userImage}
+                rating={resena.props.rating}
+                text={resena.props.text}
+                spoiler={resena.props.spoiler}
+                spoilerText={resena.props.spoilerText}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Espacio reservado para futuras pestañas de información adicional. */}
