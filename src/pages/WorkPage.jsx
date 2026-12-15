@@ -20,11 +20,10 @@ function WorkPage() {
   // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
   const obraId = idBibliotecaDesdeRuta(id)
 
-  
   // Reseñas de la comunidad para esta obra (de resenas.json).
   // obraId es el ID de Wikidata sin prefijo, por ejemplo "Q574583".
   const resenasObra = obtenerResenasDeObra(RESENAS, OBRAS, obraId)
-  console.log(resenasObra)
+  // console.log(resenasObra)
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
