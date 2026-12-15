@@ -24,7 +24,6 @@ function WorkPage() {
   // Reseñas de la comunidad para esta obra (de resenas.json).
   // obraId es el ID de Wikidata sin prefijo, por ejemplo "Q574583".
   const resenasObra = obtenerResenasDeObra(RESENAS, OBRAS, obraId)
-  // console.log(resenasObra)
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
@@ -208,6 +207,8 @@ function WorkPage() {
           {resenasObra.map((resena) => (
             <ReviewCard
               key={resena.id}
+              username={resena.props.username ?? 'Anonymous reader'}
+              userImage={resena.props.userImage}
               rating={resena.props.rating}
               text={resena.props.text}
               spoiler={resena.props.spoiler}
