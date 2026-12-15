@@ -12,7 +12,6 @@ import SectionHeading from '../components/navigation/SectionHeading'
 
 import UNIVERSOS from '../data/universos.json'
 import OBRAS from '../data/obras.json'
-import LIBRARY from '../data/library.json'
 import DISCOVER from '../data/discover.json'
 
 import { useSearch } from '../hooks/useSearch'
@@ -65,7 +64,7 @@ function DiscoverPage() {
     retry: reintentarObras
   } = useWorks(IDS_OBRAS)
 
-  const banner = prepararBanner(DISCOVER.banner, obrasDiscover, LIBRARY)
+  const banner = prepararBanner(DISCOVER.banner, obrasDiscover)
   const trending = prepararTrending(DISCOVER.trending, obrasDiscover)
 
   return (

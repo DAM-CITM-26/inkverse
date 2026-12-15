@@ -6,6 +6,7 @@ import './WorkPage.css'
 import { useWorkDetail } from '../hooks/useWorkDetail'
 import { useLibrary } from '../hooks/useLibrary'
 import StatusSelect from '../components/molecules/StatusSelect'
+import { idBibliotecaDesdeRuta } from '../utils/library'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
@@ -14,7 +15,7 @@ function WorkPage() {
   const navigate = useNavigate()
   const { getWorkState, changeWorkState } = useLibrary()
   // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
-  const obraId = id.replace(/^wd-/, '')
+  const obraId = idBibliotecaDesdeRuta(id)
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
@@ -169,7 +170,7 @@ function WorkPage() {
       {/* Estado de la obra en la biblioteca del usuario. */}
       <section className="work-page__status">
         <StatusSelect
-          value={getWorkState(obraId)}
+          value={getWorkState(obraId, obra)}
           onChange={(status) => changeWorkState(obraId, status, obra)}
         />
       </section>

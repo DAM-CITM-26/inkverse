@@ -1,7 +1,7 @@
-
 [
   {
     "id": 1,
+    "externalIds": { "wikidata": "Q11678" },
     "title": "Los juegos del hambre",
     "format": "Libro",
     "year": 2008,
@@ -13,6 +13,7 @@
   },
   {
     "id": 2,
+    "externalIds": { "wikidata": "Q837140" },
     "title": "En llamas",
     "format": "Libro",
     "year": 2009,
@@ -24,6 +25,7 @@
   },
   {
     "id": 3,
+    "externalIds": { "wikidata": "Q40354" },
     "title": "Sinsajo",
     "format": "Libro",
     "year": 2010,
@@ -35,6 +37,7 @@
   },
   {
     "id": 4,
+    "externalIds": { "wikidata": "Q212965" },
     "title": "Los juegos del hambre",
     "format": "Película",
     "year": 2012,
@@ -46,6 +49,7 @@
   },
   {
     "id": 5,
+    "externalIds": { "wikidata": "Q574583" },
     "title": "En llamas",
     "format": "Película",
     "year": 2013,
@@ -57,6 +61,7 @@
   },
   {
     "id": 6,
+    "externalIds": { "wikidata": "Q4142083" },
     "title": "Sinsajo - Parte 1",
     "format": "Película",
     "year": 2014,
@@ -68,6 +73,7 @@
   },
   {
     "id": 14,
+    "externalIds": { "wikidata": "Q10307713" },
     "title": "Sinsajo - Parte 2",
     "format": "Película",
     "year": 2015,
@@ -79,6 +85,7 @@
   },
   {
     "id": 9,
+    "externalIds": { "wikidata": "Q102448" },
     "title": "El prisionero de Azkaban",
     "format": "Película",
     "year": 2004,
@@ -90,6 +97,7 @@
   },
   {
     "id": 11,
+    "externalIds": { "wikidata": "Q190192" },
     "title": "Dune",
     "format": "Libro",
     "year": 1965,

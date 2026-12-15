@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { obtenerObra, esCancelacion } from "../data/api.js";
-import { cacheObras } from "./cacheObras.js";
+import { cacheObras } from "../utils/cacheObras.js";
 
 const ID_WIKIDATA = /^Q\d+$/;
 

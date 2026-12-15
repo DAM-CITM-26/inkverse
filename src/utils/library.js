@@ -54,3 +54,27 @@ export function filtrarPorFidelidad(obras, minima = FIDELIDAD_MINIMA) {
     (obra) => typeof obra.fidelity !== "number" || obra.fidelity >= minima
   )
 }
+
+// "wd-Q123" (URL) -> "Q123" (biblioteca). ol- y tvmaze- se quedan igual.
+export function idBibliotecaDesdeRuta(idRuta) {
+  return idRuta.replace(/^wd-/, '')
+}
+
+// Todos los ids con los que se puede reconocer una obra.
+export function idsDeObra(obraId, obra) {
+  const ids = obra?.externalIds ?? {}
+  return [
+    obraId,
+    ids.wikidata,
+    ids.openLibrary && `ol-${ids.openLibrary}`,
+    ids.tvmaze && `tvmaze-${ids.tvmaze}`,
+  ].filter(Boolean)
+}
+
+// Busca la entrada aunque la obra llegue con otro de sus ids.
+export function buscarEntrada(library, obraId, obra) {
+  const buscados = idsDeObra(obraId, obra)
+  return library.find((entrada) =>
+    idsDeObra(entrada.obraId, entrada.obra).some((id) => buscados.includes(id))
+  )
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
-
+import { buscarEntrada } from '../utils/library'
 const CLAVE = 'inkverse:library'
 
 // library.json solo se usa la primera vez, o si lo guardado no se puede leer.
@@ -27,27 +27,41 @@ export function useLibraryState() {
     }, [library])
 
     /** Añade una obra o modifica su estado */
-    function changeWorkState(obraId, status, obra) {
+    function changeWorkState(obraId, status = 'Want', obra) {
 
-        if (!libraryStatuses.includes(status)) {
+        // `typeof obraId !== 'string'`: obtiene el tipo de obraId y lo compara estrictamente con el texto "string".
+        // Los caracteres " ' " indican un string literal; aquí representan el nombre exacto del tipo.
+        // `!libraryStatuses.includes(status)`: ! invierte el booleano y rechaza un estado que no existe en la lista permitida.
+        // `||` significa "o": si se cumple cualquiera de las dos condiciones, se devuelve sin modificar la biblioteca.
+        if (typeof obraId !== 'string' || !libraryStatuses.includes(status)) {
             return
         }
 
         setLibrary((prev) => {
 
-            const exists = prev.some(
-                (entry) => entry.obraId === obraId
-            )
+            // Busca la obra por cualquiera de sus ids (Q..., ol-..., tvmaze-...)
+            const existente = buscarEntrada(prev, obraId, obra)
 
-            if (exists) {
+            if (existente) {
                 return prev.map((entry) =>
-                    entry.obraId === obraId
+                    entry === existente
                         ? { ...entry, status }
                         : entry
                 )
             }
 
-            return [...prev, { obraId, status, obra: obra && { ...obra, id: obraId } }]
+            // Las obras nuevas necesitan una copia para mostrarse sin depender de useWorks.
+            if (!obra) return prev
+
+            const entry = {
+                obraId,
+                status,
+                progress: 0,
+                fidelity: obra.fidelity ?? null,
+                obra: { ...obra, id: obraId }
+            }
+
+            return [...prev, entry]
         })
     }
 
@@ -62,13 +76,8 @@ export function useLibraryState() {
     }
 
     /** Consulta el estado de una obra */
-    function getWorkState(obraId) {
-
-        const entry = library.find(
-            (entry) => entry.obraId === obraId
-        )
-
-        return entry?.status ?? null
+    function getWorkState(obraId, obra) {
+        return buscarEntrada(library, obraId, obra)?.status ?? null
     }
 
     return {
