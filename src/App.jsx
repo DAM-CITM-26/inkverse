@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import MainLayout from './layouts/MainLayout'
 import HomePage from './pages/HomePage'
@@ -18,7 +18,7 @@ import LibraryProvider from './context/LibraryProvider'
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <LibraryProvider>
         <Routes>
 
@@ -57,7 +57,7 @@ function App() {
         </Routes>
       </LibraryProvider>
       
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 
