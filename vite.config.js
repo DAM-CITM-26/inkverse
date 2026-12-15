@@ -9,4 +9,6 @@ export default defineConfig({
     test: {
         environment: 'node',
     },
+      // Ruta base para GitHub Pages
+  base: '/inkverse/',
 })

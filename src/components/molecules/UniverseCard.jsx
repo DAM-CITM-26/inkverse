@@ -1,4 +1,4 @@
-
+import { obtenerRutaImagen } from '../../utils/assets'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -20,7 +20,7 @@ function UniverseCard({ title, worksCount, formatsCount, cover, to }) {
           se sigue viendo el degradado en lugar de un hueco vacío. */}
       <div
         className="card__thumbnail"
-        style={cover ? { backgroundImage: `url("${cover}"), ${DEGRADADO}` } : undefined}
+        style={cover ? { backgroundImage: `url("${obtenerRutaImagen(cover)}"), ${DEGRADADO}` } : undefined}
       />
 
       <div className="card__content">

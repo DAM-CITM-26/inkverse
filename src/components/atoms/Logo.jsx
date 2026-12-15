@@ -4,7 +4,7 @@ function Logo() {
     <div className="logo-container">
       <img
         className="logo"
-        src="/images/primary-logo.svg"
+        src={import.meta.env.BASE_URL + "images/primary-logo.svg"}
         alt="Inkverse"
       />
     </div>

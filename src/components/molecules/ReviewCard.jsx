@@ -1,4 +1,4 @@
-
+import { obtenerRutaImagen } from '../../utils/assets';
 import { useState } from 'react'
 import alertTriangleIcon from '../../assets/icons/alert-triangle.svg'
 /**
@@ -17,12 +17,13 @@ import alertTriangleIcon from '../../assets/icons/alert-triangle.svg'
  *  - /images/user-pfp.svg (avatar predeterminado)
  *  - ../../assets/icons/alert-triangle.svg (icono de spoilers)
  */
+const DEFAULT_AVATAR = 'images/user-pfp.svg'
 
 export default function ReviewCard({
   username,
   rating,
   text,
-  userImage = '/images/user-pfp.svg',
+  userImage = DEFAULT_AVATAR,
   spoiler = false,
   spoilerText = '',
 }) {
@@ -37,14 +38,14 @@ export default function ReviewCard({
             Si la imagen personalizada falla al cargar, también utiliza el avatar predeterminado. */}
         <img
           className="review-card__avatar"
-          src={userImage}
+          src={obtenerRutaImagen(userImage)}
           alt={`${username}'s profile`}
           onError={(e) => {
             // Evita un bucle infinito si también falla la imagen predeterminada.
             e.currentTarget.onerror = null
 
             // Sustituye la imagen que ha fallado por el avatar por defecto.
-            e.currentTarget.src = '/images/user-pfp.svg'
+            e.currentTarget.src = obtenerRutaImagen('images/user-pfp.svg')
           }}
         />
 

@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { obtenerRutaImagen } from '../../utils/assets'
 
 // Fila de una obra (Figma: Work card). Usa los mismos estilos .card que
 // UniverseCard y StatusCard.
@@ -10,7 +11,7 @@ function WorkResultCard({ title, format, year, cover, to }) {
     <>
       <div
         className="card__thumbnail"
-        style={cover ? { backgroundImage: `url("${cover}")` } : undefined}
+        style={cover ? { backgroundImage: `url("${obtenerRutaImagen(cover)}")` } : undefined}
       />
 
       <div className="card__content">

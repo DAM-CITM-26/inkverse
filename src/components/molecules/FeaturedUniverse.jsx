@@ -1,4 +1,4 @@
-
+import { obtenerRutaImagen } from '../../utils/assets'
 import { Heart } from 'lucide-react'
 import './FeaturedUniverse.css'
 import { Link } from 'react-router-dom'
@@ -48,7 +48,7 @@ function FeaturedUniverse({
         style={
           cover
             ? {
-                backgroundImage: `linear-gradient(180deg, rgba(39, 18, 47, 0.2) 0%, rgba(39, 18, 47, 0.85) 100%), url(${cover})`,
+                backgroundImage: `linear-gradient(180deg, rgba(39, 18, 47, 0.2) 0%, rgba(39, 18, 47, 0.85) 100%), url(${obtenerRutaImagen(cover)})`,
               }
             : undefined
         }
