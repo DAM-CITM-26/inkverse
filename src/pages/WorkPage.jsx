@@ -7,6 +7,9 @@ import { useWorkDetail } from '../hooks/useWorkDetail'
 import { useLibrary } from '../hooks/useLibrary'
 import StatusSelect from '../components/molecules/StatusSelect'
 import { idBibliotecaDesdeRuta } from '../utils/library'
+import RESENAS from '../data/resenas.json'
+import OBRAS from '../data/obras.json'
+import { obtenerResenasDeObra } from '../utils/resenas'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
@@ -16,6 +19,12 @@ function WorkPage() {
   const { getWorkState, changeWorkState } = useLibrary()
   // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
   const obraId = idBibliotecaDesdeRuta(id)
+
+  
+  // Reseñas de la comunidad para esta obra (de resenas.json).
+  // obraId es el ID de Wikidata sin prefijo, por ejemplo "Q574583".
+  const resenasObra = obtenerResenasDeObra(RESENAS, OBRAS, obraId)
+  console.log(resenasObra)
 
   // Controla si la descripción se muestra completa o limitada a dos líneas.
   const [descripcionExpandida, setDescripcionExpandida] = useState(false)
