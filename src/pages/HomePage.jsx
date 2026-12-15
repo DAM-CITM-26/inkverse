@@ -4,7 +4,7 @@ import SectionHeading from '../components/navigation/SectionHeading'
 import Loading from '../components/molecules/Loading'
 import ErrorState from '../components/molecules/ErrorState'
 
-import LIBRARY from '../data/library.json'
+import { useLibrary } from '../hooks/useLibrary'
 import RESENAS from '../data/resenas.json'
 
 import { combinarConBiblioteca } from '../utils/library'
@@ -22,7 +22,9 @@ const mensajeDeError = (error) =>
 function HomePage() {
   // Continue Reading: las entradas de la biblioteca con progreso (datos del
   // usuario) + los datos de cada obra desde la API (por su ID de Wikidata).
-  const entradasEnCurso = obtenerObrasEnCurso(LIBRARY)
+  const { library } = useLibrary()
+  const entradasEnCurso = obtenerObrasEnCurso(library)
+
   const {
     data: obrasEnCurso,
     loading: cargandoEnCurso,
