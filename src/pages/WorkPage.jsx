@@ -10,6 +10,7 @@ import { idBibliotecaDesdeRuta } from '../utils/library'
 import RESENAS from '../data/resenas.json'
 import OBRAS from '../data/obras.json'
 import { obtenerResenasDeObra } from '../utils/resenas'
+import ReviewCard from '../components/molecules/ReviewCard'
 
 function WorkPage() {
   // useParams obtiene el identificador de la obra desde la URL (/work/:id).
@@ -201,8 +202,15 @@ function WorkPage() {
           <span className="work-page__section-score">—</span>
         </div>
 
-        <div className="work-page__reviews-placeholder">
-          Reviews will appear here.
+        {/* Una ReviewCard por cada reseña de la obra.
+            .reviews-list ya existe en index.css (columna con separación). */}
+        <div className="reviews-list">
+          {resenasObra.map((resena) => (
+            <ReviewCard
+              key={resena.id}
+              rating={resena.props.rating}
+            />
+          ))}
         </div>
       </section>
 
