@@ -8,7 +8,7 @@
       "username": "lunareader",
       "rating": 5,
       "text": "La arena giratoria está igual que en el libro, y el final del vasallaje te deja sin aire.",
-      "userImage": "/images/pfp/lunareader-pfp.jpg",
+      "userImage": "images/pfp/lunareader-pfp.jpg",
       "spoiler": true,
       "spoilerText": "El desenlace del vasallaje y sus consecuencias son realmente impactantes."
     }
@@ -33,7 +33,7 @@
       "username": "potterhead",
       "rating": 3,
       "text": "Recortan mucho la explicación de quién es Lunático, Colagusano, Canuto y Cornamenta.",
-      "userImage": "/images/pfp/mia-pfp.jpg",
+      "userImage": "images/pfp/mia-pfp.jpg",
       "spoiler": true,
       "spoilerText": "La historia de los Merodeadores y su relación con Sirius Black, Remus Lupin, Peter Pettigrew y James Potter."
     }
@@ -58,7 +58,7 @@
       "username": "potterhead",
       "rating": 4,
       "text": "Las adaptaciones de libros de hoy en día ya no son tan precisas",
-      "userImage": "/images/pfp/mia-pfp.jpg",
+      "userImage": "images/pfp/mia-pfp.jpg",
       "spoiler": false,
       "spoilerText": ""
     }
