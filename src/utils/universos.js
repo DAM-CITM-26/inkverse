@@ -355,3 +355,53 @@ export function construirRutaSecuencial(obrasSaga, datosSecuencia) {
     ciclos,
   }
 }
+
+/**
+ * Busca un universo mediante su slug.
+ */
+export function buscarUniversoPorSlug(universos, slug) {
+  return universos.find(
+    (universo) => universo.slug === slug
+  )
+}
+
+/**
+ * Prepara los parámetros necesarios para obtener una saga.
+ *
+ * Puede recibir:
+ * - Un ID de Wikidata (Q...)
+ * - Un slug conocido (LosJuegosDelHambre, HarryPotter, Dune)
+ * - Un slug que no esté registrado localmente.
+ */
+export function resolverParametrosSaga(slug, universos) {
+  const IDS_SAGAS = {
+    LosJuegosDelHambre: 'Q11679',
+    HarryPotter: 'Q8337',
+    Dune: 'Q6095696',
+  }
+
+  const esIdWikidata = /^Q\d+$/.test(slug ?? '')
+
+  const universoLocal = buscarUniversoPorSlug(
+    universos,
+    slug
+  )
+
+  const idWikidataLocal = IDS_SAGAS[slug]
+
+  const parametrosSaga = esIdWikidata
+    ? { id: slug }
+    : idWikidataLocal
+      ? { id: idWikidataLocal }
+      : universoLocal
+        ? {
+            autor: universoLocal.author,
+            saga: universoLocal.title,
+          }
+        : { id: slug }
+
+  return {
+    universoLocal,
+    parametrosSaga,
+  }
+}
