@@ -20,6 +20,7 @@ import {
 } from "../utils/adaptadores.js";
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
+const OPEN_LIBRARY_OBRAS = "https://openlibrary.org/works";
 const WIKIDATA = "https://query.wikidata.org/sparql";
 const TVMAZE = "https://api.tvmaze.com";
 
@@ -248,7 +249,12 @@ export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
       externalIds: { openLibrary: id },
     };
 
-    return pedirPorId(obra, opciones);
+    const libro = await pedirPorId(obra, opciones);
+    if (!libro) return null;
+
+    // La búsqueda de Open Library no incluye la descripción: se pide aparte.
+    const description = await pedirDescripcionOpenLibrary(id, opciones);
+    return { ...libro, description };
   }
 
   // "tvmaze-" identifica las series de TVmaze.
@@ -271,6 +277,22 @@ export async function obtenerObraPorIdExterno(idExterno, opciones = {}) {
   // Si el prefijo no pertenece a ninguna fuente compatible,
   // evitamos realizar una petición que no sabríamos interpretar.
   throw new ErrorApi("La fuente de datos de la obra no es compatible");
+}
+
+// Descripción de un libro de Open Library (/works/OL...W.json).
+// La API la devuelve como texto o como { value: "texto" }. Muchas acaban con
+// una línea de guiones y créditos ("----------"): solo se guarda lo anterior.
+// Es opcional: si la petición falla, el libro se muestra sin descripción.
+async function pedirDescripcionOpenLibrary(id, { signal } = {}) {
+  try {
+    const obra = await pedirJSON(`${OPEN_LIBRARY_OBRAS}/${id}.json`, { signal });
+    const texto =
+      typeof obra?.description === "string" ? obra.description : obra?.description?.value;
+    return texto?.split(/\r?\n-{3,}/)[0].trim() || null;
+  } catch (error) {
+    if (esCancelacion(error)) throw error;
+    return null;
+  }
 }
 
 // Sin ID externo: se busca con la ayuda del autor.
@@ -565,51 +587,76 @@ export async function obtenerSaga(idSaga, { signal } = {}) {
 
   const datos = adaptarSagaWikidata({ results: { bindings: filas } });
   if (!datos) return null; // no encontrada
-  return { ...datos, obras: await añadirPortadasWikipedia(datos.obras, { signal }) };
+  return { ...datos, obras: await añadirDatosWikipedia(datos.obras, { signal }) };
 }
 
-// Portadas desde la Wikipedia en inglés: una sola petición para todas las
-// obras (hasta 50 títulos), con la imagen principal de cada artículo.
+// Portadas y descripciones desde la Wikipedia en inglés (hasta 50 obras).
+// De cada artículo se pide la imagen principal y el primer párrafo.
 // - pilicense=any: incluye imágenes no libres, como las portadas y pósters
 //   (Wikidata casi nunca las tiene porque tienen derechos de autor).
+// - exintro + explaintext + exsentences: solo la introducción, en texto
+//   plano y con un máximo de 4 frases.
+// - exlimit: Wikipedia solo devuelve 20 extractos por petición, así que los
+//   títulos se piden en lotes de 20.
 // - origin=*: hace falta para que Wikipedia acepte la petición desde el navegador.
-// La portada es opcional: si Wikipedia falla, se devuelven las obras sin ella.
-async function añadirPortadasWikipedia(obras, { signal } = {}) {
+// Portada y descripción son opcionales: si Wikipedia falla, se devuelven las
+// obras sin ellas.
+const TITULOS_POR_PETICION = 20;
+
+async function añadirDatosWikipedia(obras, { signal } = {}) {
   const titulos = [
     ...new Set(obras.map((obra) => obra.externalIds?.wikipediaEn).filter(Boolean)),
   ].slice(0, 50);
   if (titulos.length === 0) return obras;
 
-  const url = crearUrl(WIKIPEDIA_EN, {
-    action: "query",
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pithumbsize: 300,
-    pilicense: "any",
-    titles: titulos.join("|"),
-    format: "json",
-    formatversion: 2,
-    origin: "*",
-  });
-
-  let respuesta;
-  try {
-    respuesta = await pedirJSON(url, { signal });
-  } catch (error) {
-    if (esCancelacion(error)) throw error;
-    return obras;
+  const lotes = [];
+  for (let i = 0; i < titulos.length; i += TITULOS_POR_PETICION) {
+    lotes.push(titulos.slice(i, i + TITULOS_POR_PETICION));
   }
 
-  // Título del artículo -> URL de la imagen.
-  const portadas = new Map(
-    (respuesta?.query?.pages ?? [])
-      .filter((pagina) => pagina.thumbnail?.source)
-      .map((pagina) => [pagina.title, pagina.thumbnail.source])
+  const respuestas = await Promise.all(
+    lotes.map(async (lote) => {
+      const url = crearUrl(WIKIPEDIA_EN, {
+        action: "query",
+        prop: "pageimages|extracts",
+        piprop: "thumbnail",
+        pithumbsize: 300,
+        pilicense: "any",
+        exintro: 1,
+        explaintext: 1,
+        exsentences: 4,
+        exlimit: TITULOS_POR_PETICION,
+        titles: lote.join("|"),
+        format: "json",
+        formatversion: 2,
+        origin: "*",
+      });
+      try {
+        return await pedirJSON(url, { signal });
+      } catch (error) {
+        if (esCancelacion(error)) throw error;
+        return null; // ese lote se queda sin portada ni descripción
+      }
+    })
   );
 
+  // Título del artículo -> URL de la imagen y -> texto de la introducción.
+  const portadas = new Map();
+  const descripciones = new Map();
+  for (const respuesta of respuestas) {
+    for (const pagina of respuesta?.query?.pages ?? []) {
+      if (pagina.thumbnail?.source) portadas.set(pagina.title, pagina.thumbnail.source);
+      if (pagina.extract?.trim()) descripciones.set(pagina.title, pagina.extract.trim());
+    }
+  }
+
   return obras.map((obra) => {
-    const portada = portadas.get(obra.externalIds?.wikipediaEn);
-    return portada ? { ...obra, cover: portada } : obra;
+    const titulo = obra.externalIds?.wikipediaEn;
+    return {
+      ...obra,
+      cover: portadas.get(titulo) ?? obra.cover,
+      description: obra.description ?? descripciones.get(titulo) ?? null,
+    };
   });
 }
 
@@ -627,7 +674,7 @@ async function añadirPortadasWikipedia(obras, { signal } = {}) {
 // - autor y saga: los del propio libro o, si es una película, los del libro
 //   en el que se basa (P144).
 const consultaObras = (ids) => `
-SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel WHERE {
+SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?generoLabel ?saga ?sagaLabel WHERE {
   VALUES ?obra { ${ids.map((id) => `wd:${id}`).join(" ")} }
   BIND(
     IF(EXISTS {
@@ -647,6 +694,7 @@ SELECT ?obra ?obraLabel ?formato ?year ?articuloEn ?autorLabel ?saga ?sagaLabel 
       )
     ))) AS ?formato
   )
+  OPTIONAL { ?obra wdt:P136 ?genero . }
   ${SPARQL_OBRA_SAGA}
 }`;
 
@@ -657,7 +705,7 @@ export async function obtenerObras(ids, { signal } = {}) {
   const validos = [...new Set(ids)].filter((id) => ID_WIKIDATA.test(id ?? ""));
   if (validos.length === 0) return [];
   const obras = adaptarObrasWikidata(await pedirSparql(consultaObras(validos), { signal }));
-  return añadirPortadasWikipedia(obras, { signal });
+  return añadirDatosWikipedia(obras, { signal });
 }
 
 // Una sola obra por su ID. Devuelve null si no existe.
