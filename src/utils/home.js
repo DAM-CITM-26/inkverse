@@ -1,8 +1,6 @@
 import { obtenerObrasEnCurso } from './obras'
 import { rutaObraExterna } from './discover'
-
-// Formato de la API -> texto que muestra la tarjeta.
-const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
+import { TIPOS } from '../constants/index.js';
 
 // Prepara las obras que el usuario tiene empezadas para mostrarlas en Home.
 // Recibe las obras de la API ya combinadas con la biblioteca

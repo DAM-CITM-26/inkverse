@@ -18,6 +18,7 @@ import {
   adaptarSagaWikidata,
   adaptarObrasWikidata,
 } from "../utils/adaptadores.js";
+import { ID_WIKIDATA } from "../constants/index.js";
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
 const OPEN_LIBRARY_OBRAS = "https://openlibrary.org/works";
@@ -29,7 +30,6 @@ const CAMPOS_OL =
   "key,title,first_publish_year,cover_i,author_name,subject";
 
 // Mismo patrón que en adaptadores.js: "Q" seguida de dígitos.
-const ID_WIKIDATA = /^Q\d+$/;
 const ID_OPEN_LIBRARY = /^OL\d+W$/;
 
 // ---------------------------------------------------------------------------

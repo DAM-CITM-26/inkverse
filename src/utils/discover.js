@@ -4,9 +4,7 @@ import {
   obtenerFormatos,
   obtenerPortadaDeSaga
 } from './universos'
-
-// Formato de la API -> texto que se muestra en la tarjeta.
-const TIPOS = { Libro: 'Book', Película: 'Movie', Serie: 'Series' }
+import { TIPOS } from '../constants/index.js';
 
 // Quita tildes y mayúsculas para comparar: "Sinsajo" encuentra "sinsájo".
 function normalizar(texto) {

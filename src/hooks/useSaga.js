@@ -26,8 +26,7 @@ import {
 } from "../data/api.js";
 
 import { construirRutaSecuencial } from "../utils/universos.js";
-
-const ID_WIKIDATA = /^Q\d+$/;
+import { ID_WIKIDATA } from "../constants/index.js";
 
 function normalizarNombre(nombre) {
   return nombre

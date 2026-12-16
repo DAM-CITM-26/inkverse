@@ -29,7 +29,7 @@
 // Expresión regular que reconoce un identificador de Wikidata: una "Q"
 // seguida de uno o más dígitos, y nada más (^ = inicio, $ = final).
 // Ejemplos que encajan: "Q212965", "Q60834962". No encaja: "Los juegos del hambre".
-const ID_WIKIDATA = /^Q\d+$/;
+import { ID_WIKIDATA } from '../constants/index.js';
 
 // Convierte un valor (normalmente un texto como "2008") a número entero.
 // - parseInt(valor, 10): interpreta el texto en base 10. El 10 se pone siempre

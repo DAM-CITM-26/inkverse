@@ -16,8 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { obtenerObras, esCancelacion } from "../data/api.js";
 import { cacheObras } from "../utils/cacheObras.js";
-
-const ID_WIKIDATA = /^Q\d+$/;
+import { ID_WIKIDATA } from "../constants/index.js";
 
 export function useWorks(ids) {
   // Solo los IDs con forma de ID de Wikidata (un "RELLENAR_..." se ignora).
