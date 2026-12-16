@@ -52,6 +52,9 @@ assert.deepEqual(obtenerResenasDeObra(resenas, obras, "Q999"), []);
 for (const resena of resenasReales) {
   assert.equal(typeof resena.props.spoiler, "boolean", `Reseña ${resena.id} sin spoiler booleano`);
   assert.equal(typeof resena.props.spoilerText, "string", `Reseña ${resena.id} sin spoilerText`);
+  if (!resena.props.spoiler) {
+    assert.equal(resena.props.spoilerText, "", `Reseña ${resena.id} sin spoiler pero con spoilerText`);
+  }
 }
 
 console.log("✅ Todas las pruebas de resenas.js han pasado");

@@ -71,7 +71,7 @@
       "username": "gabby",
       "rating": 3,
       "text": "Book to movie adaptations never quite convinced me",
-      "spoiler": false,
+      "spoiler": true,
       "spoilerText": "Peeta cosplaying as a rock will never be funny to me"
     }
   }

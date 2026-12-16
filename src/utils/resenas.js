@@ -9,8 +9,8 @@
  *     rating: number,        // de 1 a 5
  *     text: string,          // texto visible siempre
  *     userImage?: string,    // opcional
- *     spoiler: boolean,
- *     spoilerText: string
+ *     spoiler: boolean,      // true = contiene spoilers (única fuente de verdad)
+ *     spoilerText: string    // texto oculto; "" si spoiler es false
  *   }
  * }
  */
