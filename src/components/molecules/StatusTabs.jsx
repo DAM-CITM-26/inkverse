@@ -1,7 +1,7 @@
 import { libraryStatuses } from "../../context/LibraryContext";
 
 // "All" no es un estado de la biblioteca: es la pestaña que las muestra todas.
-const ESTADOS = ["All", ...libraryStatuses]
+const ESTADOS = ["All", ...libraryStatuses];
 
 function StatusTabs({ valor, onCambio }) {
   return (

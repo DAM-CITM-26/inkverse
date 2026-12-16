@@ -17,6 +17,9 @@ function WorksGrid({ obras }) {
             fidelity={obra.fidelity}
             showFidelity
           />
+          {mostrarEstado && (
+            <span className="works-grid__status">{obra.status}</span>
+          )}
         </li>
       ))}
     </ul>

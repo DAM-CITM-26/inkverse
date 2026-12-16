@@ -42,7 +42,7 @@ function LibraryPage() {
         />
       )}
       {((!loading && !error) || obrasVisibles.length > 0) && (
-        <WorksGrid obras={obrasVisibles} />
+        <WorksGrid obras={obrasVisibles} mostrarEstado={status === "All"} />
       )}
     </div>
   );
