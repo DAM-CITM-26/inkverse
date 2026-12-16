@@ -1,3 +1,19 @@
+/**
+ * Estructura de una reseña (src/data/resenas.json):
+ * {
+ *   id: number,
+ *   type: 'review',
+ *   obraId: number,          // id local de la obra en obras.json
+ *   props: {
+ *     username: string,
+ *     rating: number,        // de 1 a 5
+ *     text: string,          // texto visible siempre
+ *     userImage?: string,    // opcional
+ *     spoiler: boolean,
+ *     spoilerText: string
+ *   }
+ * }
+ */
 
 /**
  * Devuelve las reseñas de una obra concreta.
