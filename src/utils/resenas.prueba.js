@@ -8,6 +8,12 @@
 
 import assert from "node:assert/strict";
 import { obtenerResenasDeObra } from "./resenas.js";
+import { readFileSync } from "node:fs";
+
+// Reseñas reales del proyecto, para comprobar que los datos tienen los campos de spoiler.
+const resenasReales = JSON.parse(
+  readFileSync(new URL("../data/resenas.json", import.meta.url), "utf8")
+);
 
 // Dos obras locales, cada una con su ID de Wikidata.
 const obras = [
@@ -40,5 +46,12 @@ assert.deepEqual(obtenerResenasDeObra(resenas, obras, "Q3"), []);
 
 // Una obra que no está en obras.json también devuelve un array vacío.
 assert.deepEqual(obtenerResenasDeObra(resenas, obras, "Q999"), []);
+
+// Todas las reseñas reales tienen un campo booleano para marcar spoilers
+// y un spoilerText de tipo string (aunque esté vacío).
+for (const resena of resenasReales) {
+  assert.equal(typeof resena.props.spoiler, "boolean", `Reseña ${resena.id} sin spoiler booleano`);
+  assert.equal(typeof resena.props.spoilerText, "string", `Reseña ${resena.id} sin spoilerText`);
+}
 
 console.log("✅ Todas las pruebas de resenas.js han pasado");
