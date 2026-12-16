@@ -78,3 +78,66 @@ export function buscarEntrada(library, obraId, obra) {
     idsDeObra(entrada.obraId, entrada.obra).some((id) => buscados.includes(id))
   )
 }
+
+
+/* Progreso que corresponde al cambiar de estado */
+export function progresoAlCambiarEstado(status, progresoActual = 0) {
+  const progreso = progresoActual ?? 0
+  if (status === 'Finished') return 100
+  if (status === 'Want') return 0
+  // Si estaba terminada y se retoma, empieza de nuevo
+  if (progreso >= 100) return 0
+  return progreso
+}
+
+/* Añade la obra o cambia su estado, sin modificar la lista original */
+export function aplicarEstado(library, obraId, status, obra) {
+  const existente = buscarEntrada(library, obraId, obra)
+
+  if (existente) {
+    return library.map((entrada) =>
+      entrada === existente
+        ? { ...entrada, status, progress: progresoAlCambiarEstado(status, entrada.progress) }
+        : entrada
+    )
+  }
+
+  // Obra nueva: hace falta su copia para poder mostrarla después
+  if (!obra) return library
+  return [
+    ...library,
+    {
+      obraId,
+      status,
+      progress: progresoAlCambiarEstado(status, 0),
+      fidelity: null,
+      obra: { ...obra, id: obraId },
+    },
+  ]
+}
+
+/* Quita la obra de la biblioteca (la reconoce por cualquiera de sus ids) */
+export function quitarObra(library, obraId, obra) {
+  const existente = buscarEntrada(library, obraId, obra)
+  if (!existente) return library
+  return library.filter((entrada) => entrada !== existente)
+}
+
+/* Frase bajo el selector de estado, según el formato (leer/ver) y el progreso */
+export function describirEstado(status, format, progress = 0) {
+  const esLibro = format === 'Libro'
+  switch (status) {
+    case 'Want':
+      return `On your list to ${esLibro ? 'read' : 'watch'}.`
+    case 'In progress':
+      return `You're ${esLibro ? 'reading' : 'watching'} this (${progress ?? 0}%). It appears in Continue Reading.`
+    case 'Paused':
+      return progress > 0 ? `Paused at ${progress}%.` : 'Paused.'
+    case 'Finished':
+      return 'You finished this.'
+    case 'Dropped':
+      return 'You dropped this.'
+    default:
+      return 'Choose a status to add it to your library.'
+  }
+}
