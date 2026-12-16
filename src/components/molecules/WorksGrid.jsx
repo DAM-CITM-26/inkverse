@@ -1,7 +1,7 @@
 import { rutaObraExterna } from "../../utils/discover";
 import ItemCover from "./ItemCover";
 
-function WorksGrid({ obras }) {
+function WorksGrid({ obras, mostrarEstado = false }) {
   if (obras.length === 0) {
     return <p className="vacio">No works in this status yet</p>;
   }
