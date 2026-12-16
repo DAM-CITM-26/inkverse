@@ -3,10 +3,10 @@ import { createContext } from 'react'
 /** Estados permitidos en la biblioteca */
 export const libraryStatuses = [
     'Want',
-    'Finished',
     'In progress',
-    'Dropped',
-    'Paused'
+    'Finished',
+    'Paused',
+    'Dropped'
 ]
 
 /**
@@ -19,8 +19,8 @@ export const libraryStatuses = [
  *
  * library: lista de obras guardadas.
  * changeWorkState(obraId, status, obra): añade o modifica una obra.
- * eliminarObra(obraId): elimina una obra.
- * obtenerEstadoObra(obraId): consulta el estado de una obra.
+ * deleteWork(obraId): elimina una obra.
+ * getWorkState(obraId, obra): consulta el estado de una obra.
  */
 
 const LibraryContext = createContext(null)
