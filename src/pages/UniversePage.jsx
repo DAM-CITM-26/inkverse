@@ -11,48 +11,22 @@ import ErrorState from '../components/molecules/ErrorState'
 import Loading from '../components/molecules/Loading'
 
 import {
-  contarObrasPorFormato,
-  filtrarObrasPorFormato,
-  ordenarObrasPorRuta,
+  resolverParametrosSaga,
+  prepararDatosUniverso,
 } from '../utils/universos'
 
 import { useSaga } from '../hooks/useSaga'
 import universos from '../data/universos.json'
 
-// IDs de Wikidata conocidos para cada universo.
-const IDS_SAGAS = {
-  LosJuegosDelHambre: 'Q11679',
-  HarryPotter: 'Q8337',
-  Dune: 'Q6095696',
-}
-
 function UniversePage() {
   // App.jsx define la ruta como /universe/:slug.
   const { slug } = useParams()
-  const id = slug
 
-  // Buscar el universo local mediante su slug.
-  const universoLocal = universos.find(
-    (universo) => universo.slug === id
-  )
-
-  // Comprobar si la URL contiene un ID de Wikidata.
-  const esIdWikidata = /^Q\d+$/.test(id ?? '')
-
-  // Buscar si el universo tiene un ID de Wikidata conocido.
-  const idWikidataLocal = IDS_SAGAS[id]
-
-  // Preparar los parámetros para obtener la saga.
-  const parametrosSaga = esIdWikidata
-    ? { id }
-    : idWikidataLocal
-      ? { id: idWikidataLocal }
-      : universoLocal
-        ? {
-            autor: universoLocal.author,
-            saga: universoLocal.title,
-          }
-        : { id }
+  // Resolver el universo local y los parámetros necesarios para useSaga.
+  const {
+    universoLocal,
+    parametrosSaga,
+  } = resolverParametrosSaga(slug, universos)
 
   // Estados de los controles de visualización.
   const [format, setFormat] = useState('all')
@@ -106,52 +80,28 @@ function UniversePage() {
   const universeTitle = universoLocal?.title || saga.title || 'Unknown universe'
   const universeAuthor = universoLocal?.author || saga.author || ''
 
-  // Obtener las obras y las rutas de la saga.
+  // Obtener las obras de la saga.
   const works = saga.obras || []
 
-  const rutas = saga.rutas || {
-    secuencias: [],
-    sinPosicion: [],
-    ciclos: [],
-  }
-
-  // Contar libros y películas.
-  const booksCount = contarObrasPorFormato(works, 'Libro')
-  const moviesCount = contarObrasPorFormato(works, 'Película')
-
-  // Filtrar obras por formato.
-  const filteredWorks = filtrarObrasPorFormato(works, format)
+  // Preparar los datos para mostrarlos según el formato seleccionado.
+  const {
+    booksCount,
+    moviesCount,
+    secuenciasFiltradas,
+    obrasSinPosicion,
+    obrasEnCiclos,
+    sortedWorks,
+  } = prepararDatosUniverso(
+    works,
+    saga.rutas,
+    format
+  )
 
   // Nombres de las rutas.
   const routeLabels = {
     sequential: 'Sequential',
     published: 'Published',
   }
-
-  // Filtrar las obras de cada secuencia por formato.
-  const secuenciasFiltradas = rutas.secuencias
-    .map((secuencia) => ({
-      ...secuencia,
-      obras: filtrarObrasPorFormato(secuencia.obras, format),
-    }))
-    .filter((secuencia) => secuencia.obras.length > 0)
-
-  // Obras sin posición secuencial confirmada.
-  const obrasSinPosicion = filtrarObrasPorFormato(
-    rutas.sinPosicion,
-    format
-  )
-
-  // Obras que pertenecen a relaciones que forman ciclos.
-  const obrasEnCiclos = rutas.ciclos.flatMap((ciclo) =>
-    filtrarObrasPorFormato(ciclo.obras, format)
-  )
-
-  // Ruta Published: todas las obras ordenadas por fecha.
-  const sortedWorks = ordenarObrasPorRuta(
-    filteredWorks,
-    'published'
-  )
 
   return (
     <main className="universe-page">
