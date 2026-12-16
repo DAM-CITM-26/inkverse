@@ -6,7 +6,11 @@ import {
     contarObraPorEstado,
     obtenerEntradasRecientes,
     filtrarPorFidelidad,
-    combinarConBiblioteca
+    combinarConBiblioteca,
+    progresoAlCambiarEstado,
+    aplicarEstado,
+    quitarObra,
+    describirEstado
 } from './library.js'
 
 
@@ -307,6 +311,164 @@ describe('combinarConBiblioteca', () => {
         expect(resultado).toEqual([obraCombinada])
         expect(entradas).toEqual([entrada])
         expect(obrasAPI).toEqual([obra])
+    })
+
+})
+
+
+// ----------------------------------------
+// 6. Selector de estado: progresoAlCambiarEstado
+// ----------------------------------------
+
+describe('progresoAlCambiarEstado', () => {
+
+    it('Finished pone el progreso al 100 %', () => {
+        expect(progresoAlCambiarEstado('Finished', 40)).toBe(100)
+    })
+
+    it('Want vuelve a 0 %: todavía no la ha empezado', () => {
+        expect(progresoAlCambiarEstado('Want', 40)).toBe(0)
+    })
+
+    it('In progress, Paused y Dropped conservan el progreso', () => {
+        expect(progresoAlCambiarEstado('In progress', 40)).toBe(40)
+        expect(progresoAlCambiarEstado('Paused', 40)).toBe(40)
+        expect(progresoAlCambiarEstado('Dropped', 40)).toBe(40)
+    })
+
+    it('una obra terminada que pasa a otro estado empieza desde 0 %', () => {
+        expect(progresoAlCambiarEstado('In progress', 100)).toBe(0)
+        expect(progresoAlCambiarEstado('Paused', 100)).toBe(0)
+    })
+
+    it('sin progreso previo devuelve 0', () => {
+        expect(progresoAlCambiarEstado('In progress')).toBe(0)
+        expect(progresoAlCambiarEstado('Paused', undefined)).toBe(0)
+    })
+
+})
+
+
+// ----------------------------------------
+// 7. Selector de estado: aplicarEstado y quitarObra
+// ----------------------------------------
+
+describe('aplicarEstado', () => {
+
+    const obraNueva = { id: 'wd-Q1', title: 'Dune', format: 'Libro', externalIds: { wikidata: 'Q1' } }
+
+    it('añade la obra nueva con su copia y el progreso del estado', () => {
+        const resultado = aplicarEstado([], 'Q1', 'In progress', obraNueva)
+
+        expect(resultado).toEqual([{
+            obraId: 'Q1',
+            status: 'In progress',
+            progress: 0,
+            fidelity: null,
+            obra: { ...obraNueva, id: 'Q1' }
+        }])
+    })
+
+    it('una obra nueva marcada como Finished entra al 100 %', () => {
+        expect(aplicarEstado([], 'Q1', 'Finished', obraNueva)[0].progress).toBe(100)
+    })
+
+    it('no añade nada si la obra es nueva y no se pasan sus datos', () => {
+        expect(aplicarEstado([], 'Q1', 'Want')).toEqual([])
+    })
+
+    it('cambia el estado de una obra existente y conserva el resto', () => {
+        const lista = [{ obraId: 'Q1', status: 'In progress', progress: 40, fidelity: 85 }]
+
+        expect(aplicarEstado(lista, 'Q1', 'Paused', obraNueva)).toEqual([
+            { obraId: 'Q1', status: 'Paused', progress: 40, fidelity: 85 }
+        ])
+    })
+
+    it('al terminar la obra, el progreso pasa a 100 %', () => {
+        const lista = [{ obraId: 'Q1', status: 'In progress', progress: 40, fidelity: null }]
+
+        expect(aplicarEstado(lista, 'Q1', 'Finished', obraNueva)[0].progress).toBe(100)
+    })
+
+    it('encuentra la obra aunque esté guardada con otro de sus ids', () => {
+        const lista = [{ obraId: 'Q1', status: 'Want', progress: 0, fidelity: null }]
+        const obra = { externalIds: { wikidata: 'Q1' } }
+
+        const resultado = aplicarEstado(lista, 'wd-Q1', 'Finished', obra)
+
+        expect(resultado).toHaveLength(1)
+        expect(resultado[0].status).toBe('Finished')
+    })
+
+    it('no modifica la lista original', () => {
+        const lista = Object.freeze([
+            Object.freeze({ obraId: 'Q1', status: 'Want', progress: 0, fidelity: null })
+        ])
+
+        aplicarEstado(lista, 'Q1', 'Finished', obraNueva)
+
+        expect(lista[0].status).toBe('Want')
+    })
+
+})
+
+describe('quitarObra', () => {
+
+    const lista = [
+        { obraId: 'Q1', status: 'Want' },
+        { obraId: 'Q2', status: 'Paused' }
+    ]
+
+    it('quita solo la obra indicada', () => {
+        expect(quitarObra(lista, 'Q1')).toEqual([{ obraId: 'Q2', status: 'Paused' }])
+    })
+
+    it('si la obra no está, devuelve la misma lista', () => {
+        expect(quitarObra(lista, 'Q9')).toEqual(lista)
+    })
+
+    it('la quita aunque esté guardada con otro de sus ids', () => {
+        const resultado = quitarObra(lista, 'wd-Q1', { externalIds: { wikidata: 'Q1' } })
+
+        expect(resultado.map((entrada) => entrada.obraId)).toEqual(['Q2'])
+    })
+
+})
+
+
+// ----------------------------------------
+// 8. Selector de estado: describirEstado
+// ----------------------------------------
+
+describe('describirEstado', () => {
+
+    it('se adapta al formato: los libros se leen y el resto se ve', () => {
+        expect(describirEstado('Want', 'Libro')).toBe('On your list to read.')
+        expect(describirEstado('Want', 'Película')).toBe('On your list to watch.')
+        expect(describirEstado('Want', 'Serie')).toBe('On your list to watch.')
+    })
+
+    it('In progress indica el progreso y que aparece en Continue Reading', () => {
+        expect(describirEstado('In progress', 'Libro', 30))
+            .toBe("You're reading this (30%). It appears in Continue Reading.")
+        expect(describirEstado('In progress', 'Serie', 0))
+            .toBe("You're watching this (0%). It appears in Continue Reading.")
+    })
+
+    it('Paused indica dónde se dejó, si hay progreso', () => {
+        expect(describirEstado('Paused', 'Libro', 40)).toBe('Paused at 40%.')
+        expect(describirEstado('Paused', 'Libro', 0)).toBe('Paused.')
+    })
+
+    it('Finished y Dropped tienen su propia frase', () => {
+        expect(describirEstado('Finished', 'Libro', 100)).toBe('You finished this.')
+        expect(describirEstado('Dropped', 'Libro', 20)).toBe('You dropped this.')
+    })
+
+    it('sin estado invita a añadir la obra a la biblioteca', () => {
+        expect(describirEstado(null, 'Libro'))
+            .toBe('Choose a status to add it to your library.')
     })
 
 })

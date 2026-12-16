@@ -17,3 +17,15 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.status-select__remove {
+  min-height: 44px;
+  padding: 4px 16px;
+  border: none;
+  background: none;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

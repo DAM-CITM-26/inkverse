@@ -186,7 +186,7 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
 | Propiedad | Tipo | Ejemplo | Qué es |
 |-----------|------|---------|--------|
 | `obraId` | texto | `"Q102448"` | Identificador externo único en la biblioteca |
-| `progress` | número | `30` | Progreso inicializado a 0 al añadir una obra |
+| `progress` | número | `30` | Porcentaje avanzado (0-100). Se ajusta solo al cambiar el estado (ver «Estado y progreso») |
 | `fidelity` | número o null | `71` | Fidelidad de la obra si está disponible |
 | `obra` | objeto opcional | | Copia en memoria con `id` igual a `obraId` |
 | `status` | texto | `"In progress"` | Estado de la obra en la biblioteca. Uno de: `"Want"`, `"In progress"`, `"Finished"`, `"Paused"`, `"Dropped"` |
@@ -222,14 +222,32 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
 - Al montar el proveedor, el efecto de `useLibraryState` recuerda el JSON inicial sin escribir en `localStorage`. Así se respetan los datos originales incluso si la lectura descartó entradas o React repite el efecto en `StrictMode`.
 - Cuando cambia el contenido, se guarda la lista completa en `inkverse_library`, incluidas las copias de las obras. Al eliminar la última obra se guarda `[]`. Si falla la escritura, los cambios siguen disponibles en el contexto durante la sesión y se muestra un aviso en la consola.
 - Para Wikidata, `WorkPage` transforma `wd-Q102448` en `Q102448`. Open Library y TVmaze conservan sus prefijos, por ejemplo `ol-OL123W` y `tvmaze-123`. Los números de `obras.json` pertenecen al catálogo local.
-- El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Para un ID existente solo se actualiza el estado.
+- El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Para un ID existente se actualiza el estado y su progreso se ajusta según la tabla «Estado y progreso».
+- El botón «Remove from library» del selector quita la obra de la biblioteca (`deleteWork`), aunque esté guardada con otro de sus ids.
+- **Continue Reading** (Home) muestra las entradas con estado `In progress` (`obtenerObrasEnCurso`). Las pausadas, abandonadas, terminadas o pendientes no aparecen, aunque tengan progreso guardado.
 - `combinarConBiblioteca` busca la obra entre los resultados de Wikidata y, si falta, utiliza la copia guardada. Así se muestran también los libros de Open Library y las series de TVmaze.
 - Un estado sin ninguna entrada (por ejemplo, ninguna obra en `Dropped`) es válido. El filtro devuelve una lista vacía y el contador, `0`.
 - Los valores de `status` se escriben igual en los datos, en `StatusTabs` y en las funciones de `src/utils/`. Si no coinciden, el filtro no encuentra nada y no da error.
+
+**Estado y progreso**
+
+El selector de estado mantiene coherentes el estado y el progreso (`progresoAlCambiarEstado`):
+
+| Al cambiar a | El progreso pasa a |
+|--------------|--------------------|
+| `Want` | `0` |
+| `In progress` | Se conserva (`0` si la obra estaba `Finished`) |
+| `Paused` / `Dropped` | Se conserva (`0` si la obra estaba `Finished`) |
+| `Finished` | `100` |
+
+`describirEstado` genera la frase que `WorkPage` muestra bajo el selector, adaptada al formato: los libros se «leen» y las películas y series se «ven».
 
 **Funciones de `src/utils/` que la usan**
  
 - `filtrarBibliotecaPorEstado(library, status)`: devuelve las entradas con ese estado, o todas con `"All"`.
 - `contarObraPorEstado(library, status)`: devuelve cuántas entradas hay con ese estado, o el total con `"All"`.
+- `aplicarEstado(library, obraId, status, obra)`: devuelve la biblioteca con la obra añadida o con su estado y progreso cambiados.
+- `quitarObra(library, obraId, obra)`: devuelve la biblioteca sin esa obra.
+- `progresoAlCambiarEstado(status, progresoActual)` y `describirEstado(status, format, progress)`: reglas y texto del selector.
  
 **Lo usan** `WorkPage` para guardar y consultar el estado, `LibraryPage` para filtrar y mostrar las obras y `ProfilePage` para la actividad reciente.
