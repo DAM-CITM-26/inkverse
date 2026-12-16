@@ -1,9 +1,7 @@
 /**
  * Devuelve las obras (o entradas de la biblioteca) que el usuario tiene
- * empezadas: solo las que tienen un progreso entre 1 y 99.
+ * en curso: las que están en estado In progress, tengan o no progreso.
  */
 export function obtenerObrasEnCurso(obras) {
-  return obras.filter(
-    (obra) => obra.progress > 0 && obra.progress < 100
-  )
+  return obras.filter((obra) => obra.status === 'In progress')
 }
