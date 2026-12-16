@@ -28,6 +28,7 @@ import {
   adaptarLibroOpenLibrary,
   adaptarPeliculasWikidata,
   adaptarSerieTvmaze,
+  adaptarObrasWikidata,
   enriquecerObra,
 } from "./adaptadores.js";
 
@@ -122,6 +123,34 @@ assert.equal(resultado.title, "Los juegos del hambre"); // no pasa a inglés
 assert.equal(resultado.cover, libro.cover);
 // La obra original sigue igual: enriquecerObra devolvió un objeto nuevo.
 assert.equal(obra.cover, undefined); // no modifica el original (función pura)
+
+// ---------------------------------------------------------------------------
+// OBRAS DE WIKIDATA POR ID: géneros y descripción
+// ---------------------------------------------------------------------------
+// Una obra con varios géneros llega en varias filas: se junta en una sola,
+// sin repetir géneros y sin guardar etiquetas que son solo un ID ("Q123").
+const entidad = (id) => ({ value: `http://www.wikidata.org/entity/${id}` });
+const filaObra = (genero, year) => ({
+  obra: entidad("Q212965"),
+  obraLabel: { value: "Los juegos del hambre" },
+  formato: { value: "Libro" },
+  year: { value: String(year) },
+  ...(genero ? { generoLabel: { value: genero } } : {}),
+});
+const [obraWd] = adaptarObrasWikidata({
+  results: { bindings: [
+    filaObra("ciencia ficción", 2008),
+    filaObra("distopía", 2008),
+    filaObra("ciencia ficción", 2009), // repetido: no se añade otra vez
+    filaObra("Q123", 2008),            // sin nombre real: se ignora
+    filaObra(null, 2008),              // fila sin género
+  ] },
+});
+assert.deepEqual(obraWd.genres, ["ciencia ficción", "distopía"]);
+// La descripción empieza en null (regla 2); api.js la rellena desde Wikipedia.
+assert.equal(obraWd.description, null);
+// Una obra sin ningún género tiene lista vacía, no undefined.
+assert.deepEqual(adaptarObrasWikidata({ results: { bindings: [filaObra(null, 2008)] } })[0].genres, []);
 
 // Si se llega aquí, ningún assert ha fallado.
 console.log("✅ Todas las pruebas pasan");

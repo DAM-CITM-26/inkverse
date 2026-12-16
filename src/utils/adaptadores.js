@@ -271,8 +271,8 @@ const porAño = (a, b) => {
 // Agrupa las filas de Wikidata por obra. Una misma obra aparece en varias
 // filas (una por fecha de publicación, por género...): se queda una sola,
 // con el año más antiguo. Devuelve las obras ordenadas por año:
-//   [{ id, title, year, format, cover, author, saga, externalIds }]
-// cover queda en null: la añade api.js desde Wikipedia.
+//   [{ id, title, year, format, cover, author, authors, genres, description, saga, externalIds }]
+// cover y description quedan en null: las añade api.js desde Wikipedia.
 
 function agruparObrasWikidata(filas) {
   const obras = new Map();
@@ -283,6 +283,7 @@ function agruparObrasWikidata(filas) {
 
     const year = aNumero(fila.year?.value);
     const autor = textoWikidata(fila.autorLabel);
+    const genero = textoWikidata(fila.generoLabel);
     const basedOnId = idWikidata(fila.libro);
     const previa = obras.get(id);
 
@@ -299,6 +300,8 @@ function agruparObrasWikidata(filas) {
         cover: null,
         author: autor,
         authors: autor ? [autor] : [],
+        genres: genero ? [genero] : [],
+        description: null, // la añade api.js desde Wikipedia
         saga: sagaId
           ? {
               id: sagaId,
@@ -321,6 +324,10 @@ function agruparObrasWikidata(filas) {
 
       if (autor && !previa.authors.includes(autor)) {
         previa.authors.push(autor);
+      }
+
+      if (genero && !previa.genres.includes(genero)) {
+        previa.genres.push(genero);
       }
 
       if (basedOnId) {
