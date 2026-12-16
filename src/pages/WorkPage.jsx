@@ -6,7 +6,7 @@ import './WorkPage.css'
 import { useWorkDetail } from '../hooks/useWorkDetail'
 import { useLibrary } from '../hooks/useLibrary'
 import StatusSelect from '../components/molecules/StatusSelect'
-import { idBibliotecaDesdeRuta } from '../utils/library'
+import { describirEstado, idBibliotecaDesdeRuta } from '../utils/library'
 import RESENAS from '../data/resenas.json'
 import OBRAS from '../data/obras.json'
 import { obtenerResenasDeObra } from '../utils/resenas'
@@ -18,7 +18,7 @@ function WorkPage() {
   // useNavigate permite volver a la pantalla anterior sin fijar una ruta concreta.
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getWorkState, changeWorkState } = useLibrary()
+  const { getWorkEntry, changeWorkState, deleteWork } = useLibrary()
   // La biblioteca guarda las obras de Wikidata por su ID sin prefijo.
   const obraId = idBibliotecaDesdeRuta(id)
 
@@ -82,6 +82,11 @@ function WorkPage() {
       </main>
     )
   }
+
+  // Entrada de la obra en la biblioteca (null si todavía no se ha añadido).
+  // Se consulta aquí, con la obra ya cargada, porque la biblioteca puede
+  // guardarla con otro de sus ids (Q..., ol-..., tvmaze-...).
+  const entrada = getWorkEntry(obraId, obra)
 
   return (
     // data-work-id conserva el identificador en el HTML.
@@ -179,9 +184,15 @@ function WorkPage() {
       {/* Estado de la obra en la biblioteca del usuario. */}
       <section className="work-page__status">
         <StatusSelect
-          value={getWorkState(obraId, obra)}
+          value={entrada?.status ?? null}
           onChange={(status) => changeWorkState(obraId, status, obra)}
+          onRemove={entrada ? () => deleteWork(obraId, obra) : undefined}
         />
+
+        {/* Explica el estado según el formato (leer/ver) y el progreso. */}
+        <p className="work-page__status-hint">
+          {describirEstado(entrada?.status ?? null, obra.format, entrada?.progress)}
+        </p>
       </section>
 
       {/* Espacio reservado para mostrar el universo al que pertenece la obra.

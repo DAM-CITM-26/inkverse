@@ -117,6 +117,12 @@
   font-size: 0.75rem;
 }
 
+.work-page__status-hint {
+  margin: 0;
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
 /* Universo */
 
 .work-page__universe {

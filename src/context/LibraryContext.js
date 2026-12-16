@@ -13,7 +13,7 @@ export const libraryStatuses = [
  * Contexto global de My Library.
  *
  * Estructura de cada entrada:
- * { obraId, status, obra? }  (obra: copia de los datos al añadirla)
+ * { obraId, status, progress, fidelity, obra? }  (obra: copia de los datos al añadirla)
  *
  * Datos y operaciones que proporciona:
  *
