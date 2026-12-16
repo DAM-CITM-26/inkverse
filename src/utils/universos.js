@@ -1,3 +1,4 @@
+import { ID_WIKIDATA } from '../constants/index.js';
 
 /**
  * Obtiene todas las obras que pertenecen a un universo.
@@ -437,7 +438,7 @@ export function resolverParametrosSaga(slug, universos) {
   }
 
   // Comprobar si el valor recibido ya es un ID de Wikidata.
-  const esIdWikidata = /^Q\d+$/.test(slug ?? '')
+  const esIdWikidata = ID_WIKIDATA.test(slug ?? '')
 
   // Buscar si existe un universo con ese slug en los datos locales.
   const universoLocal = buscarUniversoPorSlug(

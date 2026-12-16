@@ -1,4 +1,4 @@
-const DEFAULT_AVATAR = "images/user-pfp.svg";
+import { DEFAULT_AVATAR } from '../../constants/index.js';
 
 function UserAvatar({ src, alt }) {
   return (
