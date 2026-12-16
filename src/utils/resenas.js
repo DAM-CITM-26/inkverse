@@ -56,7 +56,6 @@ export function obtenerResenaDestacada(resenas, username) {
   return [...delUsuario].sort(
     (a, b) => b.props.rating - a.props.rating
   )[0] ?? null
-  
 }
 
 /**
