@@ -1,3 +1,19 @@
+/**
+ * Estructura de una reseña (src/data/resenas.json):
+ * {
+ *   id: number,
+ *   type: 'review',
+ *   obraId: number,          // id local de la obra en obras.json
+ *   props: {
+ *     username: string,
+ *     rating: number,        // de 1 a 5
+ *     text: string,          // texto visible siempre
+ *     userImage?: string,    // opcional
+ *     spoiler: boolean,      // true = contiene spoilers (única fuente de verdad)
+ *     spoilerText: string    // texto oculto; "" si spoiler es false
+ *   }
+ * }
+ */
 
 /**
  * Devuelve las reseñas de una obra concreta.
@@ -40,4 +56,20 @@ export function obtenerResenaDestacada(resenas, username) {
   return [...delUsuario].sort(
     (a, b) => b.props.rating - a.props.rating
   )[0] ?? null
+}
+
+/**
+ * Indica si una reseña contiene spoilers.
+ * Solo cuenta como spoiler si props.spoiler es exactamente true:
+ * false, undefined, "true" (string) o una reseña sin props NO son spoiler.
+ */
+export function tieneSpoiler(resena) {
+  return resena?.props?.spoiler === true
+}
+
+/**
+ * Devuelve solo las reseñas marcadas como spoiler, en el mismo orden.
+ */
+export function filtrarResenasConSpoiler(resenas) {
+  return resenas.filter(tieneSpoiler)
 }
