@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import initialLibrary from '../data/library.json'
 import { libraryStatuses } from '../context/LibraryContext'
-import { buscarEntrada } from '../utils/library'
+import { aplicarEstado, buscarEntrada, quitarObra } from '../utils/library'
 const CLAVE = 'inkverse:library'
 
 // library.json solo se usa la primera vez, o si lo guardado no se puede leer.
@@ -37,53 +37,31 @@ export function useLibraryState() {
             return
         }
 
-        setLibrary((prev) => {
-
-            // Busca la obra por cualquiera de sus ids (Q..., ol-..., tvmaze-...)
-            const existente = buscarEntrada(prev, obraId, obra)
-
-            if (existente) {
-                return prev.map((entry) =>
-                    entry === existente
-                        ? { ...entry, status }
-                        : entry
-                )
-            }
-
-            // Las obras nuevas necesitan una copia para mostrarse sin depender de useWorks.
-            if (!obra) return prev
-
-            const entry = {
-                obraId,
-                status,
-                progress: 0,
-                fidelity: obra.fidelity ?? null,
-                obra: { ...obra, id: obraId }
-            }
-
-            return [...prev, entry]
-        })
+        // La lógica (buscar la obra por cualquiera de sus ids, añadirla o cambiar
+        // su estado y ajustar el progreso) está en utils/library.js.
+        setLibrary((prev) => aplicarEstado(prev, obraId, status, obra))
     }
 
     /** Elimina una obra de la biblioteca */
-    function deleteWork(obraId) {
+    function deleteWork(obraId, obra) {
+        setLibrary((prev) => quitarObra(prev, obraId, obra))
+    }
 
-        setLibrary((prev) =>
-            prev.filter(
-                (entry) => entry.obraId !== obraId
-            )
-        )
+    /** Devuelve la entrada de la obra ({ status, progress... }) o null si no está */
+    function getWorkEntry(obraId, obra) {
+        return buscarEntrada(library, obraId, obra) ?? null
     }
 
     /** Consulta el estado de una obra */
     function getWorkState(obraId, obra) {
-        return buscarEntrada(library, obraId, obra)?.status ?? null
+        return getWorkEntry(obraId, obra)?.status ?? null
     }
 
     return {
         library,
         changeWorkState,
         deleteWork,
+        getWorkEntry,
         getWorkState
     }
 }
