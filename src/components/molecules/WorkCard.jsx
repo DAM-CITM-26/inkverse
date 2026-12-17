@@ -21,12 +21,13 @@ function WorkCard({ work, index }) {
   // como por la versión estática.
   const contenido = (
     <>
-      {/* Portada de la API (Wikipedia). Si no hay, no se pinta nada. */}
+      {/* Portada de la API (Wikipedia). Si no hay, no se pinta nada.
+          alt="" porque es decorativa: el título ya aparece debajo. */}
       {work.cover && (
         <img
           className={styles.cover}
           src={work.cover}
-          alt={work.title}
+          alt=""
         />
       )}
 
@@ -35,7 +36,8 @@ function WorkCard({ work, index }) {
       </span>
 
       <h3 className={styles.title}>
-        {work.title}
+        {/* Si la API no trae título, se muestra un texto para que el enlace tenga nombre. */}
+        {work.title ?? 'Untitled work'}
       </h3>
     </>
   )
@@ -54,7 +56,6 @@ function WorkCard({ work, index }) {
     <Link
       className={styles.card}
       to={ruta}
-      aria-label={`Ver detalles de ${work.title}`}
     >
       {contenido}
     </Link>
