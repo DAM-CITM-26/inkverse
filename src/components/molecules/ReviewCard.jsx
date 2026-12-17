@@ -2,6 +2,7 @@ import { obtenerRutaImagen } from '../../utils/assets';
 import { useState } from 'react'
 import alertTriangleIcon from '../../assets/icons/alert-triangle.svg'
 import { DEFAULT_AVATAR } from '../../constants/index.js';
+import styles from './ReviewCard.module.css'
 /**
  * ReviewCard
  * Tarjeta reutilizable para mostrar una reseña.
@@ -29,14 +30,14 @@ export default function ReviewCard({
   const [revealed, setRevealed] = useState(false)
 
   return (
-    <article className="review-card">
-      <div className="review-card__header">
+    <article className={styles.card}>
+      <div className={styles.header}>
 
         {/* Avatar del usuario.
             Si userImage no viene en las props, utiliza la imagen predeterminada.
             Si la imagen personalizada falla al cargar, también utiliza el avatar predeterminado. */}
         <img
-          className="review-card__avatar"
+          className={styles.avatar}
           src={obtenerRutaImagen(userImage)}
           alt={`${username}'s profile`}
           onError={(e) => {
@@ -48,12 +49,12 @@ export default function ReviewCard({
           }}
         />
 
-        <span className="review-card__username">
+        <span className={styles.username}>
           {username}
         </span>
 
         <div
-        className="review-card__rating"
+        className={styles.rating}
         role="img"
         aria-label={`${rating} de 5 estrellas`}
         >
@@ -62,8 +63,8 @@ export default function ReviewCard({
             key={index}
             className={
                 index < rating
-                ? 'review-card__star review-card__star--filled'
-                : 'review-card__star review-card__star--empty'
+                ? `${styles.star} ${styles.starFilled}`
+                : `${styles.star} ${styles.starEmpty}`
             }
             >
             {index < rating ? '★' : '☆'}
@@ -72,15 +73,15 @@ export default function ReviewCard({
         </div>
       </div>
 
-      <p className="review-card__text">{text}</p>
+      <p className={styles.text}>{text}</p>
 
       {spoiler && (
-        <div className="spoiler-box">
-          <div className="spoiler-box__heading">
+        <div className={styles.spoiler}>
+          <div className={styles.spoilerHeading}>
             <img
               src={alertTriangleIcon}
               alt=""
-              className="spoiler-box__icon"
+              className={styles.spoilerIcon}
             />
 
             <strong>This review may contain spoilers.</strong>
@@ -89,15 +90,15 @@ export default function ReviewCard({
           <p
             className={
               revealed
-                ? 'spoiler-box__content is-revealed'
-                : 'spoiler-box__content'
+                ? `${styles.spoilerContent} ${styles.revealed}`
+                : styles.spoilerContent
             }
           >
             {spoilerText}
           </p>
 
           <button
-            className="spoiler-box__button"
+            className={styles.spoilerButton}
             type="button"
             onClick={() => setRevealed(!revealed)}
           >

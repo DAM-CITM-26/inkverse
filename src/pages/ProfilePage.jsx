@@ -11,6 +11,7 @@ import FavouritesSection from "../components/navigation/FavouritesSection";
 import RecentSection from "../components/navigation/RecentSection";
 import FeaturedReviewSection from "../components/navigation/FeaturedReviewSection";
 import ProfileActions from "../components/molecules/ProfileActions";
+import styles from './ProfilePage.module.css'
 
 function ProfilePage() {
 const { library } = useLibrary();
@@ -20,7 +21,7 @@ const { data: obrasRecientes, loading, error, retry } = useWorks(entradasRecient
 const recientes = combinarConBiblioteca(entradasRecientes, obrasRecientes);
 const destacada = obtenerResenaDestacada(resenas, profile.username);
   return (
-    <main className="profile-page">
+    <main className={styles.page}>
       <ProfileActions />
     <ProfileHeader
       name={profile.name}

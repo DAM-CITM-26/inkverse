@@ -3,11 +3,12 @@ import obras from "../data/obras.json";
 import { prepararUniversosGuardados } from "../utils/universos";
 import DiscoverBanner from "../components/molecules/DiscoverBanner";
 import UniverseCard from "../components/molecules/UniverseCard";
+import styles from './MyUniversesPage.module.css'
 
 function MyUniversesPage() {
   const guardados = prepararUniversosGuardados(universos, obras);
   return (
-    <div className="universes-page">
+    <div className={styles.page}>
       <h1 className="home-section__title">My universes</h1>
       <p className="universes-page__count">{guardados.length} universes</p>
       <DiscoverBanner to="/discover" />

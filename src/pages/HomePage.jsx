@@ -12,6 +12,7 @@ import { prepararObrasEnCurso } from '../utils/home'
 
 import { useWorks } from '../hooks/useWorks'
 import { obtenerObrasEnCurso } from '../utils/obras'
+import styles from './HomePage.module.css'
 
 // Mensaje del ErrorState según el error: 429 = Wikidata pide esperar.
 const mensajeDeError = (error) =>
@@ -37,13 +38,13 @@ function HomePage() {
   )
 
   return (
-    <main className="home">
+    <main className={styles.page}>
 
-      <header className="home__header">
+      <header className={styles.header}>
         <Logo />
       </header>
 
-      <div className="home__content">
+      <div className={styles.content}>
 
         <HomeHero
           title="What will you read or watch next?"

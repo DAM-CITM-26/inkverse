@@ -1,9 +1,11 @@
 
+import styles from './Logo.module.css'
+
 function Logo() {
   return (
-    <div className="logo-container">
+    <div className={styles.container}>
       <img
-        className="logo"
+        className={styles.image}
         src={import.meta.env.BASE_URL + "images/primary-logo.svg"}
         alt="Inkverse"
       />

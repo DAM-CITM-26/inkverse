@@ -1,0 +1,22 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--espacio-4);
+  align-self: stretch;
+}
+
+.back {
+  width: 26px;
+  height: 26px;
+  aspect-ratio: 1 / 1;
+}
+
+.title {
+  color: var(--warm-100, #F4E8D1);
+  font-family: var(--family-google-sans-flex, "Google Sans Flex");
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
