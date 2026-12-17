@@ -24,10 +24,6 @@
   padding: 0 var(--espacio-5);
 }
 
-.page :global(.discover-page__content .home-section__list){
-  gap: 10px;
-}
-
 /* Las tarjetas de Popular Universes ocupan todo el ancho */
 .page :global(.discover-page__content .featured-universe){
   width: 100%;
