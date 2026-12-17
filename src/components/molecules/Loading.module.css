@@ -1,6 +1,6 @@
 
 /* Contenedor del estado de carga */
-.loading-state {
+.container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,13 +15,13 @@
 }
 
 /* Animación de rotación del icono */
-.loading-state__icon {
+.icon {
   color: var(--color-primario);
   animation: loading-spin 1s linear infinite;
 }
 
 /* Estilo del mensaje de carga */
-.loading-state__message {
+.message {
   font-size: 0.9rem;
 }
 
