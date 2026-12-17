@@ -20,7 +20,6 @@ Inkverse is organized into pages and reusable components.
   - `MainLayout`
     - `HomePage`
     - `UniversePage`
-    - `ComponentStatesPreview` (temporary testing page)
     - `ErrorState` (404 fallback)
     - `MyUniversesPage`
     - `LibraryPage`
@@ -50,13 +49,6 @@ Inkverse is organized into pages and reusable components.
   - Universe works list (not yet extracted)
     - `WorkCard`
   - `EmptyState` (when the selected filter returns no works)
-
-### Component states preview
-
-- `ComponentStatesPreview`
-  - `Loading`
-  - `ErrorState`
-  - `EmptyState`
 
 ### My Universes page
 
@@ -305,27 +297,6 @@ Its current structure is:
     - `UniverseCard` (opens the selected universe page)
     - Empty message (if there are no saved universes)
 
-### 4.7. Component states preview
-
-`ComponentStatesPreview` is a temporary page used to visualize and test the three reusable state components independently.
-
-Its current structure is:
-
-- `ComponentStatesPreview`
-  - Loading
-  - Error
-    - Title
-    - Description
-    - Retry button
-  - Empty
-    - Title
-    - Description
-
-The page allows developers to switch between the three states and verify their visual appearance and behaviour.
-
-It is intended for development and testing purposes, not as a permanent application page.
-
----
 
 ## 5. Component hierarchy diagram
 
@@ -335,7 +306,6 @@ flowchart TD
 
     MainLayout --> HomePage
     MainLayout --> UniversePage
-    MainLayout --> ComponentStatesPreview
     MainLayout --> ErrorState
     MainLayout --> BottomNavigation
 
@@ -375,16 +345,10 @@ flowchart TD
     NotificationsPage --> PageHeader
     NotificationsPage --> ToggleOption
 
-    ComponentStatesPreview --> Loading
-    ComponentStatesPreview --> ErrorState
-    ComponentStatesPreview --> EmptyState
-
     BottomNavigation --> NavigationIcon
 ```
 
 Note: `UniverseHeader`, `UniverseFilters` and `UniverseWorksList` are logical sections currently implemented directly inside `UniversePage`, not independent React components yet.
-
-`ComponentStatesPreview` is a temporary development route used to test the reusable state components.
 
 ---
 
