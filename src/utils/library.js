@@ -13,12 +13,13 @@ export function filtrarBibliotecaPorEstado(library, status)
 /* Contar el número de obras que se muestra por cada estado */
 export function contarObraPorEstado(library, status)
 {
-  return filtrarBibliotecaPorEstado(quitarDuplicados(library), status).length;}
+    return filtrarBibliotecaPorEstado(quitarDuplicados(library), status).length;
+}
 
 /* Contar el número total de obras guardadas, sin depender de la pestaña */
 export function contarObrasGuardadas(library)
 {
-  return quitarDuplicados(library).length;
+    return quitarDuplicados(library).length;
 }
 
 /* Contar cuántas obras hay en cada estado: { All: 5, Want: 1, ... } */
