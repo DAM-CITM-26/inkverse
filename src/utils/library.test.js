@@ -15,7 +15,8 @@ import {
     aplicarEstado,
     quitarObra,
     describirEstado,
-    obraTerminada
+    obraTerminada,
+    buscarEntrada
 } from './library.js'
 
 
@@ -702,6 +703,64 @@ describe('obraTerminada', () => {
     it('devuelve false si la obra no está en la biblioteca', () => {
         expect(obraTerminada(null)).toBe(false)
         expect(obraTerminada(undefined)).toBe(false)
+    })
+
+})
+
+// ----------------------------------------
+// 10. Spoilers con los tres estados de biblioteca
+// ----------------------------------------
+
+// Simula lo que hace WorkPage: busca la entrada de la obra y
+// oculta los spoilers si no está terminada.
+function ocultaSpoilers(library, obraId, obra) {
+    return !obraTerminada(buscarEntrada(library, obraId, obra))
+}
+
+describe('spoilers según el estado de la biblioteca', () => {
+
+    const obra = { id: 'wd-Q1', title: 'Dune', format: 'Libro', externalIds: { wikidata: 'Q1' } }
+
+    it('obra que no está en la biblioteca: oculta los spoilers', () => {
+        expect(ocultaSpoilers([], 'Q1', obra)).toBe(true)
+    })
+
+    it('obra guardada sin terminar: oculta los spoilers', () => {
+        const want = aplicarEstado([], 'Q1', 'Want', obra)
+        const enCurso = aplicarEstado(want, 'Q1', 'In progress', obra)
+        const pausada = aplicarEstado(want, 'Q1', 'Paused', obra)
+        const abandonada = aplicarEstado(want, 'Q1', 'Dropped', obra)
+
+        expect(ocultaSpoilers(want, 'Q1', obra)).toBe(true)
+        expect(ocultaSpoilers(enCurso, 'Q1', obra)).toBe(true)
+        expect(ocultaSpoilers(pausada, 'Q1', obra)).toBe(true)
+        expect(ocultaSpoilers(abandonada, 'Q1', obra)).toBe(true)
+    })
+
+    it('obra terminada: muestra los spoilers', () => {
+        const terminada = aplicarEstado([], 'Q1', 'Finished', obra)
+
+        expect(ocultaSpoilers(terminada, 'Q1', obra)).toBe(false)
+    })
+
+    it('la reconoce terminada aunque llegue con otro de sus ids', () => {
+        const terminada = aplicarEstado([], 'Q1', 'Finished', obra)
+
+        expect(ocultaSpoilers(terminada, 'wd-Q1', obra)).toBe(false)
+    })
+
+    it('si se retoma una obra terminada, vuelve a ocultar los spoilers', () => {
+        const terminada = aplicarEstado([], 'Q1', 'Finished', obra)
+        const retomada = aplicarEstado(terminada, 'Q1', 'In progress', obra)
+
+        expect(ocultaSpoilers(retomada, 'Q1', obra)).toBe(true)
+    })
+
+    it('si se quita de la biblioteca, vuelve a ocultar los spoilers', () => {
+        const terminada = aplicarEstado([], 'Q1', 'Finished', obra)
+        const quitada = quitarObra(terminada, 'Q1', obra)
+
+        expect(ocultaSpoilers(quitada, 'Q1', obra)).toBe(true)
     })
 
 })
