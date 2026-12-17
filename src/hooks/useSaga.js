@@ -26,15 +26,8 @@ import {
 } from "../data/api.js";
 
 import { construirRutaSecuencial } from "../utils/universos.js";
+import { normalizarTexto } from "../utils/normalizarTexto.js";
 import { ID_WIKIDATA } from "../constants/index.js";
-
-function normalizarNombre(nombre) {
-  return nombre
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9]/g, '')
-    .toLowerCase();
-}
 
 // Caché simple: la saga se guarda con su clave de búsqueda y también con su
 // ID. Así, al pulsar la tarjeta de Home, la página del universo ya la tiene
@@ -52,8 +45,8 @@ export function useSaga({ id, autor, saga } = {}) {
   const clave = id
     ? esIdWikidata
       ? `id:${id}`
-      : `slug:${normalizarNombre(id)}`
-    : `nombre:${autor}|${saga}`.toLowerCase();
+      : `slug:${normalizarTexto(id).replace(/[^a-z0-9]/g, '')}`
+    : `nombre:${normalizarTexto(`${autor}|${saga}`)}`;
 
   const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState({

@@ -18,6 +18,7 @@ import {
   adaptarSagaWikidata,
   adaptarObrasWikidata,
 } from "../utils/adaptadores.js";
+import { normalizarTexto } from "../utils/normalizarTexto.js";
 import { ID_WIKIDATA } from "../constants/index.js";
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
@@ -545,10 +546,10 @@ SELECT ?saga ?nombreSaga ?libro WHERE {
 }`;
   const filas = (await pedirSparql(consulta, { signal }))?.results?.bindings ?? [];
 
-  const buscado = String(saga).toLowerCase();
+  const buscado = normalizarTexto(saga);
   const librosPorSaga = new Map(); // ID de la saga -> nº de libros
   for (const fila of filas) {
-    if (!fila.nombreSaga?.value?.toLowerCase().includes(buscado)) continue;
+    if (!normalizarTexto(fila.nombreSaga?.value).includes(buscado)) continue;
     const id = fila.saga?.value?.split("/").pop();
     if (id) librosPorSaga.set(id, (librosPorSaga.get(id) ?? 0) + 1);
   }

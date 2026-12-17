@@ -5,15 +5,7 @@ import {
   obtenerPortadaDeSaga
 } from './universos'
 import { TIPOS } from '../constants/index.js';
-
-// Quita tildes y mayúsculas para comparar: "Sinsajo" encuentra "sinsájo".
-function normalizar(texto) {
-  return (texto ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
+import { normalizarTexto } from './normalizarTexto.js'
 
 /**
  * Universos de la app cuyo título (inglés) o nombre (español) contienen el
@@ -21,13 +13,13 @@ function normalizar(texto) {
  * props que recibe UniverseCard.
  */
 export function buscarUniversos(universos, obras, termino) {
-  const buscado = normalizar(termino)
+  const buscado = normalizarTexto(termino)
   if (!buscado) return []
 
   return universos
     .filter((universo) =>
       [universo.title, universo.name].some((nombre) =>
-        normalizar(nombre).includes(buscado)
+        normalizarTexto(nombre).includes(buscado)
       )
     )
     .map((universo) => ({
