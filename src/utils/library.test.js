@@ -148,6 +148,25 @@ describe('bibliotecaVacia', () => {
 
 })
 
+
+describe('estado vacío de My Library', () => {
+
+    it('deja de estar vacía al guardar una obra', () => {
+        const despues = aplicarEstado([], 'Q1', 'Want', { title: 'Obra' })
+
+        expect(bibliotecaVacia([])).toBe(true)
+        expect(bibliotecaVacia(despues)).toBe(false)
+    })
+
+    it('vuelve a estar vacía al quitar la única obra', () => {
+        const conObra = aplicarEstado([], 'Q1', 'Want', { title: 'Obra' })
+        const sinObra = quitarObra(conObra, 'Q1')
+
+        expect(bibliotecaVacia(sinObra)).toBe(true)
+    })
+
+})
+
 // ----------------------------------------
 // 2c. contarObrasPorCadaEstado
 // ----------------------------------------
