@@ -14,7 +14,8 @@ import {
     progresoAlCambiarEstado,
     aplicarEstado,
     quitarObra,
-    describirEstado
+    describirEstado,
+    obraTerminada
 } from './library.js'
 
 
@@ -677,6 +678,30 @@ describe('describirEstado', () => {
     it('sin estado invita a añadir la obra a la biblioteca', () => {
         expect(describirEstado(null, 'Libro'))
             .toBe('Choose a status to add it to your library.')
+    })
+
+})
+
+// ----------------------------------------
+// 9. Spoilers: obraTerminada
+// ----------------------------------------
+
+describe('obraTerminada', () => {
+
+    it('devuelve true si la obra está marcada como Finished', () => {
+        expect(obraTerminada({ obraId: 'Q1', status: 'Finished', progress: 100 })).toBe(true)
+    })
+
+    it('devuelve false si la obra está en la biblioteca con otro estado', () => {
+        expect(obraTerminada({ obraId: 'Q1', status: 'Want' })).toBe(false)
+        expect(obraTerminada({ obraId: 'Q1', status: 'In progress' })).toBe(false)
+        expect(obraTerminada({ obraId: 'Q1', status: 'Paused' })).toBe(false)
+        expect(obraTerminada({ obraId: 'Q1', status: 'Dropped' })).toBe(false)
+    })
+
+    it('devuelve false si la obra no está en la biblioteca', () => {
+        expect(obraTerminada(null)).toBe(false)
+        expect(obraTerminada(undefined)).toBe(false)
     })
 
 })

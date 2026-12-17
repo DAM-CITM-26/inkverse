@@ -176,3 +176,9 @@ export function describirEstado(status, format, progress = 0) {
       return 'Choose a status to add it to your library.'
   }
 }
+
+/* Indica si el usuario ha marcado la obra como terminada.
+   entrada es lo que devuelve getWorkEntry (null si no está en la biblioteca). */
+export function obraTerminada(entrada) {
+  return entrada?.status === 'Finished'
+}
