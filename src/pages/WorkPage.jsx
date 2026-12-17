@@ -6,7 +6,7 @@ import './WorkPage.css'
 import { useWorkDetail } from '../hooks/useWorkDetail'
 import { useLibrary } from '../hooks/useLibrary'
 import StatusSelect from '../components/molecules/StatusSelect'
-import { describirEstado, idBibliotecaDesdeRuta } from '../utils/library'
+import { describirEstado, idBibliotecaDesdeRuta, obraTerminada } from '../utils/library'
 import RESENAS from '../data/resenas.json'
 import OBRAS from '../data/obras.json'
 import { obtenerResenasDeObra } from '../utils/resenas'
@@ -87,6 +87,9 @@ function WorkPage() {
   // Se consulta aquí, con la obra ya cargada, porque la biblioteca puede
   // guardarla con otro de sus ids (Q..., ol-..., tvmaze-...).
   const entrada = getWorkEntry(obraId, obra)
+
+  // Si el usuario no ha terminado la obra, se ocultan las reseñas con spoilers.
+  const ocultarSpoilers = !obraTerminada(entrada)
 
   return (
     // data-work-id conserva el identificador en el HTML.
@@ -232,6 +235,7 @@ function WorkPage() {
                 text={resena.props.text}
                 spoiler={resena.props.spoiler}
                 spoilerText={resena.props.spoilerText}
+                hideSpoilers={ocultarSpoilers}
               />
             ))}
           </div>
