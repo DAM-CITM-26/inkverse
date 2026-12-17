@@ -5,8 +5,8 @@ import Loading from "../components/molecules/Loading";
 import ErrorState from "../components/molecules/ErrorState";
 import {
   filtrarBibliotecaPorEstado,
-  contarObraPorEstado,
   contarObrasGuardadas,
+  contarObrasPorCadaEstado,
   combinarConBiblioteca,
   filtrarPorFidelidad,
 } from "../utils/library";
@@ -23,9 +23,10 @@ function LibraryPage() {
   const { data, loading, error, retry } = useWorks(library.map((e) => e.obraId));
   const entradas = filtrarBibliotecaPorEstado(library, status);
   const obrasDelEstado = combinarConBiblioteca(entradas, data);
-  const total = contarObraPorEstado(library, status);
   // Total de obras guardadas: no depende de la pestaña seleccionada.
   const totalGuardadas = contarObrasGuardadas(library);
+  // Número de obras de cada estado, para mostrarlo en las pestañas.
+  const conteos = contarObrasPorCadaEstado(library);
   const obrasVisibles = soloFieles
     ? filtrarPorFidelidad(obrasDelEstado)
     : obrasDelEstado;
@@ -33,9 +34,9 @@ function LibraryPage() {
   return (
     <div className="library-page">
       <h1 className="library-page__title">My Library</h1>
-      <p className="library-page__count">{totalGuardadas} works saved · {total} in this tab</p>
+      <p className="library-page__count">{totalGuardadas} works saved</p>
       <FidelityToggle valor={soloFieles} onCambio={setSoloFieles} />
-      <StatusTabs valor={status} onCambio={setStatus} />
+      <StatusTabs valor={status} onCambio={setStatus} conteos={conteos} />
       {loading && <Loading message="Loading your library..." />}
       {error && (
         <ErrorState
