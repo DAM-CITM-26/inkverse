@@ -53,6 +53,22 @@ describe('filtrarBibliotecaPorEstado', () => {
         ])
     })
 
+    it('filtro Want: devuelve solo las obras que el usuario quiere ver', () => {
+        const resultado = filtrarBibliotecaPorEstado(biblioteca, 'Want')
+
+        expect(resultado.map(obra => obra.obraId)).toEqual([
+            'Q11678'
+        ])
+    })
+
+    it('filtro Finished: devuelve solo las obras terminadas', () => {
+        const resultado = filtrarBibliotecaPorEstado(biblioteca, 'Finished')
+
+        expect(resultado.map(obra => obra.obraId)).toEqual([
+            'Q10307713'
+        ])
+    })
+
     it('devuelve todas las obras cuando el estado es All', () => {
         const resultado = filtrarBibliotecaPorEstado(biblioteca, 'All')
 
