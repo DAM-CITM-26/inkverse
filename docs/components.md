@@ -106,7 +106,7 @@ Inkverse is organized into pages and reusable components.
 | `WorksGrid` | Displays a Grid of thumbnails | |
 | `Loading` | Displays an animated loading indicator while data is being retrieved. | Message. |
 | `ErrorState` | Displays an error with a configurable title and description. Includes an optional retry button when an action is provided. | Title / Message / onRetry. |
-| `EmptyState` | Displays a message when no content is available. | Title / Message. |
+| EmptyState | Displays a message when no content is available. | Title / Message / Optional action (children). |
 | `DiscoverBanner` | Link to DiscoverPage | Title and description |
 | `Fidelity Toggle` | Filter works by their fidelity >75% | Contains a ToggleSwitch |
 | `ItemCover` | Item thumbnail | Can display works or universes, contains title, and fidelity Tag |
@@ -138,7 +138,7 @@ The state components are reusable across pages that depend on external data or n
 |---|---|---|
 | `Loading` | Indicates that content is being loaded through an animated icon and an informative message. | Message (optional). |
 | `ErrorState` | Communicates that an error has occurred. Displays a title, description and an optional Retry button. | Title / Message / onRetry (optional). |
-| `EmptyState` | Communicates that no content is available in a particular section. | Title / Message. |
+| `EmptyState` | Communicates that no content is available in a particular section. | Title / Message / Optional action (children).
 
 The `onRetry` property in `ErrorState` is optional. When provided, it is executed when the user clicks the Retry button. This allows the component to be used both for errors that can be retried and for errors such as 404 pages that do not require a retry action.
 

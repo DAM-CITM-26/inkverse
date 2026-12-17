@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useLibrary } from "../hooks/useLibrary";
 import { useWorks } from "../hooks/useWorks";
 import Loading from "../components/molecules/Loading";
@@ -53,7 +54,11 @@ function LibraryPage() {
         <EmptyState
           title="Your library is empty"
           message="Save a work from its page and it will appear here, sorted by status."
-        />
+        >
+          <Link to="/discover" className="btn enlace-btn">
+            Discover works
+          </Link>
+        </EmptyState>
       )}
       {!vacia && ((!loading && !error) || obrasVisibles.length > 0) && (
         <WorksGrid obras={obrasVisibles} mostrarEstado={status === "All"} />
