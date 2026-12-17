@@ -87,7 +87,7 @@
   align-self: stretch;
   gap: 6px;
   padding: 8px 0;
-  color: var(--color-texto);
+  color: var(--color-fondo);
   font-family: var(--fuente);
   font-size: 12px;
 }
