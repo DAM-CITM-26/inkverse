@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { buscarObras, esCancelacion } from "../data/api.js";
 import { useDebounce } from "./useDebounce.js";
+import { normalizarTexto } from "../utils/normalizarTexto.js";
 
 const FORMATOS = ["Libro", "Película", "Serie"];
 
@@ -54,7 +55,7 @@ export function useSearch(termino, { formato = "all", delay = 400 } = {}) {
   const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState({ clave: null, results: [], error: null });
 
-  const claveCache = `${formato}:${texto.toLowerCase()}`;
+  const claveCache = `${formato}:${normalizarTexto(texto)}`;
   const clave = `${claveCache}:${intento}`;
 
   useEffect(() => {
