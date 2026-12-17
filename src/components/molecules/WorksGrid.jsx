@@ -8,7 +8,7 @@ function WorksGrid({ obras, mostrarEstado = false }) {
   }
 
   return (
-    <ul className={`${styles.grid} works-grid`}>
+    <ul className={styles.grid}>
       {obras.map((obra) => (
         <li key={obra.id}>
           <ItemCover
