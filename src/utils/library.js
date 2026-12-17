@@ -1,3 +1,5 @@
+import { libraryStatuses } from "../context/LibraryContext";
+
 // La biblioteca (library.json) guarda solo los datos del usuario de cada
 // obra: su ID de Wikidata (obraId), estado, progreso y fidelidad.
 // Los datos de la obra (título, portada...) vienen de la API.
@@ -11,7 +13,23 @@ export function filtrarBibliotecaPorEstado(library, status)
 /* Contar el número de obras que se muestra por cada estado */
 export function contarObraPorEstado(library, status)
 {
-    return filtrarBibliotecaPorEstado(library, status).length;
+    return filtrarBibliotecaPorEstado(quitarDuplicados(library), status).length;
+}
+
+/* Contar el número total de obras guardadas, sin depender de la pestaña */
+export function contarObrasGuardadas(library)
+{
+    return quitarDuplicados(library).length;
+}
+
+/* Contar cuántas obras hay en cada estado: { All: 5, Want: 1, ... } */
+export function contarObrasPorCadaEstado(library)
+{
+    const conteos = { All: contarObrasGuardadas(library) };
+    libraryStatuses.forEach((estado) => {
+        conteos[estado] = contarObraPorEstado(library, estado);
+    });
+    return conteos;
 }
 
 /* Entradas de la biblioteca para "Recent activity": en curso o terminadas */
@@ -79,6 +97,17 @@ export function buscarEntrada(library, obraId, obra) {
   )
 }
 
+/* Deja una sola entrada por obra (la primera), aunque esté guardada con otro de sus ids */
+export function quitarDuplicados(library)
+{
+    const unicas = [];
+    library.forEach((entrada) => {
+        if (!buscarEntrada(unicas, entrada.obraId, entrada.obra)) {
+            unicas.push(entrada);
+        }
+    });
+    return unicas;
+}
 
 /* Progreso que corresponde al cambiar de estado */
 export function progresoAlCambiarEstado(status, progresoActual = 0) {

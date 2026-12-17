@@ -4,6 +4,9 @@ import { describe, it, expect } from 'vitest'
 import {
     filtrarBibliotecaPorEstado,
     contarObraPorEstado,
+    contarObrasGuardadas,
+    contarObrasPorCadaEstado,
+    quitarDuplicados,
     obtenerEntradasRecientes,
     filtrarPorFidelidad,
     combinarConBiblioteca,
@@ -31,7 +34,6 @@ const obras = [
     { id: 'Q4', fidelity: 85 },
     { id: 'Q5', fidelity: 100 }
 ]
-
 
 // ----------------------------------------
 // 1. filtrarBibliotecaPorEstado
@@ -101,6 +103,176 @@ describe('contarObraPorEstado', () => {
 
 })
 
+// ----------------------------------------
+// 2b. contarObrasGuardadas
+// ----------------------------------------
+
+describe('contarObrasGuardadas', () => {
+
+    it('cuenta todas las obras guardadas sea cual sea su estado', () => {
+        const resultado = contarObrasGuardadas(biblioteca)
+
+        expect(resultado).toBe(5)
+    })
+
+    it('devuelve cero si la biblioteca está vacía', () => {
+        const resultado = contarObrasGuardadas([])
+
+        expect(resultado).toBe(0)
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...biblioteca]
+
+        contarObrasGuardadas(biblioteca)
+
+        expect(biblioteca).toEqual(copia)
+    })
+
+})
+
+// ----------------------------------------
+// 2c. contarObrasPorCadaEstado
+// ----------------------------------------
+
+describe('contarObrasPorCadaEstado', () => {
+
+    it('cuenta las obras de cada estado y el total en All', () => {
+        const resultado = contarObrasPorCadaEstado(biblioteca)
+
+        expect(resultado).toEqual({
+            All: 5,
+            Want: 1,
+            'In progress': 2,
+            Finished: 1,
+            Paused: 1,
+            Dropped: 0
+        })
+    })
+
+    it('pone cero en los estados que no tienen obras', () => {
+        const resultado = contarObrasPorCadaEstado(biblioteca)
+
+        expect(resultado.Dropped).toBe(0)
+    })
+
+    it('pone cero en todos los estados si la biblioteca está vacía', () => {
+        const resultado = contarObrasPorCadaEstado([])
+
+        expect(resultado).toEqual({
+            All: 0,
+            Want: 0,
+            'In progress': 0,
+            Finished: 0,
+            Paused: 0,
+            Dropped: 0
+        })
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...biblioteca]
+
+        contarObrasPorCadaEstado(biblioteca)
+
+        expect(biblioteca).toEqual(copia)
+    })
+
+})
+
+// ----------------------------------------
+// 2d. Contadores al cambiar la biblioteca
+// ----------------------------------------
+
+describe('contadores al cambiar la biblioteca', () => {
+
+    it('al cambiar el estado de una obra, se mueve de un contador a otro', () => {
+        const nuevaBiblioteca = aplicarEstado(biblioteca, 'Q11678', 'Finished')
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado).toEqual({
+            All: 5,
+            Want: 0,
+            'In progress': 2,
+            Finished: 2,
+            Paused: 1,
+            Dropped: 0
+        })
+    })
+
+    it('al añadir una obra nueva, suben el total y su estado', () => {
+        const nuevaBiblioteca = aplicarEstado(biblioteca, 'Q999', 'Dropped', { title: 'Nueva obra' })
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado.All).toBe(6)
+        expect(resultado.Dropped).toBe(1)
+    })
+
+    it('al quitar una obra, bajan el total y su estado', () => {
+        const nuevaBiblioteca = quitarObra(biblioteca, 'Q4142083')
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado.All).toBe(4)
+        expect(resultado.Paused).toBe(0)
+    })
+
+})
+
+// ----------------------------------------
+// 2e. Obras duplicadas
+// ----------------------------------------
+
+// La obra Q11678 guardada dos veces: con su id de Wikidata y con el de Open Library
+const bibliotecaConDuplicados = [
+    ...biblioteca,
+    {
+        obraId: 'ol-OL1W',
+        status: 'Dropped',
+        progress: 0,
+        fidelity: null,
+        obra: { title: 'Obra repetida', externalIds: { wikidata: 'Q11678', openLibrary: 'OL1W' } }
+    }
+]
+
+describe('obras duplicadas', () => {
+
+    it('quitarDuplicados deja una sola entrada por obra, la primera', () => {
+        const resultado = quitarDuplicados(bibliotecaConDuplicados)
+
+        expect(resultado).toEqual(biblioteca)
+    })
+
+    it('quitarDuplicados no cambia una biblioteca sin duplicados', () => {
+        const resultado = quitarDuplicados(biblioteca)
+
+        expect(resultado).toEqual(biblioteca)
+    })
+
+    it('una obra guardada dos veces cuenta una sola vez en el total', () => {
+        const resultado = contarObrasGuardadas(bibliotecaConDuplicados)
+
+        expect(resultado).toBe(5)
+    })
+
+    it('una obra guardada dos veces cuenta una sola vez en su estado', () => {
+        const resultado = contarObrasPorCadaEstado(bibliotecaConDuplicados)
+
+        expect(resultado.All).toBe(5)
+        expect(resultado.Want).toBe(1)
+        expect(resultado.Dropped).toBe(0)
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...bibliotecaConDuplicados]
+
+        quitarDuplicados(bibliotecaConDuplicados)
+
+        expect(bibliotecaConDuplicados).toEqual(copia)
+    })
+
+})
 
 // ----------------------------------------
 // 3. obtenerEntradasRecientes
