@@ -6,6 +6,7 @@ import {
     contarObraPorEstado,
     contarObrasGuardadas,
     contarObrasPorCadaEstado,
+    quitarDuplicados,
     obtenerEntradasRecientes,
     filtrarPorFidelidad,
     combinarConBiblioteca,
@@ -215,6 +216,60 @@ describe('contadores al cambiar la biblioteca', () => {
 
         expect(resultado.All).toBe(4)
         expect(resultado.Paused).toBe(0)
+    })
+
+})
+
+// ----------------------------------------
+// 2e. Obras duplicadas
+// ----------------------------------------
+
+// La obra Q11678 guardada dos veces: con su id de Wikidata y con el de Open Library
+const bibliotecaConDuplicados = [
+    ...biblioteca,
+    {
+        obraId: 'ol-OL1W',
+        status: 'Dropped',
+        progress: 0,
+        fidelity: null,
+        obra: { title: 'Obra repetida', externalIds: { wikidata: 'Q11678', openLibrary: 'OL1W' } }
+    }
+]
+
+describe('obras duplicadas', () => {
+
+    it('quitarDuplicados deja una sola entrada por obra, la primera', () => {
+        const resultado = quitarDuplicados(bibliotecaConDuplicados)
+
+        expect(resultado).toEqual(biblioteca)
+    })
+
+    it('quitarDuplicados no cambia una biblioteca sin duplicados', () => {
+        const resultado = quitarDuplicados(biblioteca)
+
+        expect(resultado).toEqual(biblioteca)
+    })
+
+    it('una obra guardada dos veces cuenta una sola vez en el total', () => {
+        const resultado = contarObrasGuardadas(bibliotecaConDuplicados)
+
+        expect(resultado).toBe(5)
+    })
+
+    it('una obra guardada dos veces cuenta una sola vez en su estado', () => {
+        const resultado = contarObrasPorCadaEstado(bibliotecaConDuplicados)
+
+        expect(resultado.All).toBe(5)
+        expect(resultado.Want).toBe(1)
+        expect(resultado.Dropped).toBe(0)
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...bibliotecaConDuplicados]
+
+        quitarDuplicados(bibliotecaConDuplicados)
+
+        expect(bibliotecaConDuplicados).toEqual(copia)
     })
 
 })

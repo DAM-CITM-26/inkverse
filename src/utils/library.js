@@ -13,13 +13,12 @@ export function filtrarBibliotecaPorEstado(library, status)
 /* Contar el número de obras que se muestra por cada estado */
 export function contarObraPorEstado(library, status)
 {
-    return filtrarBibliotecaPorEstado(library, status).length;
-}
+  return filtrarBibliotecaPorEstado(quitarDuplicados(library), status).length;}
 
 /* Contar el número total de obras guardadas, sin depender de la pestaña */
 export function contarObrasGuardadas(library)
 {
-    return library.length;
+  return quitarDuplicados(library).length;
 }
 
 /* Contar cuántas obras hay en cada estado: { All: 5, Want: 1, ... } */
@@ -97,6 +96,17 @@ export function buscarEntrada(library, obraId, obra) {
   )
 }
 
+/* Deja una sola entrada por obra (la primera), aunque esté guardada con otro de sus ids */
+export function quitarDuplicados(library)
+{
+    const unicas = [];
+    library.forEach((entrada) => {
+        if (!buscarEntrada(unicas, entrada.obraId, entrada.obra)) {
+            unicas.push(entrada);
+        }
+    });
+    return unicas;
+}
 
 /* Progreso que corresponde al cambiar de estado */
 export function progresoAlCambiarEstado(status, progresoActual = 0) {
