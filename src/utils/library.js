@@ -22,6 +22,12 @@ export function contarObrasGuardadas(library)
     return quitarDuplicados(library).length;
 }
 
+/* Indica si la biblioteca no tiene ninguna obra guardada */
+export function bibliotecaVacia(library)
+{
+    return contarObrasGuardadas(library) === 0;
+}
+
 /* Contar cuántas obras hay en cada estado: { All: 5, Want: 1, ... } */
 export function contarObrasPorCadaEstado(library)
 {

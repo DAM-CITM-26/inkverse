@@ -6,7 +6,8 @@ import './EmptyState.css'
 // Permite personalizar tanto el título como el mensaje.
 function EmptyState({
   title = 'Nothing here yet',
-  message = 'There is no content to display.'
+  message = 'There is no content to display.',
+  children
 }) {
   return (
     <div className="empty-state" role="status">
@@ -19,6 +20,9 @@ function EmptyState({
 
       {/* Explicación configurable para cada pantalla */}
       <p className="empty-state__message">{message}</p>
+
+      {/* Acción opcional (por ejemplo, un enlace) */}
+      {children}
 
     </div>
   )
