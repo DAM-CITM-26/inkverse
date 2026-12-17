@@ -49,7 +49,12 @@ function LibraryPage() {
           onRetry={retry}
         />
       )}
-      {vacia && <EmptyState title="Your library is empty" />}
+      {vacia && (
+        <EmptyState
+          title="Your library is empty"
+          message="Save a work from its page and it will appear here, sorted by status."
+        />
+      )}
       {!vacia && ((!loading && !error) || obrasVisibles.length > 0) && (
         <WorksGrid obras={obrasVisibles} mostrarEstado={status === "All"} />
       )}
