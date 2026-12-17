@@ -99,11 +99,6 @@
   font-family: var(--fuente);
   font-size: 12px;
   line-height: 16px;
-  filter: blur(6px);
-}
-
-.revealed {
-  filter: none;
 }
 
 .spoilerButton {
