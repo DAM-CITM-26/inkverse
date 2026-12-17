@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom"
+import styles from './WorkCard.module.css'
 
 // Construye la ruta de detalle a partir del identificador externo disponible.
 // Se utiliza el mismo formato que en rutaObraExterna() de discover.js.
@@ -23,17 +24,17 @@ function WorkCard({ work, index }) {
       {/* Portada de la API (Wikipedia). Si no hay, no se pinta nada. */}
       {work.cover && (
         <img
-          className="universe-work-card__cover"
+          className={styles.cover}
           src={work.cover}
           alt={work.title}
         />
       )}
 
-      <span className="universe-work-card__number">
+      <span className={styles.number}>
         {index + 1}
       </span>
 
-      <h3 className="universe-work-card__title">
+      <h3 className={styles.title}>
         {work.title}
       </h3>
     </>
@@ -42,7 +43,7 @@ function WorkCard({ work, index }) {
   // Si no hay identificador externo, mostramos la tarjeta sin enlace.
   if (!ruta) {
     return (
-      <article className="universe-work-card">
+      <article className={styles.card}>
         {contenido}
       </article>
     )
@@ -51,7 +52,7 @@ function WorkCard({ work, index }) {
   // Si hay identificador, toda la tarjeta lleva a WorkPage.
   return (
     <Link
-      className="universe-work-card"
+      className={styles.card}
       to={ruta}
       aria-label={`Ver detalles de ${work.title}`}
     >

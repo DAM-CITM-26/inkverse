@@ -1,4 +1,5 @@
 import WorkCard from './WorkCard'
+import workCardStyles from './WorkCard.module.css'
 
 // Banner editorial de Discovery (Figma: Hero collection).
 // Un título, una descripción y tres obras; cada obra enlaza a su página.
@@ -15,7 +16,7 @@ function EditorialBanner({ title, description, works = [], loading = false }) {
 
       <div className="editorial-banner__works">
         {loading && works.length === 0 && [0, 1, 2].map((hueco) => (
-          <div key={hueco} className="universe-work-card" aria-hidden="true" />
+          <div key={hueco} className={workCardStyles.card} aria-hidden="true" />
         ))}
 
         {works.map((work, index) => (

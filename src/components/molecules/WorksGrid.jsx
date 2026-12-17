@@ -1,5 +1,6 @@
 import { rutaObraExterna } from "../../utils/discover";
 import ItemCover from "./ItemCover";
+import styles from './WorksGrid.module.css'
 
 function WorksGrid({ obras, mostrarEstado = false }) {
   if (obras.length === 0) {
@@ -7,7 +8,7 @@ function WorksGrid({ obras, mostrarEstado = false }) {
   }
 
   return (
-    <ul className="grid works-grid">
+    <ul className={`${styles.grid} works-grid`}>
       {obras.map((obra) => (
         <li key={obra.id}>
           <ItemCover
@@ -18,7 +19,7 @@ function WorksGrid({ obras, mostrarEstado = false }) {
             showFidelity
           />
           {mostrarEstado && (
-            <span className="works-grid__status">{obra.status}</span>
+            <span className={styles.status}>{obra.status}</span>
           )}
         </li>
       ))}

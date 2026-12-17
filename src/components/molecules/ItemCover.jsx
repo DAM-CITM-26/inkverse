@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { obtenerRutaImagen } from '../../utils/assets';
+import styles from './ItemCover.module.css'
 
 function ItemCover({
   cover,
@@ -14,10 +15,10 @@ function ItemCover({
   const Contenedor = to ? Link : "div";
 
   return (
-    <Contenedor className="item-cover" to={to}>
+    <Contenedor className={styles.cover} to={to}>
       {/* Portada, o el nombre si no hay imagen */}
       <div
-        className="item-cover__thumbnail"
+        className={styles.thumbnail}
         style={cover ? { backgroundImage: `url("${obtenerRutaImagen(cover)}")` } : undefined}
         role={cover ? "img" : undefined}
         aria-label={cover ? title : undefined}

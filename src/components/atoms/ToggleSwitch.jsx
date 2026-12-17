@@ -1,6 +1,8 @@
+import styles from './ToggleSwitch.module.css'
+
 function ToggleSwitch({ valor, onCambio, label }) {
   return (
-    <label className="toggle">
+    <label className={styles.toggle}>
       <input
         type="checkbox"
         role="switch"

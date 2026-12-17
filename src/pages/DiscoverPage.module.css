@@ -2,7 +2,7 @@
    DISCOVER — BÚSQUEDA (Figma: Discover Search)
 ============================================================= */
 
-.discover-page {
+.page{
   display: flex;
   flex-direction: column;
 
@@ -16,7 +16,7 @@
 }
 
 /* Secciones de Discovery (sin búsqueda) */
-.discover-page__content {
+.page :global(.discover-page__content){
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
@@ -24,17 +24,17 @@
   padding: 0 var(--espacio-5);
 }
 
-.discover-page__content .home-section__list {
+.page :global(.discover-page__content .home-section__list){
   gap: 10px;
 }
 
 /* Las tarjetas de Popular Universes ocupan todo el ancho */
-.discover-page__content .featured-universe {
+.page :global(.discover-page__content .featured-universe){
   width: 100%;
 }
 
 /* Cabecera fija con degradado: los resultados se funden al pasar por debajo */
-.discover-page__header {
+.page :global(.discover-page__header){
   position: sticky;
   top: 0;
   z-index: 1;
@@ -52,14 +52,14 @@
   );
 }
 
-.discover-page__count {
+.page :global(.discover-page__count){
   margin: 0;
 
   color: var(--color-texto-suave);
   font-size: 14px;
 }
 
-.discover-page__results {
+.page :global(.discover-page__results){
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
@@ -70,7 +70,7 @@
   list-style: none;
 }
 
-.discover-page__results .card {
+.page :global(.discover-page__results .card){
   width: 100%;
 }
 
@@ -79,7 +79,7 @@
    Barra de búsqueda (Figma: Input/Search bar)
 ------------------------------------------------------------- */
 
-.search-bar {
+.page :global(.search-bar){
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
@@ -87,7 +87,7 @@
   width: 100%;
 }
 
-.search-bar__field {
+.page :global(.search-bar__field){
   display: flex;
   flex: 1;
   align-items: center;
@@ -104,17 +104,17 @@
   transition: border-color 0.15s ease;
 }
 
-.search-bar__field:focus-within {
+.page :global(.search-bar__field:focus-within){
   border-color: var(--color-acento);
 }
 
-.search-bar__icon {
+.page :global(.search-bar__icon){
   flex: 0 0 16px;
 
   color: var(--purple-50);
 }
 
-.search-bar__input {
+.page :global(.search-bar__input){
   flex: 1;
 
   min-width: 0;
@@ -130,16 +130,16 @@
   line-height: 16px;
 }
 
-.search-bar__input::placeholder {
+.page :global(.search-bar__input::placeholder){
   color: var(--purple-50);
 }
 
 /* Oculta la "x" nativa de los campos de búsqueda: ya está "Cancel" */
-.search-bar__input::-webkit-search-cancel-button {
+.page :global(.search-bar__input::-webkit-search-cancel-button){
   appearance: none;
 }
 
-.search-bar__cancel {
+.page :global(.search-bar__cancel){
   flex: 0 0 auto;
 
   padding: 0;
@@ -160,20 +160,20 @@
    Tarjeta que no navega (WorkResultCard): sin efecto al pasar
 ------------------------------------------------------------- */
 
-.card--static {
+.page :global(.card--static){
   cursor: default;
 }
 
 @media (hover: hover) {
-  .card--static:hover {
+  .page :global(.card--static:hover){
     background: transparent;
   }
 
-  .card--static:hover .card__title {
+  .page :global(.card--static:hover .card__title){
     color: var(--color-texto);
   }
 
-  .card--static:hover .card__metadata {
+  .page :global(.card--static:hover .card__metadata){
     color: var(--color-texto-suave);
   }
 }
@@ -183,7 +183,7 @@
    Banner editorial (Figma: Hero collection)
 ------------------------------------------------------------- */
 
-.editorial-banner {
+.page :global(.editorial-banner){
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
@@ -195,13 +195,13 @@
   background: var(--color-acento);
 }
 
-.editorial-banner__copy {
+.page :global(.editorial-banner__copy){
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.editorial-banner__title {
+.page :global(.editorial-banner__title){
   margin: 0;
 
   color: var(--purple-950);
@@ -211,7 +211,7 @@
   line-height: 1.25;
 }
 
-.editorial-banner__description {
+.page :global(.editorial-banner__description){
   margin: 0;
 
   color: var(--color-superficie);
@@ -219,32 +219,11 @@
   line-height: 16px;
 }
 
-.editorial-banner__works {
+.page :global(.editorial-banner__works){
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espacio-2);
 }
 
-.editorial-banner .universe-work-card:focus-visible {
-  outline: 2px solid var(--purple-950);
-  outline-offset: 2px;
-  border-radius: var(--radio);
-}
 
 
-/* En pantallas estrechas las portadas del banner miden ~100px:
-   título más pequeño para que no tape el chip de fidelidad */
-@media (max-width: 400px) {
-  .editorial-banner .universe-work-card__title {
-    display: -webkit-box;
-    min-height: 0;
-    overflow: hidden;
-
-    font-size: 12px;
-
-    /* Como mucho 3 líneas; si no cabe, termina en "…" */
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-}
