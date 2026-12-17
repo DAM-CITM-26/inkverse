@@ -199,13 +199,14 @@
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--color-superficie);
-  color: var(--purple-950);
+  color: var(--color-texto);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .work-page__tab--active {
   background: var(--color-primario);
+  color: var(--color-sobre-primario);
 }
 
 /* Obras relacionadas */
