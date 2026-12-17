@@ -14,6 +14,7 @@ import { DEFAULT_AVATAR } from '../../constants/index.js';
  *  - spoiler: indica si contiene spoilers.
  *  - spoilerText: contenido oculto de la reseña.
  *  - hideSpoilers: si es true, oculta el contenido de las reseñas con spoilers (por defecto true).
+ *  - spoilerWarning: texto del aviso anti-spoiler (opcional). 
  *
  * Recursos predeterminados:
  *  - /images/user-pfp.svg (avatar predeterminado)
@@ -27,6 +28,7 @@ export default function ReviewCard({
   spoiler = false,
   spoilerText = '',
   hideSpoilers = true,
+  spoilerWarning = 'This review may contain spoilers.',
 }) {
   const [revealed, setRevealed] = useState(false)
 
@@ -86,7 +88,7 @@ export default function ReviewCard({
       )}
 
       {spoiler && hideSpoilers && (
-        <div className="spoiler-box">
+        <div className="spoiler-box" role="note" aria-label="Spoiler warning">
           <div className="spoiler-box__heading">
             <img
               src={alertTriangleIcon}
@@ -94,7 +96,7 @@ export default function ReviewCard({
               className="spoiler-box__icon"
             />
 
-            <strong>This review may contain spoilers.</strong>
+            <strong>{spoilerWarning}</strong>
           </div>
 
           <p
@@ -111,6 +113,7 @@ export default function ReviewCard({
             className="spoiler-box__button"
             type="button"
             onClick={() => setRevealed(!revealed)}
+            aria-expanded={revealed}
           >
             {revealed ? 'Hide review' : 'Reveal review'}
           </button>

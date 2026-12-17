@@ -91,6 +91,9 @@ function WorkPage() {
   // Si el usuario no ha terminado la obra, se ocultan las reseñas con spoilers.
   const ocultarSpoilers = !obraTerminada(entrada)
 
+  // Aviso que se muestra sobre las reseñas con spoilers mientras no la termines.
+  const avisoSpoiler = "You haven't finished this work yet. This review contains spoilers."
+  
   return (
     // data-work-id conserva el identificador en el HTML.
     // Puede ser útil para depuración o para localizar esta pantalla en tests.
@@ -236,6 +239,7 @@ function WorkPage() {
                 spoiler={resena.props.spoiler}
                 spoilerText={resena.props.spoilerText}
                 hideSpoilers={ocultarSpoilers}
+                spoilerWarning={avisoSpoiler}
               />
             ))}
           </div>
