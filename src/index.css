@@ -128,16 +128,6 @@ button {
 }
 
 
-/* Contenido principal */
-
-main {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: var(--espacio-4);
-  padding-bottom: calc(var(--alto-pestanas) + var(--espacio-5));
-}
-
 /* =============================================================
    4. REUSABLE LAYOUT PATTERNS
 ============================================================= */

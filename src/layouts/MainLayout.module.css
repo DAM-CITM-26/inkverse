@@ -1,0 +1,8 @@
+/* :where permite que cada página ajuste el padding de su propio main. */
+:where(.layout) > main {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+  padding-bottom: calc(var(--alto-pestanas) + var(--espacio-5));
+}
