@@ -43,9 +43,13 @@ function SagaFeaturedUniverse({ idSaga, autor, saga }) {
     return null
   }
 
+  const universo = prepararUniversoPopular(data, PROFILE.favoriteUniverses)
+
   return (
     <FeaturedUniverse
-      {...prepararUniversoPopular(data, PROFILE.favoriteUniverses)}
+      {...universo}
+      title={universo.title || saga}
+      author={universo.author || autor}
     />
   )
 }

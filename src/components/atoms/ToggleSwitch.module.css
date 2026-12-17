@@ -1,0 +1,8 @@
+.toggle {
+  display: flex;
+  width: 48px;
+  height: 26px;
+  padding: 2px;
+  align-items: center;
+  aspect-ratio: 24 / 13;
+}

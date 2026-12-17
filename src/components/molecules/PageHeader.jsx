@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
+import styles from './PageHeader.module.css'
 
 function PageHeader({ title, backTo }) {
   return (
-    <header className="page-header">
-      <Link to={backTo} className="page-header__back" aria-label="Back">
+    <header className={styles.header}>
+      <Link to={backTo} className={styles.back} aria-label="Back">
         <span aria-hidden="true">←</span>
       </Link>
-      <h1 className="page-header__title">{title}</h1>
+      <h1 className={styles.title}>{title}</h1>
     </header>
   );
 }

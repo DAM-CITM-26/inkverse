@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
-import './UniversePage.css'
+import styles from './UniversePage.module.css'
 
 import WorkCard from '../components/molecules/WorkCard'
 import FilterChip from '../components/atoms/FilterChip'
@@ -45,7 +45,7 @@ function UniversePage() {
   // Estado de carga.
   if (loading) {
     return (
-      <main className="universe-page">
+      <main className={styles.page}>
         <Loading message="Loading universe..." />
       </main>
     )
@@ -54,7 +54,7 @@ function UniversePage() {
   // Estado de error de conexión o de API.
   if (error) {
     return (
-      <main className="universe-page">
+      <main className={styles.page}>
         <ErrorState
           title="Couldn't load this universe"
           message="Check your connection and try again."
@@ -67,7 +67,7 @@ function UniversePage() {
   // Estado de universo inexistente.
   if (notFound || !saga) {
     return (
-      <main className="universe-page">
+      <main className={styles.page}>
         <ErrorState
           title="Universe not found"
           message="The universe you are looking for does not exist."
@@ -104,7 +104,7 @@ function UniversePage() {
   }
 
   return (
-    <main className="universe-page">
+    <main className={styles.page}>
 
       {/* Cabecera del universo */}
       <header className="universe-header">

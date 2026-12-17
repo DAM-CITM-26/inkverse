@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import './DiscoverPage.css'
+import styles from './DiscoverPage.module.css'
 
 import SearchBar from '../components/molecules/SearchBar'
 import UniverseCard from '../components/molecules/UniverseCard'
@@ -68,7 +68,7 @@ function DiscoverPage() {
   const trending = prepararTrending(DISCOVER.trending, obrasDiscover)
 
   return (
-    <main className="discover-page">
+    <main className={styles.page}>
 
       {/* Cabecera fija: barra de búsqueda y número de resultados */}
       <header className="discover-page__header">
