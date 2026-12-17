@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest'
 import {
     filtrarBibliotecaPorEstado,
     contarObraPorEstado,
+    contarObrasGuardadas,
     obtenerEntradasRecientes,
     filtrarPorFidelidad,
     combinarConBiblioteca,
@@ -32,6 +33,27 @@ const obras = [
     { id: 'Q5', fidelity: 100 }
 ]
 
+describe("contarObrasGuardadas", () => {
+    it("cuenta todas las obras guardadas sea cual sea su estado", () => {
+        const library = [
+            { obraId: "a", status: "Want" },
+            { obraId: "b", status: "Reading" },
+            { obraId: "c", status: "Finished" },
+        ];
+        expect(contarObrasGuardadas(library)).toBe(3);
+    });
+
+    it("devuelve 0 si la biblioteca está vacía", () => {
+        expect(contarObrasGuardadas([])).toBe(0);
+    });
+
+    it("no modifica la biblioteca original", () => {
+        const library = [{ obraId: "a", status: "Want" }];
+        const copia = structuredClone(library);
+        contarObrasGuardadas(library);
+        expect(library).toEqual(copia);
+    });
+});
 
 // ----------------------------------------
 // 1. filtrarBibliotecaPorEstado

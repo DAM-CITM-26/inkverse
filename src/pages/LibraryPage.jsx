@@ -6,6 +6,7 @@ import ErrorState from "../components/molecules/ErrorState";
 import {
   filtrarBibliotecaPorEstado,
   contarObraPorEstado,
+  contarObrasGuardadas,
   combinarConBiblioteca,
   filtrarPorFidelidad,
 } from "../utils/library";
@@ -23,6 +24,7 @@ function LibraryPage() {
   const entradas = filtrarBibliotecaPorEstado(library, status);
   const obrasDelEstado = combinarConBiblioteca(entradas, data);
   const total = contarObraPorEstado(library, status);
+  const totalGuardadas = contarObrasGuardadas(library);
    const obrasVisibles = soloFieles
     ? filtrarPorFidelidad(obrasDelEstado)
     : obrasDelEstado;
@@ -30,7 +32,7 @@ function LibraryPage() {
   return (
     <div className="library-page">
       <h1 className="library-page__title">My Library</h1>
-      <p className="library-page__count">{total} works</p>
+      <p className="library-page__count">{totalGuardadas} works saved · {total} in this tab</p>
       <FidelityToggle valor={soloFieles} onCambio={setSoloFieles} />
       <StatusTabs valor={status} onCambio={setStatus} />
       {loading && <Loading message="Loading your library..." />}

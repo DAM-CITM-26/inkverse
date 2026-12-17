@@ -14,6 +14,11 @@ export function contarObraPorEstado(library, status)
     return filtrarBibliotecaPorEstado(library, status).length;
 }
 
+/* Contar el número total de obras guardadas, sin depender de la pestaña */
+export function contarObrasGuardadas(library) {
+    return library.length;
+}
+
 /* Entradas de la biblioteca para "Recent activity": en curso o terminadas */
 const ESTADOS_RECIENTES = ["In progress", "Finished"];
 export function obtenerEntradasRecientes(library)
