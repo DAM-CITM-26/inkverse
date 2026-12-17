@@ -62,6 +62,7 @@ Inkverse is organized into pages and reusable components.
   - `FidelityToggle`
   - `StatusTabs`
   - `WorksGrid`
+  - `EmptyState` (when no work has been saved yet)
 
 ### Profile page
 

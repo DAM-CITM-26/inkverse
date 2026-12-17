@@ -3,12 +3,14 @@ import { useLibrary } from "../hooks/useLibrary";
 import { useWorks } from "../hooks/useWorks";
 import Loading from "../components/molecules/Loading";
 import ErrorState from "../components/molecules/ErrorState";
+import EmptyState from "../components/molecules/EmptyState";
 import {
   filtrarBibliotecaPorEstado,
   contarObrasGuardadas,
   contarObrasPorCadaEstado,
   combinarConBiblioteca,
   filtrarPorFidelidad,
+  bibliotecaVacia,
 } from "../utils/library";
 import StatusTabs from "../components/molecules/StatusTabs";
 import WorksGrid from "../components/molecules/WorksGrid";
@@ -27,6 +29,8 @@ function LibraryPage() {
   const totalGuardadas = contarObrasGuardadas(library);
   // Número de obras de cada estado, para mostrarlo en las pestañas.
   const conteos = contarObrasPorCadaEstado(library);
+  // Sin ninguna obra guardada se muestra el estado vacío en lugar de la cuadrícula.
+  const vacia = bibliotecaVacia(library);
   const obrasVisibles = soloFieles
     ? filtrarPorFidelidad(obrasDelEstado)
     : obrasDelEstado;
@@ -45,7 +49,8 @@ function LibraryPage() {
           onRetry={retry}
         />
       )}
-      {((!loading && !error) || obrasVisibles.length > 0) && (
+      {vacia && <EmptyState title="Your library is empty" />}
+      {!vacia && ((!loading && !error) || obrasVisibles.length > 0) && (
         <WorksGrid obras={obrasVisibles} mostrarEstado={status === "All"} />
       )}
     </div>
