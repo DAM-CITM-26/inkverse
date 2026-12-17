@@ -99,15 +99,13 @@ export default function ReviewCard({
             <strong>{spoilerWarning}</strong>
           </div>
 
-          <p
-            className={
-              revealed
-                ? 'spoiler-box__content is-revealed'
-                : 'spoiler-box__content'
-            }
-          >
-            {spoilerText}
-          </p>
+          {/* El texto con spoilers solo existe en la página después de
+              pulsar "Reveal review": no queda escondido detrás del aviso. */}
+          {revealed && (
+            <p className="spoiler-box__content">
+              {spoilerText}
+            </p>
+          )}
 
           <button
             className="spoiler-box__button"

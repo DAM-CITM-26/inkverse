@@ -1143,12 +1143,6 @@ main {
   font-family: var(--fuente);
   font-size: 12px;
   line-height: 16px;
-
-  filter: blur(6px);
-}
-
-.spoiler-box__content.is-revealed {
-  filter: none;
 }
 
 .spoiler-box__button {
