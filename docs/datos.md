@@ -1,7 +1,7 @@
 
 # Modelo de datos
 
-La aplicación trabaja con datos de ejemplo (dummy) escritos en `src/data/`, sin API ni servidor. Los datos están separados en ficheros JSON para facilitar su futura conexión con una API.
+Inkverse combina datos locales de ejemplo en `src/data/` con resultados obtenidos de Wikidata, Open Library y TVmaze mediante `src/data/api.js`. Los datos personales de My Library se guardan en el navegador; no se envían a esas APIs.
 
 | Conjunto | Fichero | Qué contiene |
 |---|---|---|
@@ -216,13 +216,12 @@ Es una lista de objetos planos, con una entrada por obra. No usa la estructura `
  
 **Cómo se interpreta**
  
-- Al iniciar `LibraryProvider`, `useLibraryState` lee la clave `inkverse_library` de `localStorage`. El valor esperado es un array en formato JSON. Un array vacío (`[]`) conserva la biblioteca vacía.
-- Si la clave no existe, la lectura falla, el JSON es inválido, el valor no es un array o un array no vacío no contiene entradas válidas, se utiliza `library.json`.
-- Se conserva la primera entrada válida de cada `obraId`, en orden. Open Library y TVmaze requieren una copia de la obra con título e identificador externo. Para Wikidata la copia es opcional.
-- Al montar el proveedor, el efecto de `useLibraryState` recuerda el JSON inicial sin escribir en `localStorage`. Así se respetan los datos originales incluso si la lectura descartó entradas o React repite el efecto en `StrictMode`.
-- Cuando cambia el contenido, se guarda la lista completa en `inkverse_library`, incluidas las copias de las obras. Al eliminar la última obra se guarda `[]`. Si falla la escritura, los cambios siguen disponibles en el contexto durante la sesión y se muestra un aviso en la consola.
+- Al iniciar `LibraryProvider`, `useLibraryState` lee la clave `inkverse:library` de `localStorage`. El valor esperado es un array en formato JSON. Un array vacío (`[]`) conserva la biblioteca vacía.
+- Si la clave no existe, el JSON no se puede leer o su valor no es un array, se utiliza `library.json` como biblioteca inicial.
+- Se conserva la primera entrada de cada `obraId`. Para evitar duplicados, la lógica también reconoce IDs externos equivalentes de Wikidata, Open Library y TVmaze.
+- Cuando cambia la biblioteca, se guarda el array completo en `inkverse:library`, incluidas las copias de las obras. Al eliminar la última obra se guarda `[]`. Si falla la escritura, los cambios siguen disponibles en el contexto durante la sesión.
 - Para Wikidata, `WorkPage` transforma `wd-Q102448` en `Q102448`. Open Library y TVmaze conservan sus prefijos, por ejemplo `ol-OL123W` y `tvmaze-123`. Los números de `obras.json` pertenecen al catálogo local.
-- El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Para un ID existente se actualiza el estado y su progreso se ajusta según la tabla «Estado y progreso».
+- El primer estado elegido en la ficha añade la obra. Si se omite el estado al llamar a `changeWorkState`, se usa `Want`. Solo se aceptan IDs de obra de tipo texto y estados incluidos en `libraryStatuses`. Para un ID existente se actualiza el estado y su progreso se ajusta según la tabla «Estado y progreso».
 - El botón «Remove from library» del selector quita la obra de la biblioteca (`deleteWork`), aunque esté guardada con otro de sus ids.
 - **Continue Reading** (Home) muestra las entradas con estado `In progress` (`obtenerObrasEnCurso`). Las pausadas, abandonadas, terminadas o pendientes no aparecen, aunque tengan progreso guardado.
 - `combinarConBiblioteca` busca la obra entre los resultados de Wikidata y, si falta, utiliza la copia guardada. Así se muestran también los libros de Open Library y las series de TVmaze.
@@ -241,6 +240,16 @@ El selector de estado mantiene coherentes el estado y el progreso (`progresoAlCa
 | `Finished` | `100` |
 
 `describirEstado` genera la frase que `WorkPage` muestra bajo el selector, adaptada al formato: los libros se «leen» y las películas y series se «ven».
+
+El selector (`StatusSelect`) ofrece los cinco estados de `libraryStatuses` mediante un elemento `<select>` nativo. `All` pertenece únicamente a las pestañas de filtro de My Library y no se guarda como estado. En la ficha, si la obra no está guardada se muestra `Select status`; al elegir un estado se añade a la biblioteca. Si ya está guardada, aparece seleccionado su estado actual y se ofrece `Remove from library`.
+
+**My Library** (`LibraryPage`)
+
+- Muestra el total de obras guardadas, independiente del filtro activo, y las pestañas `All`, `Want`, `In progress`, `Finished`, `Paused` y `Dropped` con sus contadores.
+- La pestaña seleccionada filtra las entradas por estado. La vista `All` incluye el estado de cada obra en la cuadrícula; las otras vistas muestran solo las obras que coinciden con el estado seleccionado.
+- `FidelityToggle` activa un filtro adicional: se conservan las obras originales (fidelidad `null` o no numérica) y las obras con fidelidad de al menos 75. Los filtros de estado y fidelidad se pueden combinar.
+- Las obras de Wikidata se solicitan mediante `useWorks`; las copias guardadas permiten mostrar también obras de Open Library y TVmaze. Las entradas cuya obra todavía no está disponible se omiten de la cuadrícula.
+- Si no hay obras guardadas se muestra `Your library is empty` con un enlace a Discovery. La carga muestra un indicador y los errores ofrecen una acción para reintentar.
 
 **Funciones de `src/utils/` que la usan**
  

@@ -22,6 +22,7 @@ Inkverse is organized into pages and reusable components.
     - `UniversePage`
     - `ErrorState` (404 fallback)
     - `MyUniversesPage`
+    - `WorkPage`
     - `LibraryPage`
     - `ProfilePage`
       - `NotificationsPage`
@@ -63,6 +64,14 @@ Inkverse is organized into pages and reusable components.
   - `StatusTabs`
   - `WorksGrid`
   - `EmptyState` (when no work has been saved yet)
+
+### Work detail page
+
+- `WorkPage`
+  - `StatusSelect`
+  - `ReviewCard` (one per matching local review)
+  - `EmptyState` (when no local reviews match)
+  - Loading, error and not-found states
 
 ### Profile page
 
@@ -111,6 +120,7 @@ Inkverse is organized into pages and reusable components.
 | `Fidelity Toggle` | Filter works by their fidelity >75% | Contains a ToggleSwitch |
 | `ItemCover` | Item thumbnail | Can display works or universes, contains title, and fidelity Tag |
 | `PageHeader` | Header with back button and page title | |
+| `StatusSelect` | Native select for adding a work to the library or changing its status. Shows a remove button when `onRemove` is provided. | Status / onChange / optional onRemove / label |
 | `ProfileActions` | Profile page header | Displays notifications and settings button |
 | `ProfileHeader` | Profile user info section| Displays username, name, number of followers and profile picture |
 | `ToggleOption` | Option for the notifications section | Title, description and ToggleSwitch|
@@ -283,7 +293,15 @@ Its current structure is:
       - `ItemCover` — work cover with the fidelity tag
       - Empty message (if the selected filters return no works)
 
-### 4.6. MyUniversesPage
+`LibraryPage` obtains saved entries from `LibraryProvider`. It requests works by their Wikidata IDs through `useWorks`, combines API data with saved status, progress and fidelity through `combinarConBiblioteca`, and uses saved work copies for sources that are not fetched by that hook. Status filtering and fidelity filtering can be applied together. The saved total and per-status counts are calculated independently of the visible filters. The `All` tab is a filter option, not a stored library status.
+
+### 4.6. WorkPage
+
+`WorkPage` is rendered at `/work/:id`. `useWorkDetail` accepts route IDs in the forms `wd-Q…`, `ol-OL…W` and `tvmaze-…`, fetches the corresponding work through `api.js`, and exposes loading, error, not-found and retry states. The page shows available work metadata, a collapsible description, up to three genres, and a library status selector. Selecting a status adds or updates the work; removing it deletes the library entry.
+
+For Wikidata, `idBibliotecaDesdeRuta` removes the `wd-` prefix before querying the library. `buscarEntrada` can identify the entry through another external ID for the same work. Local reviews are matched by resolving the work's Wikidata ID to its local `obras.json` record; works without that local mapping show the no-reviews empty state. The Universe and More information sections currently contain placeholders; Details, Cast and Similar are labels rather than populated tabs.
+
+### 4.7. MyUniversesPage
 
 The My universes page displays the universes saved by the user and links to the Discovery page.
 
