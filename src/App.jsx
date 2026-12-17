@@ -5,7 +5,6 @@ import MainLayout from './layouts/MainLayout'
 import HomePage from './pages/HomePage'
 import UniversePage from './pages/UniversePage'
 import ProfilePage from './pages/ProfilePage'
-import ComponentStatesPreview from './pages/ComponentStatesPreview'
 import LibraryPage from "./pages/LibraryPage";
 import MyUniversesPage from "./pages/MyUniversesPage"
 import DiscoverPage from "./pages/DiscoverPage"
@@ -35,13 +34,7 @@ function App() {
             {/* Pantallas de detalle */}
             <Route path="/universe/:slug" element={<UniversePage />} />
             <Route path="/work/:id" element={<WorkPage />} />
-
-            {/* Ruta temporal para visualizar los componentes */}
-            <Route
-              path="/component-states"
-              element={<ComponentStatesPreview />}
-            />
-
+            
             {/* Error 404 para cualquier ruta que no exista */}
             <Route
               path="*"
