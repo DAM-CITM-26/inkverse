@@ -5,6 +5,7 @@ import {
     filtrarBibliotecaPorEstado,
     contarObraPorEstado,
     contarObrasGuardadas,
+    bibliotecaVacia,
     contarObrasPorCadaEstado,
     quitarDuplicados,
     obtenerEntradasRecientes,
@@ -127,6 +128,22 @@ describe('contarObrasGuardadas', () => {
         contarObrasGuardadas(biblioteca)
 
         expect(biblioteca).toEqual(copia)
+    })
+
+})
+
+// ----------------------------------------
+// 2b. bibliotecaVacia
+// ----------------------------------------
+
+describe('bibliotecaVacia', () => {
+
+    it('devuelve true si no hay obras guardadas', () => {
+        expect(bibliotecaVacia([])).toBe(true)
+    })
+
+    it('devuelve false si hay alguna obra guardada', () => {
+        expect(bibliotecaVacia(biblioteca)).toBe(false)
     })
 
 })
