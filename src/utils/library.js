@@ -15,7 +15,8 @@ export function contarObraPorEstado(library, status)
 }
 
 /* Contar el número total de obras guardadas, sin depender de la pestaña */
-export function contarObrasGuardadas(library) {
+export function contarObrasGuardadas(library)
+{
     return library.length;
 }
 

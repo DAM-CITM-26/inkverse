@@ -24,8 +24,9 @@ function LibraryPage() {
   const entradas = filtrarBibliotecaPorEstado(library, status);
   const obrasDelEstado = combinarConBiblioteca(entradas, data);
   const total = contarObraPorEstado(library, status);
+  // Total de obras guardadas: no depende de la pestaña seleccionada.
   const totalGuardadas = contarObrasGuardadas(library);
-   const obrasVisibles = soloFieles
+  const obrasVisibles = soloFieles
     ? filtrarPorFidelidad(obrasDelEstado)
     : obrasDelEstado;
 

@@ -33,28 +33,6 @@ const obras = [
     { id: 'Q5', fidelity: 100 }
 ]
 
-describe("contarObrasGuardadas", () => {
-    it("cuenta todas las obras guardadas sea cual sea su estado", () => {
-        const library = [
-            { obraId: "a", status: "Want" },
-            { obraId: "b", status: "Reading" },
-            { obraId: "c", status: "Finished" },
-        ];
-        expect(contarObrasGuardadas(library)).toBe(3);
-    });
-
-    it("devuelve 0 si la biblioteca está vacía", () => {
-        expect(contarObrasGuardadas([])).toBe(0);
-    });
-
-    it("no modifica la biblioteca original", () => {
-        const library = [{ obraId: "a", status: "Want" }];
-        const copia = structuredClone(library);
-        contarObrasGuardadas(library);
-        expect(library).toEqual(copia);
-    });
-});
-
 // ----------------------------------------
 // 1. filtrarBibliotecaPorEstado
 // ----------------------------------------
@@ -123,6 +101,33 @@ describe('contarObraPorEstado', () => {
 
 })
 
+// ----------------------------------------
+// 2b. contarObrasGuardadas
+// ----------------------------------------
+
+describe('contarObrasGuardadas', () => {
+
+    it('cuenta todas las obras guardadas sea cual sea su estado', () => {
+        const resultado = contarObrasGuardadas(biblioteca)
+
+        expect(resultado).toBe(5)
+    })
+
+    it('devuelve cero si la biblioteca está vacía', () => {
+        const resultado = contarObrasGuardadas([])
+
+        expect(resultado).toBe(0)
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...biblioteca]
+
+        contarObrasGuardadas(biblioteca)
+
+        expect(biblioteca).toEqual(copia)
+    })
+
+})
 
 // ----------------------------------------
 // 3. obtenerEntradasRecientes
