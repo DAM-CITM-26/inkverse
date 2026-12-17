@@ -20,7 +20,7 @@ function EmptyState({
 
       {/* Explicación configurable para cada pantalla */}
       <p className="empty-state__message">{message}</p>
-      
+
       {/* Acción opcional (por ejemplo, un enlace) */}
       {children}
 
