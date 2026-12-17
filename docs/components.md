@@ -101,7 +101,7 @@ Inkverse is organized into pages and reusable components.
 | `StatusCard` | Displays a work that the user is currently reading or watching, including its title, format and progress. | Work information / Progress. |
 | `UniverseCard` | Displays a universe with its thumbnail, title, number of works and number of formats. | Universe information. |
 | `FeaturedUniverse` | Displays a featured universe banner with its cover, title, author, genres and available formats. Includes a favourite button and navigation interaction. | Favourite / Not favourite. |
-| `ReviewCard` | Displays a community review. | Review data. |
+| `ReviewCard` | Displays a community review. Reviews with spoilers hide their content behind a spoiler warning; the spoiler text is only rendered after the user reveals it. | Review data / `spoiler` / `spoilerText` / `hideSpoilers` (default `true`) / `spoilerWarning` (optional). |
 | `WorkCard` | Displays an individual work within a universe, including its title, year and thumbnail. | Work information. |
 | `WorksGrid` | Displays a Grid of thumbnails | |
 | `Loading` | Displays an animated loading indicator while data is being retrieved. | Message. |
@@ -171,7 +171,7 @@ The Home page is composed of the following elements:
 | `HomeHero` | Introductory section with a main title and subtitle. | Title / Subtitle. |
 | `StatusCard` | Displays a work that the user has started reading or watching. | Title / Format / Progress. |
 | `FeaturedUniverse` | Highlights a selected fictional universe. | Title / Author / Cover / Genres / Formats / Favourite state. |
-| `ReviewCard` | Displays a community review. | Review data. |
+| `ReviewCard` | Displays a community review. Spoiler reviews stay hidden behind the warning until revealed. | Review data. |
 | `SectionHeading` | Organizes and displays the title and content of each Home section. | Title / Data. |
 
 ### 4.2. Universe page
@@ -297,6 +297,16 @@ Its current structure is:
   - Saved universes list
     - `UniverseCard` (opens the selected universe page)
     - Empty message (if there are no saved universes)
+
+### 4.7. WorkPage reviews
+
+The Work page shows the community reviews of the work with `ReviewCard`.
+
+- If the user has not marked the work as finished (it is not in the library, or its status is Want, In progress, Paused or Dropped), reviews with spoilers hide their content and show the warning "You haven't finished this work yet. This review contains spoilers." (`hideSpoilers` is `true`).
+- If the work is marked as Finished, the spoiler text is shown directly, without the warning (`hideSpoilers` is `false`).
+- The status is read with `getWorkEntry` and checked with `obraTerminada` (`src/utils/library.js`).
+- While hidden, the spoiler text is not rendered in the page, so it cannot be read in the HTML behind the warning.
+- `EmptyState` is shown when the work has no reviews.
 
 
 ## 5. Component hierarchy diagram

@@ -14,6 +14,8 @@ import styles from './ReviewCard.module.css'
  *  - userImage: fotografía del usuario (opcional).
  *  - spoiler: indica si contiene spoilers.
  *  - spoilerText: contenido oculto de la reseña.
+ *  - hideSpoilers: si es true, oculta el contenido de las reseñas con spoilers (por defecto true).
+ *  - spoilerWarning: texto del aviso anti-spoiler (opcional). 
  *
  * Recursos predeterminados:
  *  - /images/user-pfp.svg (avatar predeterminado)
@@ -26,8 +28,14 @@ export default function ReviewCard({
   userImage = DEFAULT_AVATAR,
   spoiler = false,
   spoilerText = '',
+  hideSpoilers = true,
+  spoilerWarning = 'This review may contain spoilers.',
 }) {
   const [revealed, setRevealed] = useState(false)
+
+  // Se oculta si tiene spoilers, hay que ocultarlos
+  // y el usuario todavía no ha pulsado "Reveal review".
+  const ocultarContenido = spoiler && hideSpoilers && !revealed
 
   return (
     <article className={styles.card}>
@@ -73,10 +81,15 @@ export default function ReviewCard({
         </div>
       </div>
 
-      <p className={styles.text}>{text}</p>
+      {!ocultarContenido && <p className={styles.text}>{text}</p>}
 
-      {spoiler && (
-        <div className={styles.spoiler}>
+      {/* Obra terminada: el texto con spoilers se muestra sin aviso. */}
+      {spoiler && !hideSpoilers && (
+        <p className={styles.text}>{spoilerText}</p>
+      )}
+
+      {spoiler && hideSpoilers && (
+        <div className={styles.spoiler} role="note" aria-label="Spoiler warning">
           <div className={styles.spoilerHeading}>
             <img
               src={alertTriangleIcon}
@@ -84,23 +97,22 @@ export default function ReviewCard({
               className={styles.spoilerIcon}
             />
 
-            <strong>This review may contain spoilers.</strong>
+            <strong>{spoilerWarning}</strong>
           </div>
 
-          <p
-            className={
-              revealed
-                ? `${styles.spoilerContent} ${styles.revealed}`
-                : styles.spoilerContent
-            }
-          >
-            {spoilerText}
-          </p>
+          {/* El texto con spoilers solo existe en la página después de
+              pulsar "Reveal review": no queda escondido detrás del aviso. */}
+          {revealed && (
+            <p className={styles.spoilerContent}>
+              {spoilerText}
+            </p>
+          )}
 
           <button
             className={styles.spoilerButton}
             type="button"
             onClick={() => setRevealed(!revealed)}
+            aria-expanded={revealed}
           >
             {revealed ? 'Hide review' : 'Reveal review'}
           </button>

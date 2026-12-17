@@ -909,6 +909,60 @@ main {
   width: 100%;
 }
 
+
+.spoiler-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  padding: 10px;
+
+  background: #DD6E2D;
+  border-radius: 8px;
+}
+
+.spoiler-box__heading {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 6px;
+
+  padding: 8px 0;
+
+  color: var(--color-texto);
+  font-family: var(--fuente);
+  font-size: 12px;
+}
+
+.spoiler-box__content {
+  align-self: stretch;
+
+  margin: 0;
+
+  color: var(--color-fondo);
+  font-family: var(--fuente);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.spoiler-box__button {
+  padding: 4px 10px;
+
+  border: none;
+  border-radius: 999px;
+
+  background: #F4B83F;
+  color: #3E2046;
+
+  font-family: var(--fuente);
+  font-size: 10px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
 /* =============================================================
    17. RESPONSIVE
 ============================================================= */
