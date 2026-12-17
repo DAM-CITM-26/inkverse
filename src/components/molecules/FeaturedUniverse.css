@@ -65,12 +65,16 @@
   gap: var(--espacio-1);
 
   width: 100%;
+  min-width: 0;
 }
 
 .featured-universe__title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
   color: var(--warm-100, #F4E8D1);
   font-family: var(--fuente);
-  font-size: 28px;
+  font-size: clamp(20px, 7vw, 28px);
   font-weight: 600;
   line-height: 1.2;
 }
