@@ -62,7 +62,7 @@ function DiscoverPage() {
     loading: cargandoObras,
     error: errorObras,
     retry: reintentarObras
-  } = useWorks(IDS_OBRAS)
+  } = useWorks(hayTermino ? [] : IDS_OBRAS)
 
   const banner = prepararBanner(DISCOVER.banner, obrasDiscover)
   const trending = prepararTrending(DISCOVER.trending, obrasDiscover)

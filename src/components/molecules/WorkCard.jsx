@@ -26,7 +26,6 @@ function WorkCard({ work, index }) {
           className="universe-work-card__cover"
           src={work.cover}
           alt={work.title}
-          loading="lazy"
         />
       )}
 
