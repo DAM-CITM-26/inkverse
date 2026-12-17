@@ -1,3 +1,5 @@
+import { libraryStatuses } from "../context/LibraryContext";
+
 // La biblioteca (library.json) guarda solo los datos del usuario de cada
 // obra: su ID de Wikidata (obraId), estado, progreso y fidelidad.
 // Los datos de la obra (título, portada...) vienen de la API.
@@ -18,6 +20,16 @@ export function contarObraPorEstado(library, status)
 export function contarObrasGuardadas(library)
 {
     return library.length;
+}
+
+/* Contar cuántas obras hay en cada estado: { All: 5, Want: 1, ... } */
+export function contarObrasPorCadaEstado(library)
+{
+    const conteos = { All: contarObrasGuardadas(library) };
+    libraryStatuses.forEach((estado) => {
+        conteos[estado] = contarObraPorEstado(library, estado);
+    });
+    return conteos;
 }
 
 /* Entradas de la biblioteca para "Recent activity": en curso o terminadas */

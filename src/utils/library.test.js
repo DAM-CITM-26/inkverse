@@ -5,6 +5,7 @@ import {
     filtrarBibliotecaPorEstado,
     contarObraPorEstado,
     contarObrasGuardadas,
+    contarObrasPorCadaEstado,
     obtenerEntradasRecientes,
     filtrarPorFidelidad,
     combinarConBiblioteca,
@@ -123,6 +124,54 @@ describe('contarObrasGuardadas', () => {
         const copia = [...biblioteca]
 
         contarObrasGuardadas(biblioteca)
+
+        expect(biblioteca).toEqual(copia)
+    })
+
+})
+
+// ----------------------------------------
+// 2c. contarObrasPorCadaEstado
+// ----------------------------------------
+
+describe('contarObrasPorCadaEstado', () => {
+
+    it('cuenta las obras de cada estado y el total en All', () => {
+        const resultado = contarObrasPorCadaEstado(biblioteca)
+
+        expect(resultado).toEqual({
+            All: 5,
+            Want: 1,
+            'In progress': 2,
+            Finished: 1,
+            Paused: 1,
+            Dropped: 0
+        })
+    })
+
+    it('pone cero en los estados que no tienen obras', () => {
+        const resultado = contarObrasPorCadaEstado(biblioteca)
+
+        expect(resultado.Dropped).toBe(0)
+    })
+
+    it('pone cero en todos los estados si la biblioteca está vacía', () => {
+        const resultado = contarObrasPorCadaEstado([])
+
+        expect(resultado).toEqual({
+            All: 0,
+            Want: 0,
+            'In progress': 0,
+            Finished: 0,
+            Paused: 0,
+            Dropped: 0
+        })
+    })
+
+    it('no modifica la biblioteca original', () => {
+        const copia = [...biblioteca]
+
+        contarObrasPorCadaEstado(biblioteca)
 
         expect(biblioteca).toEqual(copia)
     })
