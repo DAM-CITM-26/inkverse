@@ -281,7 +281,7 @@ Its current structure is:
   - Page title
   - Works counter
   - Status filters
-    - `StatusTabs` — All, Want, In progress, Finished, Paused, Dropped
+    - `StatusTabs` — All, Want, In progress, Finished, Paused, Dropped (each tab shows its number of works)
   - Fidelity filter
     - `FidelityToggle`
       - `ToggleSwitch` (when on, shows only original works or works with a fidelity score of 75% or more)
