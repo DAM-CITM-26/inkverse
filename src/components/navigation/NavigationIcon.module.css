@@ -1,0 +1,51 @@
+/* Icono de cada destino */
+.nav-icon {
+  display: grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: 50%;
+}
+
+.nav-icon svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+}
+
+/* Iconos sin seleccionar */
+.nav-icon svg [fill]:not([fill="none"]) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.95;
+}
+
+.nav-icon svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.nav-icon svg [stroke] {
+  stroke-width: 0.95;
+}
+
+/* Pestaña seleccionada */
+.activa .nav-icon {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+
+.activa .nav-icon svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.activa .nav-icon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+  stroke: none;
+}
+
+.activa .nav-icon svg [stroke] {
+  stroke-width: 1.5;
+}

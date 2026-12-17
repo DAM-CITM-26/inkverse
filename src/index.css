@@ -726,24 +726,8 @@ main {
 
 
 /* =============================================================
-   15. HOME — CONTINUE READING
-============================================================= */
-
-.home-section__list {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-/* =============================================================
    16. HOME — CARDS (continue reading + universos)
 ============================================================= */
-
-.universe-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
 .card {
   display: flex;

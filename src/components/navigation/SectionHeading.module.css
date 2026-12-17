@@ -1,0 +1,15 @@
+.home-section__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+:global(.discover-page__content) .home-section__list {
+  gap: 10px;
+}
+
+.universe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
