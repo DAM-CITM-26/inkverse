@@ -179,6 +179,47 @@ describe('contarObrasPorCadaEstado', () => {
 })
 
 // ----------------------------------------
+// 2d. Contadores al cambiar la biblioteca
+// ----------------------------------------
+
+describe('contadores al cambiar la biblioteca', () => {
+
+    it('al cambiar el estado de una obra, se mueve de un contador a otro', () => {
+        const nuevaBiblioteca = aplicarEstado(biblioteca, 'Q11678', 'Finished')
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado).toEqual({
+            All: 5,
+            Want: 0,
+            'In progress': 2,
+            Finished: 2,
+            Paused: 1,
+            Dropped: 0
+        })
+    })
+
+    it('al añadir una obra nueva, suben el total y su estado', () => {
+        const nuevaBiblioteca = aplicarEstado(biblioteca, 'Q999', 'Dropped', { title: 'Nueva obra' })
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado.All).toBe(6)
+        expect(resultado.Dropped).toBe(1)
+    })
+
+    it('al quitar una obra, bajan el total y su estado', () => {
+        const nuevaBiblioteca = quitarObra(biblioteca, 'Q4142083')
+
+        const resultado = contarObrasPorCadaEstado(nuevaBiblioteca)
+
+        expect(resultado.All).toBe(4)
+        expect(resultado.Paused).toBe(0)
+    })
+
+})
+
+// ----------------------------------------
 // 3. obtenerEntradasRecientes
 // ----------------------------------------
 
