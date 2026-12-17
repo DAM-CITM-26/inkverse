@@ -1,3 +1,4 @@
+import styles from './NavigationIcon.module.css'
 
 /**
  * NavigationIcon
@@ -6,11 +7,11 @@
 export default function NavigationIcon({ icon, label, selected = false }) {
   return (
     <span
-      className={selected ? 'activa' : undefined}
+      className={selected ? styles.activa : undefined}
       aria-label={label}
       aria-current={selected ? 'page' : undefined}
     >
-      <span className="nav-icon" aria-hidden="true">
+      <span className={styles['nav-icon']} aria-hidden="true">
         {icon}
       </span>
     </span>

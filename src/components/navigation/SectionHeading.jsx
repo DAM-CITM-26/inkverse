@@ -5,12 +5,13 @@ import FeaturedUniverse from '../molecules/FeaturedUniverse'
 import WorkResultCard from '../molecules/WorkResultCard'
 import SagaFeaturedUniverse from './SagaFeaturedUniverse'
 import SagaUniverseCard from './SagaUniverseCard'
+import styles from './SectionHeading.module.css'
 
 // Relacionamos cada tipo de JSON con su componente.
 const REGISTRY = {
   continueReading: {
     Component: StatusCard,
-    listClass: 'home-section__list',
+    listClass: styles['home-section__list'],
   },
 
   review: {
@@ -20,24 +21,24 @@ const REGISTRY = {
 
   featuredUniverse: {
     Component: FeaturedUniverse,
-    listClass: 'home-section__list',
+    listClass: styles['home-section__list'],
   },
 
   work: {
     Component: WorkResultCard,
-    listClass: 'universe-list',
+    listClass: styles['universe-list'],
   },
 
   // FeaturedUniverse que pide sus datos a la API (props: autor y saga).
   sagaFeatured: {
     Component: SagaFeaturedUniverse,
-    listClass: 'home-section__list',
+    listClass: styles['home-section__list'],
   },
 
   // UniverseCard que pide sus datos a la API (props: idSaga, autor y saga).
   sagaUniverse: {
     Component: SagaUniverseCard,
-    listClass: 'universe-list',
+    listClass: styles['universe-list'],
   },
 }
 
@@ -52,7 +53,7 @@ export default function SectionHeading({
 
   // Obtenemos la clase CSS según el tipo de tarjeta.
   const listClass =
-    REGISTRY[data[0].type]?.listClass ?? 'home-section__list'
+    REGISTRY[data[0].type]?.listClass ?? styles['home-section__list']
 
   return (
     <section className="home-section">

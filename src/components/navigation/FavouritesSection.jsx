@@ -1,6 +1,7 @@
 import ItemCover from "../molecules/ItemCover";
 import { useSaga } from "../../hooks/useSaga";
 import { obtenerPortadaDeSaga } from "../../utils/universos";
+import styles from './FavouritesSection.module.css'
 
 // Un universo favorito: pide su saga a la API por su ID de Wikidata.
 // Cada favorito es un componente propio porque un hook no se puede llamar
@@ -30,7 +31,7 @@ function FavouritesSection({ ids }) {
       {ids.length === 0 ? (
         <p className="vacio">No favourite items yet</p>
       ) : (
-        <ul className="favourites-section__list">
+        <ul className={styles['favourites-section__list']}>
           {ids.map((id) => (
             <li key={id}>
               <FavouriteUniverse id={id} />
