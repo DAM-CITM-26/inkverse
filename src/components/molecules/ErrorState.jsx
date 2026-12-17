@@ -1,6 +1,6 @@
 
 import { AlertCircle } from 'lucide-react'
-import './ErrorState.css'
+import styles from './ErrorState.module.css'
 
 // Componente reutilizable para mostrar errores.
 // Permite personalizar el título, el mensaje y la acción de reintento.
@@ -10,21 +10,21 @@ function ErrorState({
   onRetry
 }) {
   return (
-    <div className="error-state" role="alert">
+    <div className={styles.container} role="alert">
 
       {/* Icono que identifica visualmente el estado de error */}
-      <AlertCircle className="error-state__icon" size={32} />
+      <AlertCircle className={styles.icon} size={32} />
 
       {/* Título principal del error */}
-      <h3 className="error-state__title">{title}</h3>
+      <h3 className={styles.title}>{title}</h3>
 
       {/* Descripción que explica el problema */}
-      <p className="error-state__message">{message}</p>
+      <p className={styles.message}>{message}</p>
 
       {/* El botón solo aparece cuando se proporciona una función de reintento */}
       {onRetry && (
         <button
-          className="error-state__button"
+          className={styles.button}
           type="button"
           onClick={onRetry}
         >

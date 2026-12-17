@@ -1,6 +1,6 @@
 
 /* Contenedor principal del estado de error */
-.error-state {
+.container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,26 +14,26 @@
 }
 
 /* Icono que identifica el error */
-.error-state__icon {
+.icon {
   color: var(--color-peligro);
 }
 
 /* Título principal del error */
-.error-state__title {
+.title {
   color: var(--color-texto);
   font-size: 1.2rem;
   font-weight: 500;
 }
 
 /* Descripción del error */
-.error-state__message {
+.message {
   color: var(--color-texto-suave);
   font-size: 0.9rem;
   max-width: 400px;
 }
 
 /* Botón para volver a intentar cargar los datos */
-.error-state__button {
+.button {
   padding: var(--espacio-2) var(--espacio-4);
   border: none;
   border-radius: var(--radio);
@@ -48,12 +48,12 @@
 }
 
 /* Efecto visual al pasar el cursor */
-.error-state__button:hover {
+.button:hover {
   opacity: 0.85;
 }
 
 /* Indicador de foco para navegación con teclado */
-.error-state__button:focus-visible {
+.button:focus-visible {
   outline: 2px solid var(--color-acento);
   outline-offset: 3px;
 }

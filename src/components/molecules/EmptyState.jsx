@@ -1,6 +1,6 @@
 
 import { Inbox } from 'lucide-react'
-import './EmptyState.css'
+import styles from './EmptyState.module.css'
 
 // Componente reutilizable para mostrar que no hay contenido disponible.
 // Permite personalizar tanto el título como el mensaje.
@@ -10,16 +10,16 @@ function EmptyState({
   children
 }) {
   return (
-    <div className="empty-state" role="status">
+    <div className={styles.container} role="status">
 
       {/* Icono que representa la ausencia de contenido */}
-      <Inbox className="empty-state__icon" size={32} />
+      <Inbox className={styles.icon} size={32} />
 
       {/* Título principal del estado vacío */}
-      <h3 className="empty-state__title">{title}</h3>
+      <h3 className={styles.title}>{title}</h3>
 
       {/* Explicación configurable para cada pantalla */}
-      <p className="empty-state__message">{message}</p>
+      <p className={styles.message}>{message}</p>
 
       {/* Acción opcional (por ejemplo, un enlace) */}
       {children}

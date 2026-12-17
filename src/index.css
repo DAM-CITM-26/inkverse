@@ -378,40 +378,6 @@ main {
 
 
 /* =============================================================
-   8. CHIPS & FILTERS
-============================================================= */
-
-.chips {
-  display: flex;
-  gap: var(--espacio-2);
-
-  overflow-x: auto;
-  padding-bottom: var(--espacio-1);
-}
-
-.chip {
-  flex: none;
-
-  padding: 6px 14px;
-
-  border: 1px solid var(--color-borde);
-  border-radius: 999px;
-
-  background: var(--color-superficie);
-  color: var(--color-texto);
-
-  font: inherit;
-  cursor: pointer;
-}
-
-.chip.activo {
-  border-color: var(--color-primario);
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
-}
-
-
-/* =============================================================
    9. FORMS
 ============================================================= */
 

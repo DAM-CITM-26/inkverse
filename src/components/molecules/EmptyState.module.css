@@ -1,6 +1,6 @@
 
 /* Contenedor principal del estado vacío */
-.empty-state {
+.container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,19 +14,19 @@
 }
 
 /* Icono que identifica la ausencia de contenido */
-.empty-state__icon {
+.icon {
   color: var(--color-primario);
 }
 
 /* Título del estado vacío */
-.empty-state__title {
+.title {
   color: var(--color-texto);
   font-size: 1.2rem;
   font-weight: 500;
 }
 
 /* Descripción del estado vacío */
-.empty-state__message {
+.message {
   color: var(--color-texto-suave);
   font-size: 0.9rem;
   max-width: 400px;
