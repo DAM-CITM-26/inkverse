@@ -87,5 +87,3 @@ for (const resena of sinSpoiler) {
 
 // Una lista vacía devuelve una lista vacía.
 assert.deepEqual(filtrarResenasConSpoiler([]), []);
-
-console.log("✅ Todas las pruebas de resenas.js han pasado");

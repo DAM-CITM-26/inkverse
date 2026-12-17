@@ -80,8 +80,6 @@ const control = new AbortController();
 control.abort();
 await assert.rejects(buscarLibros("dune", { signal: control.signal }), (e) => esCancelacion(e));
 
-console.log("✅ Todas las pruebas de api.js pasan");
-
 // ---------------------------------------------------------------------------
 // Obras por ID de Wikidata (+ portadas de Wikipedia)
 // ---------------------------------------------------------------------------
@@ -132,7 +130,6 @@ console.log("✅ Todas las pruebas de api.js pasan");
   assert.equal(await obtenerObra("nada"), null);
   assert.equal(pedidas.length, antes);
 }
-console.log("✅ Obras por ID de Wikidata");
 
 // ---------------------------------------------------------------------------
 // Libro de Open Library por ID: la descripción se pide aparte
@@ -167,4 +164,3 @@ console.log("✅ Obras por ID de Wikidata");
   };
   assert.equal((await obtenerObraPorIdExterno("ol-OL5735363W")).description, null);
 }
-console.log("✅ Descripción de libros de Open Library");

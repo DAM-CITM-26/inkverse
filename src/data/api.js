@@ -62,7 +62,6 @@ export const esCancelacion = (error) => error?.name === "AbortError";
 const DEV = import.meta.env?.DEV ?? false;
 
 async function pedirJSON(url, { signal, headers } = {}) {
-  const inicio = performance.now();
   let res;
   try {
     res = await fetch(url, { signal, headers });
@@ -87,13 +86,6 @@ async function pedirJSON(url, { signal, headers } = {}) {
   }
 
   const datos = await res.json();
-  if (DEV) {
-    const ms = Math.round(performance.now() - inicio);
-    console.groupCollapsed(`🌐 ${res.status} ${new URL(url).hostname} (${ms} ms)`);
-    console.log(decodeURIComponent(url)); // la URL legible, para abrirla en el navegador
-    console.log(datos);                   // la respuesta tal cual llega de la API
-    console.groupEnd();
-  }
   return datos;
 }
 
@@ -475,9 +467,6 @@ SELECT DISTINCT ?anterior ?siguiente WHERE {
     BIND(?miembro AS ?anterior)
   }
 }`;
-
-
-// TEMPORAL: permite comprobar qué relaciones devuelve Wikidata.
 
 
 // Obtiene las obras y relaciones secuenciales de una saga.

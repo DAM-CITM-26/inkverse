@@ -151,6 +151,3 @@ assert.deepEqual(obraWd.genres, ["ciencia ficción", "distopía"]);
 assert.equal(obraWd.description, null);
 // Una obra sin ningún género tiene lista vacía, no undefined.
 assert.deepEqual(adaptarObrasWikidata({ results: { bindings: [filaObra(null, 2008)] } })[0].genres, []);
-
-// Si se llega aquí, ningún assert ha fallado.
-console.log("✅ Todas las pruebas pasan");
